@@ -8,12 +8,8 @@ coverVideo: "/videos/fish-cursor/fish-cursor-hero"
 cover: "../../assets/work/fish-cursor.jpg"
 coverAlt: "A glowing koi made of light arcing over a laptop in a dark room, trailing colour across the desk"
 thesis: "Every impossible thing in the film obeys real light. The cursor is the only lamp in the room, so when it leaves the screen, the room has to follow it."
-facade:
-  hero:
-    youtube: "https://youtu.be/0GS_MpLsiQo"
-    poster: "/videos/fish-cursor/poster.jpg"
-    posterAlt: "A glowing koi made of light arcing over a laptop in a dark room"
-    caption: "Fish Cursor — 28 seconds, one continuous shot, no footage."
+video: "https://youtu.be/0GS_MpLsiQo"
+poster: "/videos/fish-cursor/poster.jpg"
 gallery:
   - src: "../../assets/work/fish-cursor/01-brb.jpg"
     alt: "A dark desk at night, a laptop screen reading brb with a single glowing cursor beneath it"

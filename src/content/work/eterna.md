@@ -8,12 +8,8 @@ coverVideo: "/videos/eterna/eterna-hero"
 cover: "../../assets/work/eterna.jpg"
 coverAlt: "An iris built from concentric rings of cyan and violet cubes, floating in near-black space"
 thesis: "The best conversations don't start from zero."
-facade:
-  hero:
-    youtube: "https://youtu.be/Y0GwYEgZRLQ"
-    poster: "/videos/eterna/poster.jpg"
-    posterAlt: "An iris built from concentric rings of cyan and violet cubes, floating in near-black space"
-    caption: "ETERNA — launch film, 47 seconds."
+video: "https://youtu.be/Y0GwYEgZRLQ"
+poster: "/videos/eterna/poster.jpg"
 gallery:
   - src: "../../assets/work/eterna/01-chat.jpg"
     alt: "A laptop at an angle in a dark room, a chat open on screen reading continue the launch plan"
