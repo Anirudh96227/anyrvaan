@@ -2,7 +2,7 @@
 title: "Kshyv × Aum"
 summary: "A scrolling page for twenty-three devotional releases, rebuilt around cymatics after the first version came back as a copy of a site I admired."
 year: "2026"
-order: 2
+order: 3
 tags: ["Interactive", "WebGL", "Art Direction"]
 # The card plays the page scrolling itself — a capture of the real thing, not a mockup.
 # `cover` stays underneath as the share image, which has to be a real file.
@@ -49,6 +49,6 @@ Scroll tightens the mode from three lobes to seven, and the drifting covers gath
 
 Most of the work after that was subtraction. The covers are contained inside their square rather than cropped to fill it, so nothing is ever cut. They translate and change depth but never rotate past about ten degrees, so no deity hangs at an angle. In the opening they sit on a jittered grid rather than a random scatter — a random scatter guarantees overlaps once you have more than a handful — and every offset that moves a card is measured against the slack left in its own cell, so neighbours can close to a twenty-pixel gap and never touch. The headline got a pool of blurred dark behind it and lost a third of its size. The loader is gone, and nothing replaced it.
 
-The page is live at [Kshyv × Aum](/kshyv-aum/c4). It is better scrolled than described — the plate only makes sense once you watch the covers answer to it.
+The page is live at [Kshyv × Aum](/kshyv-aum/). It is better scrolled than described — the plate only makes sense once you watch the covers answer to it.
 
 The honest summary is that the first version was faster to build, scored better on every metric I had, and was wrong. The second one is the same catalogue, the same covers, the same links out to YouTube. What changed is that everything on screen now descends from one idea, and that idea belongs to the music instead of to a site I was looking at.

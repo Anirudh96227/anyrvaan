@@ -2,7 +2,7 @@
 title: "NIVA"
 summary: "A 32-second concept film for an imaginary health-data brand, told in one continuous take: your health shatters into a hundred places, and a heartbeat calls every piece home."
 year: "2026"
-order: -4
+order: 1
 tags: ["Concept Film", "Motion Design", "Brand Film", "Made with Code"]
 coverVideo: "/videos/niva/niva-hero"
 cover: "../../assets/work/niva.jpg"
