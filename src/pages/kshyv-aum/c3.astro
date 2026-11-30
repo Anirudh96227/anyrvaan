@@ -1,0 +1,54 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import '../../styles/concepts/c3.css';
+---
+
+<Layout title="Kshyv × Aum The Day · Anyrvaan" description="The Day follows the hours of worship through the Kshyv and Aum catalogue.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..700&family=Inter:wght@400;500&family=Noto+Serif+Devanagari:wght@400;500&display=swap">
+  <div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
+    <Nav />
+    <main class="c3-page">
+      <div class="wrap">
+        <header class="top">
+          <span class="mark">Kshyv × Aum &nbsp;·&nbsp; The Day</span>
+          <span class="clock" id="clock"></span>
+        </header>
+        <section class="intro">
+          <h1>Every hymn keeps its hour</h1>
+          <p>The catalogue laid out as one day of worship, from the stillness before dawn to the last hour of the night. Move along the day and the sky moves with you.</p>
+        </section>
+        <div class="stage">
+          <div class="horizon"></div>
+          <div class="disc" id="disc"></div>
+        </div>
+      </div>
+
+      <div class="rail" id="rail"></div>
+
+      <div class="wrap">
+        <p class="hint">Drag the day sideways →</p>
+
+        <section class="notes">
+          <h2>What this changes</h2>
+          <ol>
+            <li><span class="n">01</span><p><b>The order means something.</b> Releases are not ranked by views or dropped into a grid. Each sits at the hour it is actually sung, so the page teaches the practice while it lists the music.</p></li>
+            <li><span class="n">02</span><p><b>Colour does the work, not motion.</b> The only thing animating is the sky, and it only moves because you moved. Nothing tumbles, orbits or bursts.</p></li>
+            <li><span class="n">03</span><p><b>Two channels, one day.</b> Kshyv and Aum are not separated into tabs. They share the hours, which is how they are actually listened to.</p></li>
+            <li><span class="n">04</span><p><b>Artwork stays whole.</b> Every cover is contained in its square, never cropped, skewed or cut by an edge.</p></li>
+            <li><span class="n">05</span><p><b>No canvas, no library.</b> Two interpolated gradient stops and a disc on an arc. It costs a few kilobytes of script.</p></li>
+          </ol>
+          <p class="foot">Concept demo, not the production page. The releases, with real artwork and real links. Text colour flips with the sky so it stays readable at noon and at midnight.</p>
+        </section>
+      </div>
+    </main>
+    <Footer staticMark />
+  </div>
+</Layout>
+
+<script>
+  import "../../scripts/concepts/c3";
+</script>

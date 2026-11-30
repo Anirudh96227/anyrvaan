@@ -1,0 +1,252 @@
+<title>Kshyv × Aum The Day</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..700&family=Inter:wght@400;500&family=Noto+Serif+Devanagari:wght@400;500&display=swap">
+<style>
+/* Layout: the catalogue as one day of worship. Scrolling the rail moves the hour, and the sky moves with it. */
+:root{
+  --sky-a:#101a3a;
+  --sky-b:#2a2250;
+  --fg:#f3efe6;
+  --fg-mute:#f3efe6a8;
+  --card:#ffffff14;
+  --edge:#ffffff2e;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --deva:"Noto Serif Devanagari",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--sky-b)}
+body{
+  margin:0;font-family:var(--body);color:var(--fg);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  background:linear-gradient(176deg, var(--sky-a) 0%, var(--sky-b) 72%, var(--sky-b) 100%);
+  background-attachment:fixed;
+  transition:color .6s ease;
+  min-height:100%;
+}
+.wrap{
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  max-width:1180px;margin-inline:auto;
+}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:clamp(18px,3vw,30px)}
+.top .mark{font-family:var(--display);font-weight:400;font-size:.95rem;letter-spacing:-.01em}
+.clock{font-variant-numeric:tabular-nums;font-size:.8rem;letter-spacing:.14em;color:var(--fg-mute)}
+
+.intro{padding-bottom:clamp(14px,3vw,26px)}
+h1{
+  font-family:var(--display);font-weight:250;letter-spacing:-.02em;
+  font-size:clamp(1.9rem,5.4vw,3.2rem);line-height:1.04;margin:0;text-wrap:balance;max-width:17ch;
+}
+.intro p{margin:.75rem 0 0;color:var(--fg-mute);font-size:clamp(.88rem,2.2vw,.98rem);line-height:1.55;max-width:46ch}
+
+/* sky stage: horizon + the disc that crosses it */
+.stage{position:relative;height:clamp(84px,13vw,132px);margin-top:clamp(10px,2vw,20px)}
+.horizon{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--edge)}
+.disc{
+  position:absolute;width:clamp(26px,4vw,40px);height:clamp(26px,4vw,40px);border-radius:50%;
+  transform:translate(-50%,50%);transition:background .6s ease, box-shadow .6s ease;
+  background:#ffd9a0;box-shadow:0 0 44px 10px #ffb86833;
+}
+.disc.moon{background:#e4ecff;box-shadow:0 0 36px 8px #c8d8ff2e}
+
+/* the rail */
+.rail{
+  display:flex;gap:clamp(12px,2vw,20px);overflow-x:auto;overflow-y:hidden;
+  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  padding-block:clamp(18px,3vw,28px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  scrollbar-width:thin;
+}
+.hour{
+  flex:0 0 auto;width:clamp(214px,62vw,282px);scroll-snap-align:center;
+  background:var(--card);border:1px solid var(--edge);border-radius:4px;
+  padding:clamp(12px,2vw,16px);display:grid;gap:.7rem;align-content:start;
+  backdrop-filter:blur(3px);
+}
+.hour .t{font-variant-numeric:tabular-nums;font-size:.76rem;letter-spacing:.16em;color:var(--fg-mute)}
+.hour img{width:100%;aspect-ratio:1;object-fit:contain;background:#00000059;border-radius:3px;display:block}
+.hour .ch{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--fg-mute)}
+.hour .deva{font-family:var(--deva);font-size:1.05rem;line-height:1.3;margin:0}
+.hour h2{font-family:var(--display);font-weight:350;font-size:1rem;line-height:1.22;margin:0;letter-spacing:-.005em}
+.hour .why{margin:0;font-size:.82rem;line-height:1.5;color:var(--fg-mute)}
+.hour a{
+  justify-self:start;font-size:.78rem;color:var(--fg);text-decoration:none;
+  border-bottom:1px solid var(--edge);padding-bottom:2px;
+}
+.hour a:hover{border-color:var(--fg)}
+.hour a:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+
+.hint{color:var(--fg-mute);font-size:.76rem;letter-spacing:.1em;padding-bottom:clamp(20px,4vw,34px)}
+
+/* notes */
+.notes{border-top:1px solid var(--edge);padding-block:clamp(32px,5vw,58px)}
+.notes h2{font-family:var(--display);font-weight:300;font-size:clamp(1.15rem,3vw,1.5rem);margin:0 0 1.2rem}
+.notes ol{margin:0;padding:0;list-style:none;display:grid;gap:1rem;max-width:66ch}
+.notes li{display:grid;grid-template-columns:2rem 1fr;gap:0 1rem;align-items:baseline}
+.notes .n{font-variant-numeric:tabular-nums;font-size:.72rem;color:var(--fg-mute);letter-spacing:.1em}
+.notes p{margin:0;font-size:.92rem;line-height:1.6;color:var(--fg)}
+.notes b{font-weight:500}
+.foot{color:var(--fg-mute);font-size:.78rem;line-height:1.6;max-width:66ch;padding-bottom:clamp(26px,5vw,46px)}
+@media (prefers-reduced-motion:reduce){ .rail{scroll-behavior:auto} body,.disc{transition-duration:.01ms} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="mark">Kshyv × Aum &nbsp;·&nbsp; The Day</span>
+    <span class="clock" id="clock">04:40</span>
+  </header>
+  <section class="intro">
+    <h1>Every hymn keeps its hour</h1>
+    <p>The catalogue laid out as one day of worship, from the stillness before dawn to the last hour of the night. Move along the day and the sky moves with you.</p>
+  </section>
+  <div class="stage">
+    <div class="horizon"></div>
+    <div class="disc" id="disc"></div>
+  </div>
+</div>
+
+<div class="rail" id="rail"></div>
+
+<div class="wrap">
+  <p class="hint">Drag the day sideways →</p>
+
+  <section class="notes">
+    <h2>What this changes</h2>
+    <ol>
+      <li><span class="n">01</span><p><b>The order means something.</b> Releases are not ranked by views or dropped into a grid. Each sits at the hour it is actually sung, so the page teaches the practice while it lists the music.</p></li>
+      <li><span class="n">02</span><p><b>Colour does the work, not motion.</b> The only thing animating is the sky, and it only moves because you moved. Nothing tumbles, orbits or bursts.</p></li>
+      <li><span class="n">03</span><p><b>Two channels, one day.</b> Kshyv and Aum are not separated into tabs. They share the hours, which is how they are actually listened to.</p></li>
+      <li><span class="n">04</span><p><b>Artwork stays whole.</b> Every cover is contained in its square, never cropped, skewed or cut by an edge.</p></li>
+      <li><span class="n">05</span><p><b>No canvas, no library.</b> Two interpolated gradient stops and a disc on an arc. It costs a few kilobytes of script.</p></li>
+    </ol>
+    <p class="foot">Concept demo, not the production page. Ten of the twenty-three releases, with real artwork and real links. Text colour flips with the sky so it stays readable at noon and at midnight.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* hour: when this hymn belongs in the day of worship */
+  var SONGS = [
+    {id:"aatmapanchakam", h:4.67, t:"Aatmapanchakam", d:"आत्मपञ्चकम्", ch:"Kshyv", v:"fsMTP8u_yiI",
+     why:"Brahma muhurta, the hour before light, when the self is easiest to set down."},
+    {id:"shri-shiv-chalisa-fusion", h:6.17, t:"Shri Shiv Chalisa · Fusion", d:"श्री शिव चालीसा", ch:"Aum", v:"3_ouv_XY8A4",
+     why:"First light. The chalisa kept whole, the ground beneath it rebuilt."},
+    {id:"shiv-shankar-chalisa", h:7.5, t:"Shiv Shankar Chalisa", d:"शिव शंकर चालीसा", ch:"Kshyv", v:"0ACiSJnMNdQ",
+     why:"The morning lamp, said for steadiness before the day asks anything."},
+    {id:"jai-jai-sri-ram-powerful", h:9.0, t:"Jai Jai Sri Ram", d:"जय जय श्री राम", ch:"Aum", v:"YgX6kFw8pfg",
+     why:"Work hours. One line, repeated until it stops being a line."},
+    {id:"hanuman-ashtottara-shatanamavali-powerful", h:11.3, t:"Hanuman Ashtottara Shatanamavali", d:"हनुमान शतनामावली", ch:"Aum", v:"Z2cA38Uqbdo",
+     why:"Tuesday's hour. One hundred and eight names, counted as a mala is counted."},
+    {id:"vishnu-sahasranama", h:13.0, t:"Vishnu Sahasranama", d:"विष्णु सहस्रनाम", ch:"Kshyv", v:"eWKFfznc3js",
+     why:"Midday, the long recitation, a thousand names taken without hurry."},
+    {id:"vasudeva-stotram-powerful", h:16.33, t:"Vasudeva Stotram", d:"वासुदेव स्तोत्रम्", ch:"Aum", v:"lQwj5Jw2l-I",
+     why:"Late afternoon. Praise to the one who dwells in all things."},
+    {id:"achyutastakam-powerful", h:18.5, t:"Achyutastakam", d:"अच्युताष्टकम्", ch:"Aum", v:"p0SPeDJupC0",
+     why:"Sandhya, the joint of the day, when the light turns and holds."},
+    {id:"hare-krishna-melodic-house", h:20.0, t:"Hare Krishna Melodic House", d:"हरे कृष्ण", ch:"Kshyv", v:"9UxgiYfLSgo",
+     why:"Evening. The oldest sixteen words carried on a four-four floor."},
+    {id:"ardhnarishwar", h:22.5, t:"Ardhnarishwar", d:"अर्धनारीश्वर", ch:"Kshyv", v:"mUcfRkpGF48",
+     why:"Last hour. Shiva and Shakti in one body, neither half complete alone."}
+  ];
+
+  /* sky keys: hour, top colour, bottom colour */
+  var SKY = [
+    [4.0,  [16,26,58],   [42,34,80]],
+    [6.2,  [107,58,86],  [217,138,90]],
+    [7.6,  [63,110,168], [240,192,116]],
+    [9.2,  [90,143,196], [188,216,234]],
+    [12.0, [127,178,221],[225,238,245]],
+    [15.0, [134,176,214],[233,228,214]],
+    [16.5, [154,143,176],[239,192,138]],
+    [18.6, [138,63,58],  [232,128,63]],
+    [20.2, [47,42,82],   [123,74,116]],
+    [23.0, [7,10,28],    [27,31,62]]
+  ];
+
+  function lerp(a, b, k){ return a + (b - a) * k; }
+  function mix(c1, c2, k){ return [Math.round(lerp(c1[0],c2[0],k)), Math.round(lerp(c1[1],c2[1],k)), Math.round(lerp(c1[2],c2[2],k))]; }
+  function rgb(c){ return "rgb(" + c[0] + "," + c[1] + "," + c[2] + ")"; }
+  function lum(c){ return (0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2]) / 255; }
+
+  function skyAt(h){
+    if(h <= SKY[0][0]) return {a:SKY[0][1], b:SKY[0][2]};
+    for(var i = 1; i < SKY.length; i++){
+      if(h <= SKY[i][0]){
+        var k = (h - SKY[i-1][0]) / (SKY[i][0] - SKY[i-1][0]);
+        return {a: mix(SKY[i-1][1], SKY[i][1], k), b: mix(SKY[i-1][2], SKY[i][2], k)};
+      }
+    }
+    return {a:SKY[SKY.length-1][1], b:SKY[SKY.length-1][2]};
+  }
+
+  /* build the rail */
+  var rail = document.getElementById("rail");
+  SONGS.forEach(function(s){
+    var el = document.createElement("article");
+    el.className = "hour";
+    var hh = Math.floor(s.h), mm = Math.round((s.h - hh) * 60);
+    el.innerHTML =
+      '<span class="t">' + (hh<10?"0":"") + hh + ":" + (mm<10?"0":"") + mm + '</span>' +
+      '<img src="covers/' + s.id + '.webp" alt="" width="256" height="256" loading="lazy" decoding="async">' +
+      '<span class="ch"></span><p class="deva"></p><h2></h2><p class="why"></p>' +
+      '<a target="_blank" rel="noopener">Listen on YouTube →</a>';
+    el.querySelector(".ch").textContent = s.ch;
+    el.querySelector(".deva").textContent = s.d;
+    el.querySelector("h2").textContent = s.t;
+    el.querySelector(".why").textContent = s.why;
+    var a = el.querySelector("a");
+    a.href = "https://www.youtube.com/watch?v=" + s.v;
+    a.setAttribute("aria-label", "Listen to " + s.t + " on YouTube");
+    rail.appendChild(el);
+  });
+
+  var clock = document.getElementById("clock"), disc = document.getElementById("disc");
+  var root = document.documentElement;
+  var H0 = SONGS[0].h, H1 = SONGS[SONGS.length - 1].h;
+  var queued = false;
+
+  function paint(){
+    queued = false;
+    var span = rail.scrollWidth - rail.clientWidth;
+    var p = span > 0 ? Math.min(Math.max(rail.scrollLeft / span, 0), 1) : 0;
+    var h = lerp(H0, H1, p);
+
+    var sky = skyAt(h);
+    root.style.setProperty("--sky-a", rgb(sky.a));
+    root.style.setProperty("--sky-b", rgb(sky.b));
+
+    /* keep the type readable whatever the sky is doing */
+    var bright = lum(sky.b) > 0.56;
+    root.style.setProperty("--fg", bright ? "#14150f" : "#f3efe6");
+    root.style.setProperty("--fg-mute", bright ? "#14150fa6" : "#f3efe6a8");
+    root.style.setProperty("--card", bright ? "#ffffff5c" : "#ffffff14");
+    root.style.setProperty("--edge", bright ? "#14150f2b" : "#ffffff2e");
+    root.style.setProperty("color-scheme", bright ? "light" : "dark");
+
+    var hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    if(mm === 60){ mm = 0; hh += 1; }
+    clock.textContent = (hh<10?"0":"") + hh + ":" + (mm<10?"0":"") + mm;
+
+    /* the disc rides an arc: up through the morning, down past dusk */
+    var night = h >= 18.6;
+    disc.classList.toggle("moon", night);
+    var arc = night ? (h - 18.6) / (24 - 18.6) : (h - 4) / (18.6 - 4);
+    disc.style.left = (p * 100) + "%";
+    disc.style.bottom = (Math.sin(Math.min(Math.max(arc,0),1) * Math.PI) * 78) + "%";
+  }
+
+  rail.addEventListener("scroll", function(){
+    if(!queued){ queued = true; requestAnimationFrame(paint); }
+  }, {passive:true});
+  window.addEventListener("resize", paint);
+  paint();
+})();
+</script>
