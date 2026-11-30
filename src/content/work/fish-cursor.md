@@ -5,7 +5,6 @@ year: "2026"
 order: 4
 tags: ["Concept Film", "Real-time 3D", "Made with Code", "Motion Design"]
 coverVideo: "/videos/fish-cursor/fish-cursor-hero"
-coverVideoHero: true
 cover: "../../assets/work/fish-cursor.jpg"
 coverAlt: "A glowing koi made of light arcing over a laptop in a dark room, trailing colour across the desk"
 thesis: "Every impossible thing in the film obeys real light. The cursor is the only lamp in the room, so when it leaves the screen, the room has to follow it."

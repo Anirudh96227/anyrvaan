@@ -5,7 +5,6 @@ year: "2026"
 order: 5
 tags: ["Concept Film", "Real-time 3D", "Brand Film", "Made with Code"]
 coverVideo: "/videos/eterna/eterna-hero"
-coverVideoHero: true
 cover: "../../assets/work/eterna.jpg"
 coverAlt: "An iris built from concentric rings of cyan and violet cubes, floating in near-black space"
 thesis: "The best conversations don't start from zero."
