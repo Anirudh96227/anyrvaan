@@ -1,0 +1,550 @@
+<title>Kshyv × Aum Nāda</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..700&family=Inter:wght@400;500&family=Noto+Serif+Devanagari:wght@400;500&display=swap">
+<style>
+/* Layout: one lit plate of water; each release rests on a standing wave; a quiet upright grid beneath. */
+:root{
+  --ink:#06070c;
+  --ink-2:#0a0c14;
+  --line:#1d2130;
+  --brass:#e9ab63;
+  --ghost:#8fb0d8;
+  --paper:#f3ede3;
+  --mute:#8a8ea0;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --deva:"Noto Serif Devanagari",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--ink)}
+body{
+  margin:0;
+  font-family:var(--body);
+  color:var(--paper);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.wrap{
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  max-width:1120px;
+  margin-inline:auto;
+}
+
+/* ---------- stage ---------- */
+.stage{padding-block:clamp(22px,5vw,46px) clamp(26px,5vw,52px);position:relative}
+.eyebrow{
+  font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--mute);margin:0 0 clamp(14px,3vw,26px);text-align:center;
+}
+.titleblock{min-height:clamp(118px,17vw,158px);display:grid;place-items:center;text-align:center}
+.titleblock > *{grid-area:1/1;transition:opacity .5s ease, transform .5s ease}
+.titleblock [hidden]{display:none!important}
+h1{
+  font-family:var(--display);font-weight:250;
+  font-size:clamp(2.1rem,6.4vw,3.6rem);line-height:1.04;
+  margin:0;text-wrap:balance;letter-spacing:-.015em;
+}
+h1 .deva{
+  display:block;font-family:var(--deva);font-weight:400;
+  font-size:clamp(2.6rem,8vw,4.4rem);line-height:1;
+  color:var(--brass);margin-bottom:.12em;
+  transition:color .8s ease;
+}
+.lede{
+  margin:.8rem auto 0;max-width:34ch;color:var(--mute);
+  font-size:clamp(.88rem,2.2vw,.98rem);line-height:1.55;
+}
+.dim{opacity:0;pointer-events:none;transform:translateY(-6px)}
+
+/* now playing */
+.np{display:grid;gap:.3rem;justify-items:center}
+.np-ch{font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);transition:color .8s ease}
+.np-title{font-family:var(--display);font-weight:300;font-size:clamp(1.5rem,4.6vw,2.5rem);line-height:1.1;margin:0;letter-spacing:-.01em}
+.np-tone{font-variant-numeric:tabular-nums;font-size:.8rem;color:var(--mute)}
+.np-link{
+  margin-top:.5rem;display:inline-flex;align-items:center;gap:.45rem;
+  font-size:.82rem;color:var(--paper);text-decoration:none;
+  border-bottom:1px solid #4a4f61;padding-bottom:2px;
+}
+.np-link:hover{border-color:var(--brass)}
+
+/* ---------- plate ---------- */
+.plate{
+  position:relative;width:min(100%,600px);aspect-ratio:1;
+  margin:clamp(6px,1.6vw,16px) auto 0;
+  touch-action:manipulation;
+}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:50%}
+.ring{position:absolute;inset:0}
+.node{
+  position:absolute;left:50%;top:50%;padding:0;border:0;background:none;
+  width:var(--s);height:var(--s);cursor:pointer;
+  transform:translate(-50%,-50%) translate(var(--x),var(--y)) scale(var(--k,1));
+  transition:transform .85s cubic-bezier(.22,.9,.26,1), opacity .6s ease, filter .6s ease;
+  border-radius:3px;
+}
+.node img{
+  width:100%;height:100%;display:block;border-radius:3px;
+  object-fit:contain;background:#000;
+  box-shadow:0 0 0 1px #ffffff1f, 0 10px 30px #00000080;
+}
+.node:hover,.node:focus-visible{outline:none}
+.node:hover img,.node:focus-visible img{box-shadow:0 0 0 1px var(--brass), 0 0 26px #e9ab6355}
+.node.faded{opacity:.18;filter:saturate(.4)}
+.node.active{--k:2.05;z-index:3}
+.node.active img{box-shadow:0 0 0 1px #ffffff3d, 0 22px 70px #000000b3}
+.bindu-hint{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#6d7285;
+  pointer-events:none;transition:opacity .5s ease;white-space:nowrap;
+}
+
+/* ---------- controls ---------- */
+.controls{
+  display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center;
+  margin-top:clamp(16px,3.2vw,28px);
+}
+button.ctl{
+  font-family:var(--body);font-size:.82rem;color:var(--paper);
+  background:#ffffff0a;border:1px solid var(--line);border-radius:999px;
+  padding:.6rem 1.15rem;cursor:pointer;transition:background .25s,border-color .25s;
+}
+button.ctl:hover{background:#ffffff14;border-color:#39405a}
+button.ctl:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{
+  font-family:var(--body);font-size:.78rem;letter-spacing:.04em;
+  background:none;border:0;color:var(--mute);padding:.6rem 1rem;cursor:pointer;
+  transition:color .25s,background .25s;
+}
+.seg button[aria-pressed="true"]{background:#ffffff12;color:var(--paper)}
+.seg button:focus-visible{outline:2px solid var(--brass);outline-offset:-2px}
+
+/* ---------- library ---------- */
+.library{background:var(--ink-2);border-top:1px solid var(--line);padding-block:clamp(40px,7vw,78px)}
+.lib-head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:baseline;justify-content:space-between;margin-bottom:clamp(22px,4vw,38px)}
+.lib-head h2{font-family:var(--display);font-weight:300;font-size:clamp(1.3rem,3.4vw,1.9rem);margin:0;letter-spacing:-.01em}
+.lib-head p{margin:0;color:var(--mute);font-size:.84rem}
+.grid{list-style:none;margin:0;padding:0;display:grid;gap:clamp(14px,2.4vw,26px);grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+.grid li{min-width:0}
+.grid a{text-decoration:none;color:inherit;display:grid;gap:.6rem}
+.grid img{width:100%;aspect-ratio:1;object-fit:contain;background:#000;border-radius:3px;box-shadow:0 0 0 1px #ffffff14}
+.grid a:hover img{box-shadow:0 0 0 1px var(--brass)}
+.grid .ch{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+.grid h3{font-family:var(--display);font-weight:350;font-size:.95rem;line-height:1.25;margin:0;letter-spacing:-.005em}
+
+/* ---------- notes ---------- */
+.notes{border-top:1px solid var(--line);padding-block:clamp(36px,6vw,66px)}
+.notes h2{font-family:var(--display);font-weight:300;font-size:clamp(1.2rem,3vw,1.6rem);margin:0 0 1.4rem}
+.notes ol{margin:0;padding:0;list-style:none;display:grid;gap:1.15rem;max-width:68ch}
+.notes li{display:grid;grid-template-columns:2.2rem 1fr;gap:.2rem 1rem;align-items:baseline}
+.notes .n{font-variant-numeric:tabular-nums;font-size:.74rem;color:var(--brass);letter-spacing:.1em}
+.notes p{margin:0;color:#c3c6d2;font-size:.92rem;line-height:1.6}
+.notes b{color:var(--paper);font-weight:500}
+.foot{color:#676c7e;font-size:.78rem;padding-block:0 clamp(28px,5vw,48px);max-width:68ch;line-height:1.6}
+
+@media (prefers-reduced-motion:reduce){
+  .node,.titleblock > *{transition-duration:.01ms}
+}
+</style>
+
+<div class="wrap">
+  <section class="stage">
+    <p class="eyebrow">Kshyv × Aum &nbsp;·&nbsp; Anyrvaan</p>
+
+    <div class="titleblock">
+      <div id="title-rest">
+        <h1><span class="deva">नाद</span>Sound makes the form</h1>
+        <p class="lede">Every release is a tone. The water takes the shape that tone leaves behind.</p>
+      </div>
+      <div class="np dim" id="now" hidden>
+        <span class="np-ch" id="np-ch">Kshyv</span>
+        <h2 class="np-title" id="np-title">—</h2>
+        <span class="np-tone" id="np-tone">—</span>
+        <a class="np-link" id="np-link" href="#" target="_blank" rel="noopener">Watch on YouTube →</a>
+      </div>
+    </div>
+
+    <div class="plate" id="plate">
+      <canvas id="c" aria-hidden="true"></canvas>
+      <div class="ring" id="ring"></div>
+      <span class="bindu-hint" id="hint">touch a release</span>
+    </div>
+
+    <div class="controls">
+      <button class="ctl" id="strike" type="button">Strike the bowl</button>
+      <div class="seg" role="group" aria-label="Channel">
+        <button type="button" data-ch="all" aria-pressed="true">Both</button>
+        <button type="button" data-ch="kshyv" aria-pressed="false">Kshyv</button>
+        <button type="button" data-ch="aum" aria-pressed="false">Aum</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<section class="library">
+  <div class="wrap">
+    <div class="lib-head">
+      <h2>Every release</h2>
+      <p>Ten of twenty-three shown in this concept</p>
+    </div>
+    <ul class="grid" id="grid"></ul>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="notes">
+    <h2>What this changes</h2>
+    <ol>
+      <li><span class="n">01</span><p><b>One idea, not four formations.</b> Cymatics is real physics — powder and water gather where a standing wave cancels. The whole page is that single phenomenon, so nothing on it is decoration.</p></li>
+      <li><span class="n">02</span><p><b>The artwork is never skewed or sliced.</b> Covers sit upright and square at the wave's nodes, contained rather than cropped. No deity is cut by a frame edge.</p></li>
+      <li><span class="n">03</span><p><b>Two channels are two frequencies.</b> Kshyv runs the low, denser mode in brass; Aum the finer, higher mode in cooler light. Same physics, a different note — not a filter pill.</p></li>
+      <li><span class="n">04</span><p><b>Each release has its own figure.</b> Choosing a song retunes the plate, so the pattern you are looking at belongs to that song and no other. Twenty-three songs, twenty-three figures.</p></li>
+      <li><span class="n">05</span><p><b>The page finally has sound.</b> Tones here are synthesised in the browser, so nothing loads until you press. In production these become twenty-second Opus previews at roughly 80 KB each, with the full song on YouTube.</p></li>
+    </ol>
+    <p class="foot">Concept demo, not the production page. The plate is a single WebGL shader — one draw call, no 3D library — and the covers are the real released artwork. The low-camera perspective floor stays reserved for the Anyrvaan logo film, so the page and the film share the principle and not the picture.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Tones are real pitches: Kshyv in the low register, Aum a fourth and more above. */
+  var SONGS = [
+    {id:"ardhnarishwar",                             t:"Ardhnarishwar",                  ch:"kshyv", hz:87.31,  v:"mUcfRkpGF48"},
+    {id:"shiv-shankar-chalisa",                      t:"Shiv Shankar Chalisa",           ch:"kshyv", hz:98.00,  v:"0ACiSJnMNdQ"},
+    {id:"vishnu-sahasranama",                        t:"Vishnu Sahasranama",             ch:"kshyv", hz:110.00, v:"eWKFfznc3js"},
+    {id:"hare-krishna-melodic-house",                t:"Hare Krishna Melodic House",     ch:"kshyv", hz:116.54, v:"9UxgiYfLSgo"},
+    {id:"aatmapanchakam",                            t:"Aatmapanchakam",                 ch:"kshyv", hz:130.81, v:"fsMTP8u_yiI"},
+    {id:"shri-shiv-chalisa-fusion",                  t:"Shri Shiv Chalisa · Fusion",     ch:"aum",   hz:146.83, v:"3_ouv_XY8A4"},
+    {id:"achyutastakam-powerful",                    t:"Achyutastakam",                  ch:"aum",   hz:164.81, v:"p0SPeDJupC0"},
+    {id:"jai-jai-sri-ram-powerful",                  t:"Jai Jai Sri Ram",                ch:"aum",   hz:174.61, v:"YgX6kFw8pfg"},
+    {id:"vasudeva-stotram-powerful",                 t:"Vasudeva Stotram",               ch:"aum",   hz:196.00, v:"lQwj5Jw2l-I"},
+    {id:"hanuman-ashtottara-shatanamavali-powerful", t:"Hanuman Ashtottara Shatanamavali",ch:"aum",  hz:220.00, v:"Z2cA38Uqbdo"}
+  ];
+  var CH_NAME = {kshyv:"Kshyv", aum:"Aum"};
+  var cover = function(s){ return "covers/" + s.id + ".webp"; };
+  var ytUrl = function(s){ return "https://www.youtube.com/watch?v=" + s.v; };
+
+  /* ---------------- WebGL plate ---------------- */
+  var cv = document.getElementById("c");
+  var gl = cv.getContext("webgl", {alpha:true, antialias:false, premultipliedAlpha:false});
+
+  var VS = "attribute vec2 p; void main(){ gl_Position = vec4(p,0.0,1.0); }";
+  var FS = [
+  "precision highp float;",
+  "uniform vec2 uRes; uniform float uT, uAmp, uAge, uCool, uN1, uK1, uN2, uK2;",
+  "const float PI = 3.14159265;",
+  /* Large-argument Bessel approximation: enough to draw an honest circular Chladni figure. */
+  "float bes(float x, float n){ float a = max(abs(x), 0.9); return sqrt(2.0/(PI*a)) * cos(a - n*1.5707963 - 0.7853982); }",
+  "void main(){",
+  "  vec2 q = (gl_FragCoord.xy - 0.5*uRes) / min(uRes.x, uRes.y);",
+  "  float r = length(q) * 2.12;",
+  "  float th = atan(q.y, q.x);",
+  "  r += 0.004 * sin(th*7.0 + uT*0.55);",            /* liquid wobble */
+  "  float plate = smoothstep(1.00, 0.955, r);",
+  "  if(plate <= 0.001){ gl_FragColor = vec4(0.0); return; }",
+  /* two superposed modes = the standing wave */
+  "  float f = bes(uK1*r, uN1) * cos(uN1*th) * cos(uT*1.05)",
+  "          + 0.72 * bes(uK2*r, uN2) * cos(uN2*th) * cos(uT*0.71 + 1.3);",
+  /* light gathers on the nodal lines, where the wave cancels */
+  "  float sharp = mix(46.0, 20.0, clamp(uAmp,0.0,1.0));",
+  "  float nodal = exp(-abs(f) * sharp);",
+  "  float halo  = exp(-abs(f) * sharp * 0.22) * 0.30;",
+  /* gold sound rings travelling out from the strike */
+  "  float ring = 0.0;",
+  "  for(int i = 0; i < 3; i++){",
+  "    float a = uAge - float(i) * 0.46;",
+  "    if(a > 0.0){ float d = (r - a*0.78) * 7.5; ring += exp(-d*d) * exp(-a*1.35); }",
+  "  }",
+  "  float bindu = exp(-r*r*150.0);",
+  "  float dome  = exp(-r*2.1) * 0.075;",
+  "  vec3 warm = vec3(1.00, 0.695, 0.355);",
+  "  vec3 cool = vec3(0.565, 0.715, 0.97);",
+  "  vec3 tone = mix(warm, cool, clamp(uCool,0.0,1.0));",
+  "  vec3 col = vec3(0.021, 0.024, 0.038);",
+  "  col += tone * (nodal + halo) * (0.30 + 0.95*uAmp);",
+  "  col += vec3(1.0, 0.83, 0.52) * ring * 0.85;",
+  "  col += vec3(1.0, 0.90, 0.74) * bindu * (0.55 + 0.9*uAmp);",
+  "  col += tone * dome;",
+  "  col *= mix(0.42, 1.0, smoothstep(1.0, 0.18, r));",   /* let the rim fall into the page */
+  "  float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898,78.233))) * 43758.5453);",
+  "  col += (g - 0.5) * 0.013;",
+  "  gl_FragColor = vec4(col * plate, plate);",
+  "}"].join("\n");
+
+  var U = {}, ok = false;
+  if(gl){
+    var sh = function(type, src){
+      var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s;
+    };
+    var prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, VS));
+    gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(prog);
+    if(gl.getProgramParameter(prog, gl.LINK_STATUS)){
+      ok = true;
+      gl.useProgram(prog);
+      var buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(prog, "p");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      ["uRes","uT","uAmp","uAge","uCool","uN1","uK1","uN2","uK2"].forEach(function(n){ U[n] = gl.getUniformLocation(prog, n); });
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
+  }
+
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if(w && h && (cv.width !== w || cv.height !== h)){
+      cv.width = w; cv.height = h;
+      if(ok) gl.viewport(0, 0, w, h);
+    }
+  }
+
+  /* ---------------- modes ---------------- */
+  var MODES = {
+    all:   {n1:4, k1:11.0, n2:7, k2:17.5, cool:0.26},
+    kshyv: {n1:3, k1:9.20, n2:6, k2:15.1, cool:0.00},
+    aum:   {n1:5, k1:13.5, n2:8, k2:21.0, cool:0.58}
+  };
+  function songMode(i, s){
+    return {
+      n1: 3 + (i % 4),
+      k1: 8.6 + i * 1.18,
+      n2: 5 + (i % 5),
+      k2: 14.0 + i * 1.55,
+      cool: s.ch === "aum" ? 0.58 : 0.0
+    };
+  }
+  var cur = {n1:4, k1:11.0, n2:7, k2:17.5, cool:0.26};
+  var tgt = {n1:4, k1:11.0, n2:7, k2:17.5, cool:0.26};
+
+  /* ---------------- audio ---------------- */
+  var ac = null, master = null, ana = null, drone = null, buf8 = null;
+  function audio(){
+    if(ac) return ac;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return null;
+    ac = new AC();
+    master = ac.createGain(); master.gain.value = 0.9;
+    ana = ac.createAnalyser(); ana.fftSize = 512;
+    buf8 = new Uint8Array(ana.fftSize);
+    master.connect(ana); ana.connect(ac.destination);
+    return ac;
+  }
+  function stopDrone(){
+    if(!drone) return;
+    var d = drone; drone = null;
+    try{
+      d.g.gain.cancelScheduledValues(ac.currentTime);
+      d.g.gain.setTargetAtTime(0.0001, ac.currentTime, 0.25);
+      d.os.forEach(function(o){ o.stop(ac.currentTime + 1.6); });
+    }catch(e){}
+  }
+  function playDrone(hz){
+    if(!audio()) return;
+    if(ac.state === "suspended") ac.resume();
+    stopDrone();
+    var g = ac.createGain(); g.gain.value = 0.0001;
+    var lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 1150; lp.Q.value = 0.6;
+    g.connect(lp); lp.connect(master);
+    var os = [];
+    [[1, 0.5], [2, 0.16], [3, 0.07], [1.5, 0.1]].forEach(function(pair){
+      var o = ac.createOscillator();
+      o.type = "sine";
+      o.frequency.value = hz * pair[0];
+      var og = ac.createGain(); og.gain.value = pair[1];
+      o.connect(og); og.connect(g);
+      o.start();
+      os.push(o);
+    });
+    /* a slow breath on the drone, the way a sustained chant moves */
+    var lfo = ac.createOscillator(); lfo.frequency.value = 0.19;
+    var lg = ac.createGain(); lg.gain.value = 0.10;
+    lfo.connect(lg); lg.connect(g.gain); lfo.start();
+    os.push(lfo);
+    g.gain.setTargetAtTime(0.5, ac.currentTime, 0.5);
+    drone = {g:g, os:os};
+  }
+  function strike(hz){
+    if(!audio()) return;
+    if(ac.state === "suspended") ac.resume();
+    var t0 = ac.currentTime;
+    /* bowl partials, not a harmonic series */
+    [[1, 0.42, 3.6], [2.01, 0.22, 2.6], [3.02, 0.13, 1.9], [4.18, 0.07, 1.3]].forEach(function(p){
+      var o = ac.createOscillator(); o.type = "sine"; o.frequency.value = hz * p[0];
+      var g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(p[1], t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + p[2]);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + p[2] + 0.1);
+    });
+    age = 0;
+  }
+
+  /* ---------------- ring of covers ---------------- */
+  var ringEl = document.getElementById("ring");
+  var hint = document.getElementById("hint");
+  var nodes = SONGS.map(function(s, i){
+    var b = document.createElement("button");
+    b.className = "node";
+    b.type = "button";
+    b.setAttribute("aria-label", s.t + ", " + CH_NAME[s.ch]);
+    var im = document.createElement("img");
+    im.src = cover(s); im.alt = ""; im.width = 256; im.height = 256;
+    im.loading = i < 6 ? "eager" : "lazy"; im.decoding = "async";
+    b.appendChild(im);
+    b.addEventListener("click", function(){ select(i); });
+    ringEl.appendChild(b);
+    return b;
+  });
+
+  function layout(){
+    var size = document.getElementById("plate").clientWidth;
+    var rad = size * 0.372;
+    var cs = Math.max(46, Math.round(size * 0.128));
+    nodes.forEach(function(b, i){
+      var a = -Math.PI / 2 + (i / nodes.length) * Math.PI * 2;
+      b.style.setProperty("--x", (Math.cos(a) * rad).toFixed(1) + "px");
+      b.style.setProperty("--y", (Math.sin(a) * rad).toFixed(1) + "px");
+      b.style.setProperty("--s", cs + "px");
+    });
+  }
+
+  /* ---------------- selection ---------------- */
+  var sel = -1, channel = "all", age = 99;
+  var rest = document.getElementById("title-rest");
+  var now = document.getElementById("now");
+  var npCh = document.getElementById("np-ch"), npT = document.getElementById("np-title");
+  var npTone = document.getElementById("np-tone"), npLink = document.getElementById("np-link");
+
+  function inChannel(i){ return channel === "all" || SONGS[i].ch === channel; }
+
+  function paint(){
+    nodes.forEach(function(b, i){
+      b.classList.toggle("active", i === sel);
+      b.classList.toggle("faded", (sel >= 0 && i !== sel) || (sel < 0 && !inChannel(i)));
+      b.style.setProperty("--x", b.dataset.x || b.style.getPropertyValue("--x"));
+    });
+    if(sel >= 0){
+      nodes[sel].style.setProperty("--x", "0px");
+      nodes[sel].style.setProperty("--y", "0px");
+    }
+    hint.style.opacity = sel >= 0 ? 0 : 1;
+  }
+
+  function select(i){
+    if(sel === i){ clear(); return; }
+    sel = i;
+    layout(); paint();
+    var s = SONGS[i];
+    npCh.textContent = CH_NAME[s.ch];
+    npCh.style.color = s.ch === "aum" ? "var(--ghost)" : "var(--brass)";
+    npT.textContent = s.t;
+    npTone.textContent = s.hz.toFixed(2) + " Hz";
+    npLink.href = ytUrl(s);
+    npLink.setAttribute("aria-label", "Watch " + s.t + " on YouTube");
+    rest.classList.add("dim"); now.hidden = false;
+    requestAnimationFrame(function(){ now.classList.remove("dim"); });
+    tgt = songMode(i, s);
+    playDrone(s.hz);
+    strike(s.hz);
+  }
+
+  function clear(){
+    sel = -1;
+    layout(); paint();
+    now.classList.add("dim");
+    setTimeout(function(){ if(sel < 0) now.hidden = true; }, 420);
+    rest.classList.remove("dim");
+    tgt = MODES[channel];
+    stopDrone();
+  }
+
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.addEventListener("click", function(){
+      channel = b.dataset.ch;
+      document.querySelectorAll(".seg button").forEach(function(o){
+        o.setAttribute("aria-pressed", String(o === b));
+      });
+      if(sel >= 0) clear(); else { tgt = MODES[channel]; paint(); }
+      document.documentElement.style.setProperty("--brass", channel === "aum" ? "#8fb0d8" : "#e9ab63");
+      document.querySelector("h1 .deva").style.color = channel === "aum" ? "var(--ghost)" : "#e9ab63";
+    });
+  });
+
+  document.getElementById("strike").addEventListener("click", function(){
+    strike(sel >= 0 ? SONGS[sel].hz : (channel === "aum" ? 174.61 : 110.0));
+  });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && sel >= 0) clear(); });
+
+  /* ---------------- library ---------------- */
+  var grid = document.getElementById("grid");
+  SONGS.forEach(function(s){
+    var li = document.createElement("li");
+    var a = document.createElement("a");
+    a.href = ytUrl(s); a.target = "_blank"; a.rel = "noopener";
+    var im = document.createElement("img");
+    im.src = cover(s); im.alt = ""; im.loading = "lazy"; im.decoding = "async";
+    var ch = document.createElement("span"); ch.className = "ch"; ch.textContent = CH_NAME[s.ch];
+    var h = document.createElement("h3"); h.textContent = s.t;
+    a.appendChild(im); a.appendChild(ch); a.appendChild(h);
+    li.appendChild(a); grid.appendChild(li);
+  });
+
+  /* ---------------- loop ---------------- */
+  var amp = 0.28, t = 0, last = performance.now();
+  function frame(nowMs){
+    var dt = Math.min((nowMs - last) / 1000, 0.05);
+    last = nowMs;
+    t += dt * (REDUCED ? 0.12 : 1);
+    age += dt;
+
+    var target;
+    if(ana && drone){
+      ana.getByteTimeDomainData(buf8);
+      var sum = 0;
+      for(var i = 0; i < buf8.length; i++){ var d = (buf8[i] - 128) / 128; sum += d * d; }
+      target = 0.26 + Math.min(Math.sqrt(sum / buf8.length) * 2.9, 0.95);
+    } else {
+      target = 0.28 + (REDUCED ? 0 : 0.055 * Math.sin(t * 0.42));
+    }
+    amp += (target - amp) * 0.07;
+
+    ["n1","k1","n2","k2","cool"].forEach(function(k){ cur[k] += (tgt[k] - cur[k]) * 0.035; });
+
+    if(ok){
+      resize();
+      gl.uniform2f(U.uRes, cv.width, cv.height);
+      gl.uniform1f(U.uT, t);
+      gl.uniform1f(U.uAmp, amp);
+      gl.uniform1f(U.uAge, age);
+      gl.uniform1f(U.uCool, cur.cool);
+      gl.uniform1f(U.uN1, cur.n1);
+      gl.uniform1f(U.uK1, cur.k1);
+      gl.uniform1f(U.uN2, cur.n2);
+      gl.uniform1f(U.uK2, cur.k2);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  window.addEventListener("resize", function(){ layout(); resize(); });
+  layout(); paint(); resize();
+  requestAnimationFrame(frame);
+})();
+</script>

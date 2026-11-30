@@ -1,0 +1,211 @@
+<title>Kshyv × Aum Darshan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..700&family=Inter:wght@400;500&family=Noto+Serif+Devanagari:wght@400;500&display=swap">
+<style>
+/* Layout: a gallery wall. One release at a time, uncropped and large; the artwork is the only colour on the page. */
+:root{
+  --wall:#eae8e2;        /* chalk white, cooled slightly so the artwork reads warm against it */
+  --wall-2:#e2e0d9;
+  --ink:#14150f;
+  --mute:#6f7066;
+  --rule:#c6c4bc;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --deva:"Noto Serif Devanagari",serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{background:var(--wall)}
+body{margin:0;font-family:var(--body);color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  max-width:1180px;margin-inline:auto;
+}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding-block:clamp(18px,3vw,30px);border-bottom:1px solid var(--rule)}
+.top .mark{font-family:var(--display);font-weight:400;font-size:.95rem;letter-spacing:-.01em}
+.top .count{font-family:var(--body);font-variant-numeric:tabular-nums;font-size:.78rem;letter-spacing:.14em;color:var(--mute)}
+
+/* the wall */
+.work{
+  display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:clamp(22px,4vw,56px);align-items:center;
+  padding-block:clamp(26px,5vw,56px);
+}
+@media (max-width:760px){ .work{grid-template-columns:1fr;gap:22px} }
+
+.frame{position:relative;width:100%;aspect-ratio:1;max-width:100%;background:var(--wall-2);display:grid;place-items:center}
+.frame::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--rule);pointer-events:none}
+.frame img{
+  width:100%;height:100%;object-fit:contain;display:block;
+  transition:opacity .55s ease, transform .55s cubic-bezier(.22,.9,.26,1);
+}
+.frame img.out{opacity:0;transform:scale(.985)}
+
+.caption{display:grid;gap:clamp(10px,2vw,18px);align-content:center;min-width:0}
+.ch{font-size:.7rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mute)}
+.deva{font-family:var(--deva);font-weight:400;font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.25;margin:0;letter-spacing:0}
+h1{
+  font-family:var(--display);font-weight:250;letter-spacing:-.02em;
+  font-size:clamp(2rem,5.6vw,3.5rem);line-height:1.02;margin:0;text-wrap:balance;
+}
+.line{margin:0;color:var(--mute);font-size:clamp(.9rem,2.2vw,1rem);line-height:1.6;max-width:42ch}
+.listen{
+  justify-self:start;margin-top:.4rem;display:inline-flex;align-items:center;gap:.5rem;
+  font-size:.85rem;color:var(--ink);text-decoration:none;
+  border:1px solid var(--ink);border-radius:999px;padding:.6rem 1.15rem;
+  transition:background .22s,color .22s;
+}
+.listen:hover{background:var(--ink);color:var(--wall)}
+
+/* navigation */
+.nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:clamp(16px,3vw,26px);border-top:1px solid var(--rule)}
+.arrow{
+  font-family:var(--body);font-size:.84rem;color:var(--ink);background:none;
+  border:1px solid var(--rule);border-radius:999px;padding:.55rem 1.05rem;cursor:pointer;
+  transition:border-color .22s,background .22s;
+}
+.arrow:hover{border-color:var(--ink);background:#00000008}
+.arrow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ticks{display:flex;gap:7px;flex:1;min-width:0;flex-wrap:wrap;justify-content:center}
+.tick{
+  width:26px;height:3px;border:0;padding:0;background:var(--rule);cursor:pointer;border-radius:2px;
+  transition:background .25s,transform .25s;
+}
+.tick[aria-current="true"]{background:var(--ink);transform:scaleY(2)}
+.tick:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* notes */
+.notes{border-top:1px solid var(--rule);padding-block:clamp(32px,5vw,58px)}
+.notes h2{font-family:var(--display);font-weight:300;font-size:clamp(1.15rem,3vw,1.5rem);margin:0 0 1.2rem}
+.notes ol{margin:0;padding:0;list-style:none;display:grid;gap:1rem;max-width:66ch}
+.notes li{display:grid;grid-template-columns:2rem 1fr;gap:0 1rem;align-items:baseline}
+.notes .n{font-variant-numeric:tabular-nums;font-size:.72rem;color:var(--mute);letter-spacing:.1em}
+.notes p{margin:0;font-size:.92rem;line-height:1.6;color:#3d3f37}
+.notes b{font-weight:500;color:var(--ink)}
+.foot{color:var(--mute);font-size:.78rem;line-height:1.6;max-width:66ch;padding-bottom:clamp(26px,5vw,46px)}
+@media (prefers-reduced-motion:reduce){ .frame img{transition-duration:.01ms} }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <span class="mark">Kshyv × Aum &nbsp;·&nbsp; Darshan</span>
+    <span class="count" id="count">01 / 23</span>
+  </header>
+
+  <section class="work">
+    <div class="frame">
+      <img id="art" src="covers/ardhnarishwar.webp" alt="" width="1024" height="1024" decoding="async">
+    </div>
+    <div class="caption">
+      <span class="ch" id="ch">Kshyv</span>
+      <p class="deva" id="deva">अर्धनारीश्वर</p>
+      <h1 id="title">Ardhnarishwar</h1>
+      <p class="line" id="line">Shiva and Shakti in one body, neither half complete without the other.</p>
+      <a class="listen" id="listen" href="https://www.youtube.com/watch?v=mUcfRkpGF48" target="_blank" rel="noopener">Listen on YouTube →</a>
+    </div>
+  </section>
+
+  <nav class="nav" aria-label="Releases">
+    <button class="arrow" type="button" id="prev">← Previous</button>
+    <div class="ticks" id="ticks" role="group" aria-label="Go to release"></div>
+    <button class="arrow" type="button" id="next">Next →</button>
+  </nav>
+
+  <section class="notes">
+    <h2>What this changes</h2>
+    <ol>
+      <li><span class="n">01</span><p><b>One at a time, at full size.</b> No field of covers competing. The artwork gets a wall to itself, contained rather than cropped, so no figure is ever cut by a frame edge.</p></li>
+      <li><span class="n">02</span><p><b>The artwork is the only colour.</b> The page is chalk, ink and one hairline rule. Twenty-three covers in four different styles stop fighting when only one is on screen.</p></li>
+      <li><span class="n">03</span><p><b>Typography carries it.</b> The Sanskrit name is set first and large, in Devanagari, the way the hymn names itself before it is translated.</p></li>
+      <li><span class="n">04</span><p><b>The only motion is the change.</b> A cross-fade and a half-percent settle. Nothing drifts, tumbles or orbits.</p></li>
+      <li><span class="n">05</span><p><b>It weighs almost nothing.</b> No canvas, no library, no 3D. One image in view at a time, the rest preloaded one ahead.</p></li>
+    </ol>
+    <p class="foot">Concept demo, not the production page. Ten of the twenty-three releases are loaded here, with the real artwork and real links. Arrow keys work.</p>
+  </section>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SONGS = [
+    {id:"ardhnarishwar", t:"Ardhnarishwar", d:"अर्धनारीश्वर", ch:"Kshyv", v:"mUcfRkpGF48",
+     line:"Shiva and Shakti in one body, neither half complete without the other."},
+    {id:"shiv-shankar-chalisa", t:"Shiv Shankar Chalisa", d:"शिव शंकर चालीसा", ch:"Kshyv", v:"0ACiSJnMNdQ",
+     line:"Forty verses said for steadiness, when fear has outstayed its use."},
+    {id:"vishnu-sahasranama", t:"Vishnu Sahasranama", d:"विष्णु सहस्रनाम", ch:"Kshyv", v:"eWKFfznc3js",
+     line:"A thousand names for one devotion, recited without hurry."},
+    {id:"hare-krishna-melodic-house", t:"Hare Krishna Melodic House", d:"हरे कृष्ण", ch:"Kshyv", v:"9UxgiYfLSgo",
+     line:"The oldest sixteen words carried on a four-four floor."},
+    {id:"aatmapanchakam", t:"Aatmapanchakam", d:"आत्मपञ्चकम्", ch:"Kshyv", v:"fsMTP8u_yiI",
+     line:"Five verses of Shankara on what is left when the self is set down."},
+    {id:"shri-shiv-chalisa-fusion", t:"Shri Shiv Chalisa · Fusion", d:"श्री शिव चालीसा", ch:"Aum", v:"3_ouv_XY8A4",
+     line:"The chalisa kept whole, the ground beneath it rebuilt."},
+    {id:"achyutastakam-powerful", t:"Achyutastakam", d:"अच्युताष्टकम्", ch:"Aum", v:"p0SPeDJupC0",
+     line:"Eight verses to the one who never falls away."},
+    {id:"jai-jai-sri-ram-powerful", t:"Jai Jai Sri Ram", d:"जय जय श्री राम", ch:"Aum", v:"YgX6kFw8pfg",
+     line:"A single line, repeated until it stops being a line."},
+    {id:"vasudeva-stotram-powerful", t:"Vasudeva Stotram", d:"वासुदेव स्तोत्रम्", ch:"Aum", v:"lQwj5Jw2l-I",
+     line:"Praise addressed to the one who dwells in all things."},
+    {id:"hanuman-ashtottara-shatanamavali-powerful", t:"Hanuman Ashtottara Shatanamavali", d:"हनुमान अष्टोत्तर शतनामावली", ch:"Aum", v:"Z2cA38Uqbdo",
+     line:"One hundred and eight names, counted the way a mala is counted."}
+  ];
+  var TOTAL = 23;
+
+  var art = document.getElementById("art"), count = document.getElementById("count");
+  var ch = document.getElementById("ch"), deva = document.getElementById("deva");
+  var title = document.getElementById("title"), line = document.getElementById("line");
+  var listen = document.getElementById("listen"), ticksEl = document.getElementById("ticks");
+  var i = 0, busy = false;
+
+  var ticks = SONGS.map(function(s, n){
+    var b = document.createElement("button");
+    b.className = "tick"; b.type = "button";
+    b.setAttribute("aria-label", "Release " + (n + 1) + ", " + s.t);
+    b.addEventListener("click", function(){ go(n); });
+    ticksEl.appendChild(b);
+    return b;
+  });
+
+  function pad(n){ return (n < 10 ? "0" : "") + n; }
+
+  function render(){
+    var s = SONGS[i];
+    ch.textContent = s.ch;
+    deva.textContent = s.d;
+    title.textContent = s.t;
+    line.textContent = s.line;
+    listen.href = "https://www.youtube.com/watch?v=" + s.v;
+    listen.setAttribute("aria-label", "Listen to " + s.t + " on YouTube");
+    count.textContent = pad(i + 1) + " / " + TOTAL;
+    ticks.forEach(function(b, n){ b.setAttribute("aria-current", String(n === i)); });
+    var ahead = new Image(); ahead.src = "covers/" + SONGS[(i + 1) % SONGS.length].id + ".webp";
+  }
+
+  function go(n){
+    if(busy || n === i) return;
+    busy = true;
+    i = (n + SONGS.length) % SONGS.length;
+    art.classList.add("out");
+    setTimeout(function(){
+      art.src = "covers/" + SONGS[i].id + ".webp";
+      render();
+      art.classList.remove("out");
+      busy = false;
+    }, 280);
+  }
+
+  document.getElementById("prev").addEventListener("click", function(){ go(i - 1); });
+  document.getElementById("next").addEventListener("click", function(){ go(i + 1); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "ArrowLeft") go(i - 1);
+    if(e.key === "ArrowRight") go(i + 1);
+  });
+
+  render();
+})();
+</script>

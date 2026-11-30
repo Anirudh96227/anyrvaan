@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M4 Drift — Kshyv × Aum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..700&family=Inter:wght@400;500&family=Noto+Serif+Devanagari:wght@400;500&display=swap">
+<style>
+/* M4 Drift: the v6 floating cards, composed properly. Three depth layers flanking an empty centre column.
+   Cymatics is only an undercurrent — a faint standing wave that decides which cards hold still and which wander. */
+:root{
+  --ink:#05060a; --brass:#e9ab63; --ghost:#8fb0d8; --paper:#f3ede3; --mute:#878d9e; --line:#1a1e2b;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Inter","Segoe UI",system-ui,sans-serif;
+  --deva:"Noto Serif Devanagari",serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--ink);margin:0}
+body{font-family:var(--body);color:var(--paper);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+.wrap{max-width:1240px;margin-inline:auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+
+.stage{position:relative;height:clamp(520px,82vh,760px);margin-top:clamp(8px,1.6vw,18px)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+.field{position:absolute;inset:0;z-index:1}
+.card{position:absolute;left:50%;top:50%;padding:0;border:0;background:none;cursor:pointer;border-radius:3px;
+  width:var(--s);height:var(--s);will-change:transform,opacity}
+.card img{width:100%;height:100%;object-fit:contain;background:#000;border-radius:3px;display:block;
+  box-shadow:0 0 0 1px #ffffff17,0 14px 40px #00000090;transition:box-shadow .4s}
+.card:hover img,.card:focus-visible img{box-shadow:0 0 0 1px var(--brass),0 0 30px #e9ab6350}
+.card:focus-visible{outline:none}
+
+/* the empty centre the composition is built around */
+.copy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;
+  width:min(420px,52vw);text-align:center;pointer-events:none}
+.copy .eyebrow{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin:0 0 1.1rem}
+.slot{display:grid;place-items:center}
+.slot > *{grid-area:1/1;transition:opacity .5s ease,transform .5s ease}
+.dim{opacity:0;transform:translateY(-8px);pointer-events:none}
+h1{font-family:var(--display);font-weight:250;font-size:clamp(1.35rem,2.9vw,2rem);line-height:1.12;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h1 .deva{display:block;font-family:var(--deva);font-weight:400;font-size:clamp(1.5rem,3.2vw,2.15rem);line-height:1;color:var(--brass);margin-bottom:.16em;transition:color .8s}
+.lede{margin:.8rem auto 0;max-width:32ch;color:var(--mute);font-size:clamp(.78rem,1.5vw,.86rem);line-height:1.6}
+.np{display:grid;gap:.26rem;justify-items:center}
+.np .c{font-size:.66rem;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);transition:color .8s}
+.np .d{font-family:var(--deva);font-size:clamp(1.05rem,2.6vw,1.4rem);margin:0}
+.np h2{font-family:var(--display);font-weight:300;font-size:clamp(1rem,2.3vw,1.4rem);margin:0;line-height:1.18}
+.np a{pointer-events:auto;margin-top:.45rem;font-size:.79rem;color:var(--paper);text-decoration:none;border-bottom:1px solid #464c5f;padding-bottom:2px}
+.np a:hover{border-color:var(--brass)}
+
+.ctl{display:flex;gap:11px;justify-content:center;flex-wrap:wrap;margin-top:clamp(12px,2.4vw,22px)}
+.btn{font-family:var(--body);font-size:.8rem;color:var(--paper);background:#ffffff0a;border:1px solid var(--line);border-radius:999px;padding:.56rem 1.08rem;cursor:pointer}
+.btn:hover{background:#ffffff14;border-color:#39405a}
+.btn:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{font-family:var(--body);font-size:.76rem;background:none;border:0;color:var(--mute);padding:.56rem .95rem;cursor:pointer}
+.seg button[aria-pressed=true]{background:#ffffff12;color:var(--paper)}
+
+@media (max-width:820px){
+  .stage{height:auto}
+  .copy{position:static;transform:none;width:auto;text-align:center;padding:clamp(22px,6vw,40px) 0 clamp(14px,4vw,26px)}
+  .field{position:relative;inset:auto;height:clamp(360px,54vh,460px)}
+  #c{height:clamp(360px,54vh,460px);top:auto;bottom:0}
+}
+
+.notes{border-top:1px solid var(--line);margin-top:clamp(30px,5vw,56px);padding-block:clamp(28px,5vw,52px)}
+.notes h2{font-family:var(--display);font-weight:300;font-size:clamp(1.1rem,3vw,1.45rem);margin:0 0 1.1rem}
+.notes ol{margin:0;padding:0;list-style:none;display:grid;gap:.95rem;max-width:66ch}
+.notes li{display:grid;grid-template-columns:2rem 1fr;gap:0 1rem;align-items:baseline}
+.notes .n{font-variant-numeric:tabular-nums;font-size:.72rem;color:var(--brass);letter-spacing:.1em}
+.notes p{margin:0;font-size:.9rem;line-height:1.6;color:#c2c6d3}
+.notes b{color:var(--paper);font-weight:500}
+.foot{color:#666b7d;font-size:.77rem;line-height:1.6;max-width:66ch;padding-bottom:clamp(26px,5vw,44px)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div class="field" id="field"></div>
+    <div class="copy">
+      <p class="eyebrow">Kshyv × Aum</p>
+      <div class="slot">
+        <div id="rest">
+          <h1><span class="deva">नाद</span>Old words, still moving</h1>
+          <p class="lede">Music and images made from Sanskrit hymns. Everything here is drifting on the same slow wave.</p>
+        </div>
+        <div class="np dim" id="now" hidden>
+          <span class="c" id="npc">Kshyv</span>
+          <p class="d" id="npd"></p>
+          <h2 id="npt"></h2>
+          <a id="npl" href="#" target="_blank" rel="noopener">Listen on YouTube →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ctl">
+    <button class="btn" id="strike" type="button">Send a wave</button>
+    <div class="seg" role="group" aria-label="Channel">
+      <button type="button" data-ch="all" aria-pressed="true">Both</button>
+      <button type="button" data-ch="kshyv" aria-pressed="false">Kshyv</button>
+      <button type="button" data-ch="aum" aria-pressed="false">Aum</button>
+    </div>
+  </div>
+
+  <section class="notes">
+    <h2>What changed from v6</h2>
+    <ol>
+      <li><span class="n">01</span><p><b>Nothing touches an edge.</b> Every card lives inside a safe band, so no deity is ever sliced by the viewport. That single rule is most of the difference.</p></li>
+      <li><span class="n">02</span><p><b>Depth instead of tilt.</b> Three layers — near, middle, far — separated by size, brightness and a little blur. v6 faked depth by skewing the covers; this uses the real thing and every card stays upright and square.</p></li>
+      <li><span class="n">03</span><p><b>The centre is kept empty on purpose.</b> Cards are composed into two cushions either side of a clear column, so the headline always has air around it rather than covers pressing into it.</p></li>
+      <li><span class="n">04</span><p><b>Cymatics is underneath, not on top.</b> A faint standing wave decides which cards hold almost still and which wander, so the drift has a reason without a glowing plate taking over the page.</p></li>
+    </ol>
+    <p class="foot">Concept. Real artwork, real links, tones synthesised in the browser so nothing loads until you press.</p>
+  </section>
+</div>
+
+<script src="/concepts/songs.js"></script>
+<script>
+(function(){
+"use strict";
+var RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+var SONGS=window.KSHYV_SONGS;
+var stage=document.getElementById("stage"), field=document.getElementById("field"), cv=document.getElementById("c");
+var gl=cv.getContext("webgl",{alpha:true,antialias:false,premultipliedAlpha:false});
+
+/* ---------- the undercurrent: a standing wave kept almost invisible ---------- */
+var FS=[
+"precision highp float;","uniform vec2 uRes;uniform float uT,uCool,uAge,uPulse,uIntro;",
+"void main(){",
+" vec2 q=(gl_FragCoord.xy-0.5*uRes)/uRes.y;",
+" float f=sin(q.x*8.2+uT*0.21)*sin(q.y*6.4-uT*0.17)",
+"       + 0.6*sin(length(q)*13.0-uT*0.5);",
+" float nodal=exp(-abs(f)*5.5);",
+" vec3 tone=mix(vec3(1.0,0.72,0.40),vec3(0.60,0.74,0.98),clamp(uCool,0.0,1.0));",
+" vec3 col=vec3(0.019,0.022,0.034);",
+" col+=tone*nodal*(0.022+0.150*uIntro);",                   /* strong at the open, then it withdraws */
+" col+=tone*exp(-dot(q,q)*1.25)*0.050;",                    /* a soft centre glow for the type to sit on */
+" float d=length(q);",
+" float a=uAge; float ring=exp(-pow((d-a*0.62)*4.2,2.0))*exp(-a*1.05)*uPulse;",
+" col+=tone*ring*0.11;",
+" col*=mix(0.60,1.0,smoothstep(1.2,0.05,d));",
+" col+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-0.5)*0.010;",
+" gl_FragColor=vec4(col,1.0);}"].join("\n");
+var U={},ok=false;
+if(gl){
+  var mk=function(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);return x;};
+  var p=gl.createProgram();
+  gl.attachShader(p,mk(gl.VERTEX_SHADER,"attribute vec2 p;void main(){gl_Position=vec4(p,0.0,1.0);}"));
+  gl.attachShader(p,mk(gl.FRAGMENT_SHADER,FS));gl.linkProgram(p);
+  if(gl.getProgramParameter(p,gl.LINK_STATUS)){
+    ok=true;gl.useProgram(p);
+    var b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
+    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    var l=gl.getAttribLocation(p,"p");gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);
+    ["uRes","uT","uCool","uAge","uPulse","uIntro"].forEach(function(n){U[n]=gl.getUniformLocation(p,n);});
+  }
+}
+function resize(){var d=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*d),h=Math.round(cv.clientHeight*d);
+  if(w&&h&&(cv.width!==w||cv.height!==h)){cv.width=w;cv.height=h;if(ok)gl.viewport(0,0,w,h);}}
+
+/* the same field, in JS, so the cards obey what the background is doing */
+function wave(x,y,t){ return Math.sin(x*8.2+t*0.21)*Math.sin(y*6.4-t*0.17) + 0.6*Math.sin(Math.hypot(x,y)*13-t*0.5); }
+
+/* ---------- composition ----------
+   Two cushions flanking an empty centre column. x stays inside ±0.40 so no card can reach an edge.
+   layer 0 = far (small, dim, soft), 1 = middle, 2 = near (large, bright). */
+var SLOTS=[
+  [-0.355,-0.300,0], [-0.205,-0.345,1], [-0.330,-0.055,2], [-0.170,-0.115,0],
+  [-0.370, 0.215,1], [-0.215, 0.165,2], [-0.285, 0.390,0], [-0.135, 0.355,1],
+  [ 0.355,-0.300,0], [ 0.205,-0.345,1], [ 0.330,-0.055,2], [ 0.170,-0.115,0],
+  [ 0.370, 0.215,1], [ 0.215, 0.165,2], [ 0.285, 0.390,0], [ 0.135, 0.355,1]
+];
+var LAYER=[{s:0.072,o:0.42,b:1.6,p:0.55},{s:0.096,o:0.72,b:0.6,p:0.8},{s:0.124,o:1.0,b:0,p:1.1}];
+
+var pool=[], set=[], sel=-1, channel="all";
+var t=0, cool=0.26, tgtCool=0.26, age=99, pulse=0;
+/* the arc the plate takes: present at the open, felt for a moment, then it lets the cards have the page */
+var introT=0;
+function introEnv(x){ var k=Math.min(1,Math.max(0,(x-1.1)/3.4)); return 1-k*k*(3-2*k); }
+
+function build(){
+  field.innerHTML=""; pool=[];
+  set.forEach(function(s,i){
+    var sl=SLOTS[i%SLOTS.length], L=LAYER[sl[2]];
+    var b=document.createElement("button");
+    b.className="card"; b.type="button";
+    b.setAttribute("aria-label", s.t+", "+(s.ch==="aum"?"Aum":"Kshyv"));
+    var im=document.createElement("img");
+    im.src="/kshyv-aum/"+s.id+".webp"; im.alt=""; im.decoding="async"; im.loading=i<8?"eager":"lazy";
+    b.appendChild(im); field.appendChild(b);
+    b.addEventListener("click",function(){ pick(i); });
+    pool.push({el:b,im:im,hx:sl[0],hy:sl[1],L:L,
+      ph:Math.random()*6.2832, sp:0.09+Math.random()*0.07, rot:Math.random()<0.5?-1:1});
+  });
+}
+function refill(){
+  var list=channel==="all"?SONGS:SONGS.filter(function(s){return s.ch===channel;});
+  set=list.slice(0,16); sel=-1; build(); clearNow();
+  tgtCool=channel==="aum"?0.58:(channel==="kshyv"?0.0:0.26);
+}
+
+var last=performance.now();
+function frame(now){
+  var dt=Math.min((now-last)/1000,0.05); last=now;
+  t+=dt*(RM?0.1:1); age+=dt; pulse*=Math.pow(0.4,dt);
+  introT+=dt;
+  cool+=(tgtCool-cool)*0.04;
+
+  var W=field.clientWidth, H=field.clientHeight;
+  pool.forEach(function(c,i){
+    var L=c.L;
+    /* the undercurrent: cards sitting near a nodal line barely move, the rest wander */
+    var w=wave(c.hx*2.2, c.hy*2.2, t);
+    var still=Math.exp(-Math.abs(w)*1.5);              /* 1 = on a node, 0 = on an antinode */
+    var amp=(0.016+0.034*(1-still))*L.p;
+    var dx=Math.cos(t*c.sp+c.ph)*amp;
+    var dy=Math.sin(t*c.sp*1.31+c.ph*1.7)*amp*1.25;
+    var x=(c.hx+dx)*W, y=(c.hy+dy)*H;
+    var k=1, op=L.o, bl=L.b;
+    if(sel>=0){
+      if(i===sel){ x=0; y=0; k=LAYER[2].s/L.s*1.42; op=1; bl=0; }
+      else { op=L.o*0.16; }
+    }
+    c.el.style.setProperty("--s",Math.round(Math.min(W,H)*L.s*1.35)+"px");
+    c.el.style.transform="translate(-50%,-50%) translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scale("+k.toFixed(3)+")";
+    c.el.style.opacity=op.toFixed(3);
+    c.im.style.filter = bl>0.05 ? "blur("+bl.toFixed(2)+"px)" : "none";
+    c.el.style.zIndex = i===sel ? 9 : (c.L===LAYER[2]?3:(c.L===LAYER[1]?2:1));
+  });
+
+  if(ok){
+    resize();
+    gl.uniform2f(U.uRes,cv.width,cv.height);
+    gl.uniform1f(U.uT,t); gl.uniform1f(U.uCool,cool);
+    gl.uniform1f(U.uAge,age); gl.uniform1f(U.uPulse,pulse); gl.uniform1f(U.uIntro,introEnv(introT));
+    gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- audio ---------- */
+var ac=null,master=null,drone=null;
+function au(){ if(ac)return ac; var A=window.AudioContext||window.webkitAudioContext; if(!A)return null;
+  ac=new A(); master=ac.createGain(); master.gain.value=.75; master.connect(ac.destination); return ac; }
+function stopDrone(){ if(!drone)return; var d=drone; drone=null;
+  try{ d.g.gain.setTargetAtTime(.0001,ac.currentTime,.3); d.os.forEach(function(o){o.stop(ac.currentTime+1.8);}); }catch(e){} }
+function playDrone(hz){ if(!au())return; if(ac.state==="suspended")ac.resume(); stopDrone();
+  var g=ac.createGain(); g.gain.value=.0001;
+  var lp=ac.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=1000;
+  g.connect(lp); lp.connect(master); var os=[];
+  [[1,.5],[2,.14],[1.5,.09]].forEach(function(q){ var o=ac.createOscillator(); o.type="sine";
+    o.frequency.value=hz*q[0]; var og=ac.createGain(); og.gain.value=q[1]; o.connect(og); og.connect(g); o.start(); os.push(o); });
+  g.gain.setTargetAtTime(.4,ac.currentTime,.7); drone={g:g,os:os}; }
+function strike(hz){ if(!au())return; if(ac.state==="suspended")ac.resume(); var t0=ac.currentTime;
+  [[1,.3,3.0],[2.01,.15,2.2],[3.02,.08,1.6]].forEach(function(q){
+    var o=ac.createOscillator(); o.type="sine"; o.frequency.value=hz*q[0];
+    var g=ac.createGain(); g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(q[1],t0+.014);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+q[2]);
+    o.connect(g); g.connect(master); o.start(t0); o.stop(t0+q[2]+.1); });
+  age=0; pulse=1; introT=0.6; }   /* a wave brings the plate briefly back, then it withdraws again */
+
+/* ---------- selection ---------- */
+var rest=document.getElementById("rest"), now=document.getElementById("now");
+function clearNow(){ now.classList.add("dim"); setTimeout(function(){ if(sel<0) now.hidden=true; },440); rest.classList.remove("dim"); }
+function pick(i){
+  if(sel===i){ sel=-1; stopDrone(); clearNow(); return; }
+  sel=i; var s=set[i];
+  document.getElementById("npc").textContent=s.ch==="aum"?"Aum":"Kshyv";
+  document.getElementById("npc").style.color=s.ch==="aum"?"var(--ghost)":"var(--brass)";
+  document.getElementById("npd").textContent=s.deva||"";
+  document.getElementById("npt").textContent=s.t;
+  var a=document.getElementById("npl"); a.href="https://www.youtube.com/watch?v="+s.v;
+  a.setAttribute("aria-label","Listen to "+s.t+" on YouTube");
+  rest.classList.add("dim"); now.hidden=false;
+  requestAnimationFrame(function(){ now.classList.remove("dim"); });
+  tgtCool=s.ch==="aum"?0.58:0.0;
+  playDrone(s.hz); strike(s.hz);
+}
+document.getElementById("strike").addEventListener("click",function(){ strike(sel>=0?set[sel].hz:(channel==="aum"?174.61:110)); });
+document.querySelectorAll(".seg button").forEach(function(b){ b.addEventListener("click",function(){
+  channel=b.dataset.ch;
+  document.querySelectorAll(".seg button").forEach(function(o){o.setAttribute("aria-pressed",String(o===b));});
+  document.querySelector("h1 .deva").style.color=channel==="aum"?"var(--ghost)":"var(--brass)";
+  refill(); }); });
+document.addEventListener("keydown",function(e){ if(e.key==="Escape"&&sel>=0) pick(sel); });
+addEventListener("resize",resize);
+
+refill(); resize(); requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -45,7 +45,8 @@ export type World =
 	| 'dusk-to-night'
 	| 'lightning'
 	| 'realistic-fire'
-	| 'floating-bulbs';
+	| 'floating-bulbs'
+	| 'cymatic';
 
 const COBALT = '96, 165, 250'; // the site's one signal blue, rgb
 const PHOSPHOR = '110, 231, 183'; // faint CRT green, retro only
@@ -606,6 +607,32 @@ export default function WorldBackground({ theme }: { theme: World }) {
 						ctx!.beginPath();
 						ctx!.arc(x, y, 1.8, 0, Math.PI * 2);
 						ctx!.fill();
+					}
+				}
+			} else if (theme === 'cymatic') {
+				// The nodal lines of a circular plate. Powder gathers where a standing wave
+				// cancels, which is the premise of the page this sits behind, so the ground
+				// draws the same physics rather than a decoration of it.
+				const unit = Math.min(w, h);
+				const mode = 4 + 1.6 * Math.sin(t * 0.00007);
+				const k = 9.5 + 2 * Math.sin(t * 0.00005);
+				const phase = Math.cos(t * 0.0004);
+				const step = lowTier ? 13 : 9;
+				const bessel = (x: number, n: number) => {
+					const a = Math.max(Math.abs(x), 0.9);
+					return Math.sqrt(2 / (Math.PI * a)) * Math.cos(a - n * 1.5707963 - 0.7853982);
+				};
+				for (let py = 0; py < h; py += step) {
+					for (let px = 0; px < w; px += step) {
+						const dx = ((px - cx) / unit) * 2.1;
+						const dy = ((py - cy) / unit) * 2.1;
+						const r = Math.hypot(dx, dy);
+						if (r > 1.06) continue;
+						const f = bessel(k * r, mode) * Math.cos(mode * Math.atan2(dy, dx)) * phase;
+						const lit = Math.exp(-Math.abs(f) * 26) * (1 - r * 0.55);
+						if (lit < 0.035) continue;
+						ctx!.fillStyle = `rgba(${COBALT}, ${(lit * 0.5).toFixed(3)})`;
+						ctx!.fillRect(px, py, 1.7, 1.7);
 					}
 				}
 			} else if (theme === 'dashboard') {
