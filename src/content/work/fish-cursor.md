@@ -2,7 +2,7 @@
 title: "Fish Cursor"
 summary: "A 28-second film in one unbroken shot: a blinking text cursor leaves its laptop, splits into four lights, draws a koi in a sketchbook, and the koi swims back into the screen. Nothing was filmed."
 year: "2026"
-order: 4
+order: 1
 tags: ["Concept Film", "Real-time 3D", "Made with Code", "Motion Design"]
 coverVideo: "/videos/fish-cursor/fish-cursor-hero"
 cover: "../../assets/work/fish-cursor.jpg"
