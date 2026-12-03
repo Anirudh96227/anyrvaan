@@ -179,6 +179,57 @@ body {
 .prose li::marker {
 	color: var(--color-neutral-600);
 }
+/* Disclosure for long source material — the Seedance prompt on Twin Run.
+   Collapsed by default so a very long block never takes over the study, and
+   styled as a hairline row rather than a box, to stay out of the prose. */
+.prose details {
+	border-top: 1px solid rgba(255, 255, 255, 0.1);
+	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.prose summary {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1em;
+	cursor: pointer;
+	list-style: none;
+	padding: 1em 0;
+	font-size: var(--text-small);
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--color-neutral-400);
+	transition: color 0.2s ease;
+}
+.prose summary::-webkit-details-marker {
+	display: none;
+}
+.prose summary::after {
+	content: '+';
+	color: var(--color-neutral-600);
+}
+.prose details[open] summary::after {
+	content: '–';
+}
+.prose summary:hover {
+	color: var(--color-neutral-100);
+}
+.prose details > *:not(summary) {
+	margin-top: 1.5em;
+}
+.prose details > *:last-child {
+	margin-bottom: 2em;
+}
+/* the timecode line that opens each beat of the sequence */
+.prose .beat {
+	font-size: var(--text-small);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--color-neutral-500);
+	margin-top: 2.25em;
+}
+.prose .beat + p {
+	margin-top: 0.6em;
+}
 .prose blockquote {
 	border-left: 2px solid rgba(255, 255, 255, 0.16);
 	padding-left: 1.25em;
