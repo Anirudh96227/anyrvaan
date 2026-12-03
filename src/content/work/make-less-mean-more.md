@@ -1,8 +1,8 @@
-﻿---
+---
 title: "Make Less. Mean More."
 summary: "A short visual manifesto about iteration, doubt, and the point where removing things finally makes an idea clearer."
 year: "2026"
-order: -3
+order: 6
 tags: ["Visual Manifesto", "Motion Design", "Direction", "Remotion"]
 coverVideo: "/videos/make-less-mean-more/make-less-mean-more-hero"
 cover: "../../assets/work/make-less-mean-more.jpg"

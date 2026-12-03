@@ -2,7 +2,7 @@
 title: "UNCHOSEN"
 summary: "A mythic short film about a young man who enters the Cave to receive the one animal-linked Gift everyone is promised, and returns a year later with nothing the world knows how to name."
 year: "2026"
-order: 0
+order: 8
 tags: ["Short Film", "AI Art Direction", "Generative Filmmaking"]
 coverVideo: "/videos/unchosen/unchosen-hero"
 cover: "../../assets/work/unchosen.jpg"
