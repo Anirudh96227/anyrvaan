@@ -1,10 +1,18 @@
 ---
 // z-10 so this still sits above the homepage's fixed particle canvas
 // (which paints at z-index: 0) — harmless on inner pages that have no canvas.
+import BrandMark3D from './BrandMark3D.astro';
+
+interface Props {
+	staticMark?: boolean;
+}
+
+const { staticMark = false } = Astro.props;
 const year = new Date().getFullYear();
 
 const links = [
 	{ href: '/work', label: 'Work' },
+	{ href: '/kshyv-aum', label: 'Kshyv × Aum' },
 	{ href: '/experiments', label: 'Interaction Lab' },
 	{ href: '/microtools', label: 'Microtools' },
 	{ href: '/blog', label: 'Blog' },
@@ -15,13 +23,13 @@ const links = [
 <footer class="relative z-10 border-t border-white/5 px-6 py-16">
 	<div class="mx-auto flex max-w-6xl flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
 		<div>
-			<a
-				href="/"
-				class="text-small tracking-wide text-neutral-300 transition-colors hover:text-neutral-50"
-			>
-				Anyrvaan
+			<a href="/" class="footer-brand" aria-label="Anyrvaan home">
+				{staticMark ? (
+					<img src="/brand/anyrvaan-mark-192.webp" alt="" width="192" height="192" loading="lazy" decoding="async" />
+				) : <BrandMark3D />}
 			</a>
 			<p class="mt-3 max-w-xs text-small text-neutral-400">Motion born from stillness.</p>
+			<p class="mt-2 text-[0.75rem] font-normal tracking-[0.08em] text-neutral-500">Design × Motion × Stillness</p>
 		</div>
 		<nav>
 			<ul class="flex flex-wrap gap-x-6 gap-y-2">
@@ -42,3 +50,17 @@ const links = [
 	</div>
 	<p class="mx-auto mt-12 max-w-6xl text-small text-neutral-400">© {year} Anyrvaan. All rights reserved.</p>
 </footer>
+
+
+<style>
+  .footer-brand {
+    display: block;
+    width: 6rem;
+    max-width: 100%;
+    border-radius: .35rem;
+    outline-offset: .35rem;
+  }
+  .footer-brand:focus-visible {
+    outline: 2px solid #a9c8ff;
+  }
+</style>

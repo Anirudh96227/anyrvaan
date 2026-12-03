@@ -58,4 +58,4 @@ pnpm-debug.log*
 /*.png
 !public/**/*.png
 !src/**/*.png
-
+node_modules
