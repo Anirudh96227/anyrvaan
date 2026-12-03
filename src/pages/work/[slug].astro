@@ -48,6 +48,10 @@ function getYouTubeId(url: string): string | null {
 }
 const youtubeId = project.data.video ? getYouTubeId(project.data.video) : null;
 
+// The hero player is 16:9 unless the lead film is a vertical one.
+const heroIsPortrait =
+	project.data.videoAspect === 'portrait' || project.data.videoAspect === '9/16';
+
 // A "hub" case study gathers several other work entries (kept as drafts, so
 // they don't appear as separate cards or pages) into one page — each rendered
 // in order as its own collection: a lead reel, its prose, then its studies grid.
@@ -262,9 +266,14 @@ const world = WORLDS[project.id];
 					</div>
 				) : (
 					project.data.video && (
-						<div class="mx-auto max-w-4xl px-6 pb-16">
+						<div class:list={['mx-auto px-6 pb-16', heroIsPortrait ? 'max-w-sm' : 'max-w-4xl']}>
 							<div class="hero-video glow-frame reveal rounded-2xl">
-								<div class="glow-frame__inner aspect-video border border-white/10 bg-black">
+								<div
+									class:list={[
+										'glow-frame__inner border border-white/10 bg-black',
+										heroIsPortrait ? 'aspect-9/16' : 'aspect-video',
+									]}
+								>
 									{youtubeId ? (
 										<iframe
 											class="h-full w-full"

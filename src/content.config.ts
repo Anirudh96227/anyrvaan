@@ -107,6 +107,9 @@ const work = defineCollection({
 				.optional(),
 			video: z.string().optional(),
 			poster: z.string().optional(),
+			// Shape of the hero player. Defaults to 16:9; set this when the lead
+			// film is vertical, so it isn't letterboxed into a thin strip.
+			videoAspect: z.enum(['landscape', 'portrait', '16/9', '9/16']).optional(),
 			// A single-piece case study can lead with an embedded Behance project
 			// instead of a video — same centered hero treatment, sized to
 			// Behance's own embed ratio rather than 16:9.
