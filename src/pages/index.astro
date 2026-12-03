@@ -10,33 +10,29 @@ import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
 import { experiments } from '../data/experiments';
 
-const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
-	.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-	.slice(0, 2);
-
-const formatDate = (d: Date) =>
-	new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
-
 // Hand-picked, not first-N: one from each side of the practice — short films
 // off the commute, miniature art, code-made collections, a single long-form 3D
 // piece — so the first screen of work shows the range instead of one flavour
-// four times. Order here is the order on the page. The devotional and spiritual
-// work is deliberately not among them; it's the loudest imagery in the set and
-// it crowds out everything else when it leads, so it sits lower on /work
-// instead. Each pick carries a one-line whisper so a visitor knows what they're
+// four times. Order here is the order on the page. The devotional work leads
+// with Kshyv x Aum in third place — the first slot of the second row, where the
+// loudest imagery in the set lands after the opening pair rather than ahead of
+// it. Each pick carries a one-line whisper so a visitor knows what they're
 // looking at without clicking through; the case-study summary is too long for
 // a card.
 const FEATURED: Record<string, string> = {
-	'make-less-mean-more': 'Iteration, doubt, and the point where removing things finally makes an idea clearer.',
+	'fish-cursor': 'A blinking text cursor walks off its own screen, draws a koi, and the koi swims back in.',
+	eterna: 'The same conversation, restarted forever — until the camera finally refuses to go back to the beginning.',
+	'kshyv-aum': 'Twenty-three devotional releases, gathered by the same standing waves that shape sound into form.',
 	'ideas-into-living-systems': 'A visual manifesto about how an idea finds structure, motion, and stillness.',
 	'twin-run': 'One film made twice by two different models, frame for frame — so the world could hold still while the person inside it changed on a cut.',
+	niva: 'One you, scattered across a hundred places — and a heartbeat that calls every piece home.',
+	'make-less-mean-more': 'Iteration, doubt, and the point where removing things finally makes an idea clearer.',
 	voltra: 'One tired photographer, one late assignment, and a violet storm hiding inside the can.',
 	unchosen: 'A year inside the Cave, one impossible companion, and no Gift the world knows how to name.',
 	metro: 'Twenty-three rides across Delhi, each with one thing in frame that has no business being there.',
 	'wish-vending-machine': 'Three friends, one coin, three different wishes — and a prize they hand to somebody else.',
 	settle: 'One overdue invoice, and the tax already paid on money that never arrived.',
 	'miniature-india': 'India rebuilt at the scale of a keepsake — thirteen places, hand-lit.',
-	'motion-made-with-code': 'Four collections made with code — counters, mandalas, old machines, faked apps.',
 };
 const allWork = await getCollection('work', ({ data }) => !data.draft);
 const featuredWork = Object.keys(FEATURED)
@@ -190,31 +186,7 @@ const labPicks = experiments.filter((e) => LAB_IDS.includes(e.slug));
 		<section id="journal" class="border-t border-white/5 px-6 py-24 sm:py-32">
 			<div class="mx-auto max-w-5xl">
 				<p class="reveal text-eyebrow uppercase text-neutral-400">From the Journal</p>
-				<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">Notes on the practice.</h2>
-				<div class="mt-14 flex flex-col gap-10">
-					{
-						latestPosts.map((post) => (
-							<a href={`/blog/${post.id}/`} class="reveal group block">
-								<div class="flex flex-wrap items-baseline justify-between gap-2">
-									<span class="text-h3 text-neutral-200 transition-colors group-hover:text-neutral-50">
-										{post.data.title}
-									</span>
-									<span class="text-small text-neutral-400">{formatDate(post.data.date)}</span>
-								</div>
-								<p class="mt-3 max-w-2xl text-body text-neutral-400">{post.data.description}</p>
-							</a>
-						))
-					}
-				</div>
-				<p class="reveal mt-12">
-					<a
-						href="/blog"
-						class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-					>
-						Read the journal
-						<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-					</a>
-				</p>
+				<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">Coming soon.</h2>
 			</div>
 		</section>
 
