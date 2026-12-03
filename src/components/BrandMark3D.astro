@@ -1,0 +1,408 @@
+---
+// The full 3D mark is generated below; a source-derived alpha image is the fallback.
+---
+
+<div class="hero-mark hero-mark--footer" data-hero-3d aria-hidden="true">
+  <div class="hero-mark__moonlight" aria-hidden="true"></div>
+  <div class="hero-mark__spark" aria-hidden="true"></div>
+  <div class="hero-mark__fallback"><img src="/brand/anyrvaan-mark-transparent-760.webp" alt="" width="760" height="760" loading="eager" decoding="async" /></div>
+  <canvas class="hero-mark__canvas" aria-hidden="true"></canvas>
+</div>
+
+<style>
+  .hero-mark { position: relative; width: min(100%, 23.75rem); aspect-ratio: 1; background: transparent; }
+  .hero-mark__fallback, .hero-mark__canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero-mark__moonlight {
+    position: absolute; inset: 6%; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 51% 49%, rgba(32, 100, 220, .13) 0%, rgba(21, 61, 143, .055) 32%, transparent 67%);
+    filter: blur(18px); transition: opacity 1.5s ease;
+  }
+  .hero-mark--settled .hero-mark__moonlight { opacity: .6; }
+  .hero-mark__spark {
+    position: absolute; left: 26%; top: 28%;
+    width: 54px; height: 54px; transform: translate(-50%, -50%) scale(.1);
+    border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, rgba(238,248,255,.8) 0 3%, rgba(76,150,255,.48) 9%, rgba(13,75,203,.11) 38%, transparent 74%);
+    filter: blur(5px);
+  }
+  .hero-mark--forming .hero-mark__spark { animation: light-is-born 2.45s ease-out both; }
+  @keyframes light-is-born {
+    0%, 12% { opacity: 0; transform: translate(-50%,-50%) scale(.05); }
+    34% { opacity: .63; transform: translate(-50%,-50%) scale(.50); }
+    59% { opacity: .41; transform: translate(-50%,-50%) scale(1.28); }
+    100% { opacity: 0; transform: translate(-50%,-50%) scale(1.7); }
+  }
+  html[data-motion="paused"] .hero-mark__spark { display: none; }
+  html[data-motion="paused"] .hero-mark__moonlight { opacity: 0 !important; }
+
+  .hero-mark__fallback { transition: opacity .38s ease; }
+  /* No flash of the finished logo at page load. Without JavaScript, the
+     original artwork remains visible. Motion-restricted and failed WebGL
+     sessions intentionally keep that accessible static fallback. */
+  html.has-js:not([data-motion="paused"]) .hero-mark:not(.hero-mark--fallback) .hero-mark__fallback { opacity: 0; }
+  .hero-mark--fallback .hero-mark__fallback { opacity: 1 !important; }
+  /* A source-derived alpha fallback avoids a black tile even with reduced
+     motion, JavaScript disabled or an unavailable 3D context. */
+  .hero-mark__fallback img { width: 100%; height: 100%; display: block; object-fit: contain; }
+  .hero-mark__canvas {
+    display: block; opacity: 0; pointer-events: none; transition: opacity .55s ease;
+    filter: drop-shadow(0 0 7px rgba(45, 121, 255, .16));
+  }
+  @media (max-width: 767px) { .hero-mark { width: 176px; } }
+  @media (max-width: 359px) { .hero-mark { width: 152px; } }
+  .hero-mark--ready .hero-mark__canvas { opacity: 1; }
+  .hero-mark--fallback .hero-mark__canvas { opacity: 0 !important; }
+  /* Footer-only: no large hero mark or mobile 176px override. */
+  .hero-mark.hero-mark--footer { width: 100%; }
+
+  .hero-mark--ready .hero-mark__fallback { opacity: 0; }
+  html[data-motion="paused"] .hero-mark__canvas { opacity: 0 !important; }
+  html[data-motion="paused"] .hero-mark__fallback { opacity: 1 !important; }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-mark__canvas, .hero-mark__spark { display: none !important; }
+    .hero-mark__fallback { opacity: 1 !important; }
+  }
+</style>
+
+<script>
+  // This is a genuine 3D extrusion of the *earlier* double-crescent vector,
+  // art-directed to resemble the supplied black-chrome reference image.
+  // The image remains the authoritative exact mark and the no-WebGL fallback.
+  import originalContours from '../assets/brand/anyrvaan-contours-source.svg?raw';
+
+  const host = document.querySelector<HTMLElement>('[data-hero-3d]');
+  if (host) {
+    const heroRoot: HTMLElement = host;
+    const canvas = heroRoot.querySelector<HTMLCanvasElement>('canvas');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    let started = false;
+    let visible = true;
+    let paused = document.documentElement.dataset.motion === 'paused' || reduced.matches;
+    let frame = 0;
+    let renderFrame: ((now: number) => void) | undefined;
+    let shutdown: (() => void) | undefined;
+    if (saveData) heroRoot.classList.add('hero-mark--fallback');
+
+    const playIfPossible = () => {
+      if (!canvas || paused || reduced.matches || saveData || started) return;
+      started = true;
+      void importScene().catch(() => {
+        // Browser, driver, or asset problem: leave the faithful static mark.
+        heroRoot.classList.remove('hero-mark--ready', 'hero-mark--forming', 'hero-mark--settled');
+        heroRoot.classList.add('hero-mark--fallback');
+        started = false;
+      });
+    };
+
+    async function importScene() {
+      if (!canvas) return;
+      const [THREE, loaderModule, environmentModule] = await Promise.all([
+        import('three'),
+        import('three/addons/loaders/SVGLoader.js'),
+        import('three/addons/environments/RoomEnvironment.js'),
+      ]);
+      if (paused || reduced.matches) { started = false; return; }
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas, alpha: true, antialias: true, powerPreference: 'low-power',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 3));
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.25;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.OrthographicCamera(-1.4, 1.4, 1.4, -1.4, 0.1, 20);
+      camera.position.set(0, 0, 6);
+      camera.lookAt(0, 0, 0);
+
+      // Studio-strip environment creates long reflected highlights on metal.
+      const env = new environmentModule.RoomEnvironment();
+      const generator = new THREE.PMREMGenerator(renderer);
+      const environment = generator.fromScene(env).texture;
+      scene.environment = environment;
+      generator.dispose();
+      env.dispose();
+
+      const coolKey = new THREE.DirectionalLight(0x7dbbff, 5.2);
+      coolKey.position.set(-2.8, 2.6, 4.8);
+      scene.add(coolKey);
+      const silverKey = new THREE.DirectionalLight(0xf4f6ff, 5.5);
+      silverKey.position.set(3.6, 2.2, 4.2);
+      scene.add(silverKey);
+      const tealRim = new THREE.PointLight(0x235fff, 18, 9, 1.5);
+      tealRim.position.set(-2.5, -1.7, 2.1);
+      scene.add(tealRim);
+
+      const loader = new loaderModule.SVGLoader();
+      const svg = loader.parse(originalContours);
+      const sculpture = new THREE.Group();
+      const faceTexture = await new THREE.TextureLoader().loadAsync('/brand/anyrvaan-mark-760.webp');
+      faceTexture.colorSpace = THREE.SRGBColorSpace;
+      // The approved blue-chrome image is a moving source material, rather than
+      // a painted-on static PNG with one additional light sweep. A field of
+      // curved, interacting reflections slowly travels through the surface.
+      const chromeVertex = `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `;
+      const chromeFragment = `
+        precision highp float;
+        uniform sampler2D uMap;
+        uniform float uTime;
+        uniform float uFormation;
+        uniform float uInner;
+        varying vec2 vUv;
+        void main() {
+          vec2 c = vUv - vec2(.5, .5);
+          float radius = length(c);
+          float angle = atan(c.y, c.x);
+          float t = uTime + uInner * 1.65;
+          // Flowing refraction samples different parts of the actual
+          // obsidian artwork as it catches light across the entire surface.
+          vec2 drift = vec2(
+            sin(angle * 3.0 - t * .68 + radius * 22.0) * .012 +
+            sin(vUv.y * 20.0 + t * .33) * .004,
+            sin(angle * 2.0 + t * .57 + radius * 17.0) * .011 +
+            cos(vUv.x * 24.0 - t * .46) * .003
+          );
+          vec3 chrome = texture2D(uMap, clamp(vUv + drift, .001, .999)).rgb;
+          float luminance = max(chrome.r, max(chrome.g, chrome.b));
+          // Interference patterns circulate through the crescent, never as
+          // a single straight spotlight sweeping across it.
+          float tide = .5 + .5 * sin(angle * 3.35 - t * .62 + radius * 22.0 +
+            1.25 * sin(angle * 2.2 + t * .31));
+          float fine = .5 + .5 * sin(angle * 6.6 + t * .36 - radius * 36.0);
+          float folds = pow(tide, 3.2) * .62 + pow(fine, 8.0) * .38;
+          float bodyLight = (.67 + .35 * tide + .18 * fine);
+          vec3 cobalt = vec3(.028, .15, .46);
+          vec3 electric = vec3(.12, .43, .95);
+          vec3 flowingLight = mix(cobalt, electric, fine);
+          float reflectiveMask = smoothstep(.035, .53, luminance);
+          vec3 finalChrome = chrome * bodyLight +
+            flowingLight * folds * (.15 + .24 * reflectiveMask);
+          finalChrome += vec3(.54, .73, 1.0) * pow(fine, 14.0) *
+            .10 * reflectiveMask;
+          // The shape is not faded in wholesale: light grows from one small
+          // point and reveals increasingly more of the real 3D crescent.
+          float distToOrigin = length((vUv - vec2(.27, .72)) * vec2(1.10, 1.08));
+          float front = uFormation * 1.58;
+          float revealing = smoothstep(front - .10, front + .07, distToOrigin);
+          float formation = (1.0 - revealing) * smoothstep(.015, .15, uFormation);
+          float lightFront = exp(-pow((distToOrigin - front) * 13.0, 2.0));
+          finalChrome += vec3(.11, .37, .93) * lightFront * .18 * (1.0 - uFormation);
+          float dimness = mix(.08, 1.0, smoothstep(.12, .77, uFormation));
+          gl_FragColor = vec4(finalChrome * dimness, formation);
+        }
+      `;
+      const face = new THREE.ShaderMaterial({
+        vertexShader: chromeVertex, fragmentShader: chromeFragment,
+        uniforms: {
+          uMap: { value: faceTexture }, uTime: { value: 0 },
+          uFormation: { value: 0 }, uInner: { value: 0 },
+        },
+        transparent: true, side: THREE.DoubleSide, depthWrite: false,
+      });
+      const metal = new THREE.MeshPhysicalMaterial({
+        color: 0x131b2c,
+        metalness: 0.97,
+        roughness: 0.12,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.1,
+        envMapIntensity: 1.25,
+        side: THREE.DoubleSide,
+        transparent: true, opacity: 0, depthWrite: false,
+      });
+
+      // The blue lighting now changes within the actual chrome shader.
+      // Side bevels retain true 3D specular reactions to moving studio lights.
+
+      type CrescentPart = {
+        group: InstanceType<typeof THREE.Group>;
+        face: InstanceType<typeof THREE.ShaderMaterial>;
+        metal: InstanceType<typeof THREE.MeshPhysicalMaterial>;
+        edge: InstanceType<typeof THREE.LineBasicMaterial>;
+        inner: boolean;
+      };
+      const parts: CrescentPart[] = [];
+      const geometries: InstanceType<typeof THREE.BufferGeometry>[] = [];
+      for (const path of svg.paths) {
+        for (const shape of loaderModule.SVGLoader.createShapes(path)) {
+          const geometry = new THREE.ExtrudeGeometry(shape, {
+            depth: 8, steps: 1,
+            bevelEnabled: true, bevelThickness: 2.2, bevelSize: 1.25,
+            bevelSegments: 5, curveSegments: 24,
+          });
+          // SVG y runs downward. Flip the mesh while retaining 3D thickness.
+          geometry.scale(1, -1, 1);
+          geometry.translate(-64, 64, -4);
+          geometry.computeVertexNormals();
+          // The front faces carry the actual blue/obsidian reflections from
+          // the approved artwork; polished bevelled sides show real depth.
+          const positions = geometry.getAttribute('position');
+          const uv = geometry.getAttribute('uv');
+          for (let i = 0; i < uv.count; i++) {
+            uv.setXY(i, (positions.getX(i) + 64) / 128, (positions.getY(i) + 64) / 128);
+          }
+          uv.needsUpdate = true;
+          geometries.push(geometry);
+          geometry.computeBoundingBox();
+          const span = geometry.boundingBox!.max.x - geometry.boundingBox!.min.x;
+          // The wider, embracing shape is the outer crescent. The second,
+          // smaller moon rises slightly later; their silhouettes stay intact.
+          const inner = span < 100;
+          const group = new THREE.Group();
+          const cap = face.clone();
+          cap.uniforms.uInner.value = inner ? 1 : 0;
+          const side = metal.clone();
+          group.add(new THREE.Mesh(geometry, [cap, side]));
+
+          const outlinePoints = shape.getPoints(120).map(point =>
+            new THREE.Vector3(point.x - 64, 64 - point.y, 4.12)
+          );
+          const outlineGeometry = new THREE.BufferGeometry().setFromPoints(outlinePoints);
+          geometries.push(outlineGeometry);
+          const edge = new THREE.LineBasicMaterial({
+            color: inner ? 0x7aabff : 0x478aff,
+            transparent: true, opacity: 0,
+            blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false,
+            toneMapped: false,
+          });
+          group.add(new THREE.LineLoop(outlineGeometry, edge));
+
+          sculpture.add(group);
+          parts.push({ group, face: cap, metal: side, edge, inner });
+        }
+      }
+      if (!geometries.length) throw new Error('No Anyrvaan geometry');
+      sculpture.scale.setScalar(0.0202);
+      scene.add(sculpture);
+
+      let targetX = 0, targetY = 0;
+      let currentX = 0, currentY = 0;
+      let elapsed = 0;
+      let lastPaint = 0;
+      const pointerMove = (event: PointerEvent) => {
+        if (event.pointerType === 'touch') return;
+        const rect = heroRoot.getBoundingClientRect();
+        targetX = THREE.MathUtils.clamp(((event.clientX - rect.left) / rect.width - 0.5) * 2, -1, 1);
+        targetY = THREE.MathUtils.clamp(((event.clientY - rect.top) / rect.height - 0.5) * 2, -1, 1);
+      };
+      const pointerLeave = () => { targetX = 0; targetY = 0; };
+      heroRoot.addEventListener('pointermove', pointerMove, { passive: true });
+      heroRoot.addEventListener('pointerleave', pointerLeave);
+
+      const fit = () => {
+        const width = heroRoot.clientWidth || 380;
+        const height = heroRoot.clientHeight || 380;
+        renderer.setSize(width, height, false);
+        // Explicitly render once at full resolution before revealing the canvas.
+        renderer.render(scene, camera);
+      };
+      const resize = new ResizeObserver(fit);
+      resize.observe(heroRoot);
+      fit();
+
+      const draw = (now: number) => {
+        if (paused || reduced.matches || !visible) { frame = 0; return; }
+        frame = requestAnimationFrame(draw);
+        // A 30 FPS ceiling avoids burning CPU/GPU for decorative motion.
+        if (now - lastPaint < 32) return;
+        elapsed += lastPaint ? Math.min((now - lastPaint) / 1000, .07) : .033;
+        lastPaint = now;
+        const seconds = elapsed;
+        const smooth = (value: number) => {
+          const t = THREE.MathUtils.clamp(value, 0, 1);
+          return t * t * (3 - 2 * t);
+        };
+        // Outer eclipse first; inner moon follows. No endless fade or pulsing.
+        const ease = smooth(seconds / 2.45);
+        // A period of complete black, then the first glint forms the mark.
+        const outerReveal = smooth((seconds - .36) / 2.35);
+        const innerReveal = smooth((seconds - 1.45) / 2.4);
+        const moonSettled = smooth((seconds - 3.5) / 1.6);
+        for (const part of parts) {
+          const reveal = part.inner ? innerReveal : outerReveal;
+          part.face.uniforms.uTime.value = seconds;
+          part.face.uniforms.uFormation.value = reveal;
+          part.metal.opacity = smooth((reveal - .4) / .6) * .97;
+          part.group.position.y = part.inner ? -.11 * (1 - reveal) / .0202 : 0;
+          part.group.position.z = part.inner ? -3.4 * (1 - reveal) : -1.1 * (1 - reveal);
+          part.group.rotation.y = (part.inner ? .18 : -.16) * (1 - reveal);
+          const afterglow = .10 + .11 * Math.sin(seconds * .42 + (part.inner ? 1.3 : 0));
+          // The outer arc is first seen as a faint moonlit edge, before its
+          // dark chrome body emerges from the black background.
+          part.edge.opacity = smooth((reveal - .58) / .42) *
+            ((1 - moonSettled) * .32 + moonSettled * Math.max(.035, afterglow));
+        }
+        currentX += (targetX - currentX) * 0.06;
+        currentY += (targetY - currentY) * 0.06;
+        // A single opening turn, then slow, nearly still movement.
+        sculpture.rotation.y = THREE.MathUtils.lerp(-0.34, 0, ease) + currentX * 0.17 + Math.sin(seconds * 0.56) * 0.018;
+        sculpture.rotation.x = THREE.MathUtils.lerp(0.17, -0.02, ease) - currentY * 0.11;
+        sculpture.rotation.z = Math.sin(seconds * 0.31) * 0.006;
+        // Multiple physical light sources slowly orbit different axes.
+        // Their reflections also travel along the bevelled 3D sides.
+        silverKey.position.set(3.2 * Math.sin(seconds * .43), 2.6 * Math.cos(seconds * .31), 3.8);
+        coolKey.position.set(-2.9 * Math.cos(seconds * .39), 1.9 * Math.sin(seconds * .47), 4.5);
+        tealRim.position.set(-2.3 * Math.cos(seconds * .28 + 1.3), -1.5 * Math.sin(seconds * .39 + .7), 2.7);
+        renderer.render(scene, camera);
+        if (!heroRoot.classList.contains('hero-mark--ready')) {
+          heroRoot.classList.add('hero-mark--ready', 'hero-mark--forming');
+        }
+        if (seconds > 4.4) heroRoot.classList.add('hero-mark--settled');
+      };
+      renderFrame = draw;
+      shutdown = () => {
+        if (frame) cancelAnimationFrame(frame);
+        resize.disconnect();
+        heroRoot.removeEventListener('pointermove', pointerMove);
+        heroRoot.removeEventListener('pointerleave', pointerLeave);
+        geometries.forEach(geometry => geometry.dispose());
+        parts.forEach(part => {
+          part.face.dispose(); part.metal.dispose();
+          part.edge.dispose();
+        });
+        metal.dispose();
+        face.dispose();
+        faceTexture.dispose();
+        environment.dispose();
+        renderer.dispose();
+        heroRoot.classList.remove('hero-mark--ready', 'hero-mark--forming', 'hero-mark--settled');
+      };
+      if (!paused && visible) frame = requestAnimationFrame(draw);
+    }
+
+    const visibility = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting);
+      if (!visible && frame) { cancelAnimationFrame(frame); frame = 0; }
+      if (visible && renderFrame && !frame && !paused) frame = requestAnimationFrame(renderFrame);
+      if (visible && !started) playIfPossible();
+    }, { rootMargin: '100px' });
+    visibility.observe(heroRoot);
+    const onMotion = (event: Event) => {
+      paused = (event as CustomEvent<{ paused: boolean }>).detail.paused || reduced.matches;
+      if (paused) {
+        heroRoot.classList.remove('hero-mark--ready');
+        if (frame) { cancelAnimationFrame(frame); frame = 0; }
+      } else {
+        if (started && renderFrame && visible && !frame) frame = requestAnimationFrame(renderFrame);
+        else playIfPossible();
+      }
+    };
+    window.addEventListener('anyrvaan:motion', onMotion);
+    reduced.addEventListener('change', () => {
+      paused = reduced.matches || document.documentElement.dataset.motion === 'paused';
+      if (paused) { heroRoot.classList.remove('hero-mark--ready'); if (frame) cancelAnimationFrame(frame); frame = 0; }
+      else playIfPossible();
+    });
+    // Give the main heading and links priority over the optional 3D bundle.
+    window.addEventListener('load', () => { if (visible) playIfPossible(); }, { once: true });
+    window.addEventListener('pagehide', () => { shutdown?.(); visibility.disconnect(); window.removeEventListener('anyrvaan:motion', onMotion); }, { once: true });
+  }
+</script>
