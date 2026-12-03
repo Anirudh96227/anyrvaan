@@ -15,4 +15,4 @@ toolChain:
 draft: false
 ---
 
-The film as I made it. Eleven worlds in twenty seconds, held together by a man carrying a white cube and narrating his own escalation deadpan. Everything after this one started from this file.
+The film as I made it. Eleven shots and nine worlds in twenty seconds, opening and closing in the same lobby, held together by a man carrying a white cube and narrating his own escalation deadpan. Everything after this one started from this file.

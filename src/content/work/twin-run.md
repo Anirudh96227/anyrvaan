@@ -7,7 +7,7 @@ year: "2026"
 order: 1.5
 tags: ["AI Video", "Editing", "Experiment"]
 cover: "../../assets/work/twin-run.jpg"
-coverAlt: "The same frame twice, side by side — a man and a woman holding the same carved Medusa head at arm's length"
+coverAlt: "The same frame twice, side by side — a man and a woman holding the same carved Medusa head at arm’s length"
 coverVideo: "/videos/twin-run/twin-hero"
 thesis: "The world holds still. The only thing that cuts is the person standing in it."
 video: "https://www.youtube.com/watch?v=-FCyzqjLiEM"
@@ -18,7 +18,7 @@ studiesIntro: "The original, and the re-performance that came back lined up to t
 draft: false
 ---
 
-The first film is the one I actually made — eleven worlds, one man walking through all of them, twenty seconds, generated in Seedance 2.5. Then I fed that finished video into Higgsfield's Genjutsu, which doesn't take a prompt and start fresh; it takes an existing clip and re-performs it with someone else in it. What came back was the same film with a woman in it, lined up to the frame. That isn't luck, it's the point of the model — but seeing it sit next to the original is still a bit uncanny.
+The first film is the one I actually made — eleven shots, nine worlds, one man walking through all of them, twenty seconds, generated in Seedance 2.5. Then I fed that finished video into Higgsfield's Genjutsu, which doesn't take a prompt and start fresh; it takes an existing clip and re-performs it with someone else in it. What came back was the same film with a woman in it, lined up to the frame. That isn't luck, it's the point of the model — but seeing it sit next to the original is still a bit uncanny.
 
 Once you have two films that agree frame for frame, you can do something neither of them can do alone. The world sits perfectly still while the person inside it changes, and you don't need a dissolve to get there — you just cut. The film at the top of this page is me doing that for twenty one seconds, in Remotion, with both clips mounted and playing in sync so nothing ever has to seek.
 

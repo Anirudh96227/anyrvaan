@@ -9,7 +9,7 @@ toolChain:
   - step: "Input"
     detail: "Not a prompt — the finished first film, handed over whole as the thing to be re-performed."
   - step: "Re-performance"
-    detail: "Higgsfield Genjutsu, which keeps a clip's shots, camera and timing and changes who is standing in them."
+    detail: "Higgsfield Genjutsu, which keeps a clip’s shots, camera and timing and changes who is standing in them."
   - step: "Alignment check"
     detail: "Both files read frame by frame against each other to confirm the cuts land on the same frame numbers. They do — which is the only reason the edit works."
 draft: false
