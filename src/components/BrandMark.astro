@@ -1,0 +1,43 @@
+---
+interface Props {
+	context?: 'nav' | 'hero' | 'footer' | 'studio';
+	decorative?: boolean;
+	alt?: string;
+	class?: string;
+	eager?: boolean;
+}
+const {
+	context = 'nav',
+	decorative = true,
+	alt = 'Anyrvaan double-crescent symbol',
+	class: className = '',
+	eager = context === 'nav' || context === 'hero',
+	...attributes
+} = Astro.props;
+const compact = context === 'nav' || context === 'footer';
+const dimension = compact ? 96 : 760;
+const source = compact ? '/brand/anyrvaan-mark-96.webp' : '/brand/anyrvaan-mark-760.webp';
+const sources = compact ? undefined : '/brand/anyrvaan-mark-192.webp 192w, /brand/anyrvaan-mark-380.webp 380w, /brand/anyrvaan-mark-760.webp 760w';
+---
+
+<span {...attributes} class:list={['brand-mark', `brand-mark--${context}`, className]} data-brand-mark={context} aria-hidden={decorative ? 'true' : undefined}>
+	<img
+		src={source}
+		srcset={sources}
+		sizes={compact ? undefined : '(max-width: 480px) 70vw, 380px'}
+		width={dimension}
+		height={dimension}
+		alt={decorative ? '' : alt}
+		loading={eager ? 'eager' : 'lazy'}
+		fetchpriority={context === 'hero' ? 'high' : 'auto'}
+		decoding="async"
+	/>
+</span>
+
+<style>
+	.brand-mark { display: inline-block; flex: none; aspect-ratio: 1; background: #000; vertical-align: middle; }
+	.brand-mark img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; }
+	.brand-mark--nav { width: 2.5rem; }
+	.brand-mark--footer { width: 2rem; }
+	.brand-mark--hero, .brand-mark--studio { width: min(100%, 23.75rem); }
+</style>
