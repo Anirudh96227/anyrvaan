@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Runs before every commit. Blocks the commit if it would repeat a mistake this
+# repo has already made once. The same checks run in CI, so skipping this hook
+# only moves the failure to the pull request.
+#
+# Turn it on once per clone:  git config core.hooksPath .githooks
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+fail=0
+
+# 1. node_modules, or any symlink, being committed.
+links=$(git diff --cached --diff-filter=ACMR --raw | awk '$2 == "120000" { print $NF }')
+if [ -n "$links" ]; then
+  echo "BLOCKED: these are symlinks and would break other machines:"
+  echo "$links" | sed 's/^/  /'
+  echo "  Fix: git rm --cached <path>"
+  fail=1
+fi
+if echo "$staged" | grep -qE '^node_modules(/|$)'; then
+  echo "BLOCKED: node_modules is staged."
+  echo "  Fix: git rm -r --cached node_modules"
+  fail=1
+fi
+
+# 2. Desk files going into a public repo.
+leaked=$(echo "$staged" | grep -E '^(HANDOVER-.*\.md|ORIGINAL_EVOLUTION_NOTES\.md|result\.md|dev\.log|tools/|\.v6-backup/)')
+if [ -n "$leaked" ]; then
+  echo "BLOCKED: this repo is public and these are private desk files:"
+  echo "$leaked" | sed 's/^/  /'
+  echo "  Fix: git restore --staged <path>"
+  fail=1
+fi
+
+# 3. package.json changed without its lockfile.
+if echo "$staged" | grep -qx 'package.json' && ! echo "$staged" | grep -qx 'package-lock.json'; then
+  echo "BLOCKED: package.json changed but package-lock.json did not."
+  echo "  Fix: npm install, then git add package-lock.json"
+  fail=1
+fi
+
+if [ "$fail" -ne 0 ]; then
+  echo
+  echo "Commit stopped. Nothing was committed."
+  exit 1
+fi
+exit 0

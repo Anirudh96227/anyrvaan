@@ -4,7 +4,10 @@ dist/
 .astro/
 
 # dependencies
+# Both forms on purpose: the trailing slash matches a real directory, the bare
+# name also matches a symlink, which is how this repo is often set up.
 node_modules/
+node_modules
 
 # logs
 npm-debug.log*
@@ -39,6 +42,18 @@ pnpm-debug.log*
 # repo is public, so they stay out of it.
 /anyrvaan-*.md
 /visual-ai-tools-handover*.md
+/HANDOVER-*.md
+/ORIGINAL_EVOLUTION_NOTES.md
+/result.md
+
+# Desk scripts: Codex runners and one-off verify scripts, not site source.
+/tools/
+
+# Timestamped snapshots taken before a risky edit.
+/.v6-backup/
+
+# Dev server output
+/dev.log
 
 # Downloaded render bundles and loose desk files — not site source.
 /2026-*_ANYRVAAN-*/
@@ -58,4 +73,3 @@ pnpm-debug.log*
 /*.png
 !public/**/*.png
 !src/**/*.png
-node_modules
