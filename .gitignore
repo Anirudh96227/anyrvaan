@@ -4,7 +4,10 @@ dist/
 .astro/
 
 # dependencies
+# Both forms on purpose: the trailing slash matches a real directory, the bare
+# name also matches a symlink, which is how this repo is often set up.
 node_modules/
+node_modules
 
 # logs
 npm-debug.log*
