@@ -19,7 +19,22 @@ A shared tree installed on Windows will not run under WSL or CI, because the
 native bindings are built per platform.
 
 `package-lock.json` is committed and CI installs with `npm ci`. When you change
-a dependency, commit the updated lockfile with it, or CI will fail.
+a dependency, commit the updated lockfile with it, or CI will fail. Never
+regenerate the lockfile wholesale: that silently upgrades every package the
+live site is built with.
+
+## Guardrails
+
+Turn on the local commit check once per clone:
+
+```
+git config core.hooksPath .githooks
+```
+
+It stops a commit that includes `node_modules` or any symlink, a private desk
+file (this repo is public), or a `package.json` change without its lockfile.
+CI runs the same checks, so skipping the hook only moves the failure to the
+pull request.
 
 ## Development
 
