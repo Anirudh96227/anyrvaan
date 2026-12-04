@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A second push to the same branch cancels the run still in flight.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Install, check, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # No lockfile is committed, so this resolves fresh every run.
+      # That is deliberate for now: it installs from package.json alone,
+      # which is what proves the manifest is complete.
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      # Catches imports of files that were never committed, and type errors
+      # in .astro, .ts and .tsx. This is the gap that let the untracked-import
+      # bug through.
+      - name: Type check
+        run: npx astro check
+
+      - name: Build
+        run: npm run build

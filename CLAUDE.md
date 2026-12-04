@@ -1,3 +1,23 @@
+## Local setup
+
+`node_modules` is not tracked in git and must never be committed. This repo once
+carried it as a symlink to an absolute path on one machine, which overwrote that
+folder on every checkout. Install into the repo instead:
+
+```
+npm install
+```
+
+If you deliberately share one install across sibling projects, make the link
+yourself, outside git:
+
+```
+ln -s /path/to/shared/node_modules node_modules
+```
+
+A shared tree installed on Windows will not run under WSL or CI, because the
+native bindings are built per platform.
+
 ## Development
 
 When starting the dev server, use background mode:
