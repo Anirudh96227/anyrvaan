@@ -18,6 +18,9 @@ ln -s /path/to/shared/node_modules node_modules
 A shared tree installed on Windows will not run under WSL or CI, because the
 native bindings are built per platform.
 
+`package-lock.json` is committed and CI installs with `npm ci`. When you change
+a dependency, commit the updated lockfile with it, or CI will fail.
+
 ## Development
 
 When starting the dev server, use background mode:

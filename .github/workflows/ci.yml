@@ -24,12 +24,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      # No lockfile is committed, so this resolves fresh every run.
-      # That is deliberate for now: it installs from package.json alone,
-      # which is what proves the manifest is complete.
+      # npm ci installs exactly what package-lock.json pins and fails if the
+      # lockfile and package.json have drifted apart.
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       # Catches imports of files that were never committed, and type errors
       # in .astro, .ts and .tsx. This is the gap that let the untracked-import

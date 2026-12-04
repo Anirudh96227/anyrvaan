@@ -39,6 +39,18 @@ pnpm-debug.log*
 # repo is public, so they stay out of it.
 /anyrvaan-*.md
 /visual-ai-tools-handover*.md
+/HANDOVER-*.md
+/ORIGINAL_EVOLUTION_NOTES.md
+/result.md
+
+# Desk scripts: Codex runners and one-off verify scripts, not site source.
+/tools/
+
+# Timestamped snapshots taken before a risky edit.
+/.v6-backup/
+
+# Dev server output
+/dev.log
 
 # Downloaded render bundles and loose desk files — not site source.
 /2026-*_ANYRVAAN-*/
@@ -58,4 +70,3 @@ pnpm-debug.log*
 /*.png
 !public/**/*.png
 !src/**/*.png
-node_modules
