@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
 	);
 
 	return rss({
-		title: 'Anyrvaan — Journal',
+		title: 'Anyrvaan · Journal',
 		description: 'Investigations, experiments and things I found out by making them.',
 		site: context.site ?? 'https://anyrvaan.com',
 		items: posts.map((post) => ({

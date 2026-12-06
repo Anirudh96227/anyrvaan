@@ -5,7 +5,7 @@ export const now = {
 	updated: '2026-12-06',
 	items: [
 		'Writing up how Claude and Codex ended up making a film together, and what went wrong along the way.',
-		'Building a small interactive piece about a moon that does not stay where it is put.',
+		'Building the first piece for the new Interaction Lab. It involves the night sky.',
 		'Moon Heist, a short film that keeps outgrowing its frame, is on its seventh version.',
 	],
 };
