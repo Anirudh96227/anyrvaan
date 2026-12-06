@@ -2,6 +2,7 @@
 title: "Sketch to Video"
 summary: "Five graphite drawings, each one turned into a few seconds of film — the same moment made twice, once still and once moving."
 year: "2026"
+group: technology
 order: 16
 tags: ["Motion Design", "Drawing", "AI Art Direction"]
 cover: "../../assets/work/sketch-to-video.jpg"

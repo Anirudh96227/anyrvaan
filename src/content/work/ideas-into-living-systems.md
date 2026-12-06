@@ -2,6 +2,7 @@
 title: "Ideas Into Living Systems"
 summary: "A visual manifesto about how an idea becomes a world — built around one continuous transformation where type, colour, movement, rhythm and stillness organise into a living system."
 year: "2026"
+group: motion
 order: 4
 tags: ["Visual Manifesto", "Motion Design", "Design Systems", "Direction"]
 coverVideo: "/videos/ideas-into-living-systems/ideas-hero"

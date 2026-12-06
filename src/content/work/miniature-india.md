@@ -2,6 +2,7 @@
 title: "Miniature Magical India"
 summary: "Thirteen places across India, each rebuilt as a hand-lit diorama the size of a palm — one landmark at a time, the whole country at the scale of a keepsake."
 year: "2025"
+group: films
 order: 12
 tags: ["Miniature Art", "AI Art Direction", "Environment Design"]
 cover: "../../assets/work/miniature-india.jpg"

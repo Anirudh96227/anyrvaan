@@ -1,0 +1,50 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import Footer from '../../components/Footer.astro';
+import { getLive } from '../../data/sections';
+
+const { journal: posts } = await getLive();
+
+const formatDate = (d: Date) =>
+	new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+---
+
+<Layout
+	title="Journal · Anyrvaan"
+	description="Investigations, experiments and things I found out by making them."
+>
+	<div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
+		<Nav />
+		<main>
+			<PageHeader
+				eyebrow="Journal"
+				title="Journal"
+				intro="Things I found out by making them. Investigations, experiments that went somewhere, and some that didn't."
+			/>
+			<section class="mx-auto max-w-4xl px-6 pb-32">
+				{
+					posts.length === 0 ? (
+						<p class="text-body text-neutral-500">The first entry is being written.</p>
+					) : (
+						<ul class="flex flex-col divide-y divide-white/5 border-t border-white/5">
+							{posts.map((post) => (
+								<li>
+									<a href={`/journal/${post.id}/`} class="group block py-10">
+										<p class="text-small text-neutral-500">{formatDate(post.data.date)}</p>
+										<h2 class="mt-3 text-h2 text-neutral-100 transition-colors group-hover:text-neutral-50">
+											{post.data.title}
+										</h2>
+										<p class="mt-4 max-w-2xl text-body text-neutral-400">{post.data.description}</p>
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</section>
+		</main>
+		<Footer />
+	</div>
+</Layout>

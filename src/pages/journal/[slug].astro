@@ -8,7 +8,7 @@ import PostHero from '../../components/PostHero.tsx';
 import WorldBackground, { type World } from '../../components/WorldBackground.tsx';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog', ({ data }) => !data.draft);
+	const posts = await getCollection('journal', ({ data }) => !data.draft);
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: { post },
@@ -151,7 +151,7 @@ const world = WORLDS[post.id];
 			</article>
 			<footer class="mx-auto max-w-3xl px-6 pb-32">
 				<a
-					href="/blog"
+					href="/journal"
 					class="group inline-flex items-center gap-2 text-small text-neutral-400 transition-colors hover:text-neutral-50"
 				>
 					<span aria-hidden="true" class="transition-transform group-hover:-translate-x-1">&larr;</span>

@@ -2,22 +2,20 @@
 // z-10 so this still sits above the homepage's fixed particle canvas
 // (which paints at z-index: 0) — harmless on inner pages that have no canvas.
 import BrandMark3D from './BrandMark3D.astro';
+import { getNavLinks } from '../data/sections';
 
 interface Props {
+	// The 3D mark costs ~700 KB of Three.js for a logo, so the still is the
+	// default since V3. Pass staticMark={false} to bring the 3D one back.
 	staticMark?: boolean;
 }
 
-const { staticMark = false } = Astro.props;
+const { staticMark = true } = Astro.props;
 const year = new Date().getFullYear();
 
-const links = [
-	{ href: '/work', label: 'Work' },
-	{ href: '/kshyv-aum', label: 'Kshyv × Aum' },
-	{ href: '/experiments', label: 'Interaction Lab' },
-	{ href: '/microtools', label: 'Microtools' },
-	{ href: '/blog', label: 'Blog' },
-	{ href: '/contact', label: 'Contact' },
-];
+const nav = await getNavLinks();
+// Kshyv × Aum sits after Work: it is a world of its own, not a section.
+const links = [nav[0], { href: '/kshyv-aum', label: 'Kshyv × Aum' }, ...nav.slice(1)];
 ---
 
 <footer class="relative z-10 border-t border-white/5 px-6 py-16">

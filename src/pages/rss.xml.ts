@@ -3,19 +3,19 @@ import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
 
 export async function GET(context: APIContext) {
-	const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+	const posts = (await getCollection('journal', ({ data }) => !data.draft)).sort(
 		(a, b) => b.data.date.valueOf() - a.data.date.valueOf()
 	);
 
 	return rss({
 		title: 'Anyrvaan — Journal',
-		description: 'Field notes on design, technology, and process.',
+		description: 'Investigations, experiments and things I found out by making them.',
 		site: context.site ?? 'https://anyrvaan.com',
 		items: posts.map((post) => ({
 			title: post.data.title,
 			description: post.data.description,
 			pubDate: post.data.date,
-			link: `/blog/${post.id}/`,
+			link: `/journal/${post.id}/`,
 			categories: post.data.tags,
 		})),
 	});

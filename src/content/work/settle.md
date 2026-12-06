@@ -2,6 +2,7 @@
 title: "Settle"
 summary: "A thirty-six second film for a payments product, built around one overdue invoice and the tax already paid on money that never arrived."
 year: "2026"
+group: commercial
 order: 11
 tags: ["Product Film", "Motion Design", "Fintech"]
 # The card runs the opening beat forwards and then backwards: the invoice

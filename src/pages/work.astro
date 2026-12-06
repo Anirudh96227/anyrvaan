@@ -28,11 +28,25 @@ const hasFace = (p: (typeof projects)[number]) =>
 	Boolean(p.data.cover || p.data.coverVideo || p.data.coverMotion);
 const grid = projects.filter(hasFace);
 const references = projects.filter((p) => !hasFace(p));
+
+// V3: plain group headings over the picture tier (not filters). Each group keeps
+// the authored order inside it; anything without a group closes as 'More work'.
+const GROUPS = [
+	['films', 'Films & stories'],
+	['commercial', 'Commercial concepts'],
+	['motion', 'Motion design'],
+	['music', 'Music & devotion'],
+	['technology', 'Creative technology'],
+] as const;
+const sections = [
+	...GROUPS.map(([key, label]) => ({ label, items: grid.filter((p) => p.data.group === key) })),
+	{ label: 'More work', items: grid.filter((p) => !p.data.group) },
+].filter((s) => s.items.length > 0);
 ---
 
 <Layout
-	title="Work — Anyrvaan"
-	description="Case studies from the studio — films, interfaces, and the reference work behind them, each shown in full."
+	title="Work · Anyrvaan"
+	description="Films, commercial concepts, motion design, music and creative technology, each shown in full."
 >
 	<div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
 		<Nav />
@@ -40,14 +54,16 @@ const references = projects.filter((p) => !hasFace(p));
 			<PageHeader
 				eyebrow="Selected Work"
 				title="Work"
-				intro="A small set of case studies, each shown in full — the context, the thinking, the drafts I threw away, and where it landed."
+				intro="Films, concepts, music and the tools behind them. Each one is shown in full, with the thinking, the drafts I threw away, and where it landed."
 			/>
 
-			<!-- Tier 1: every project with a face, two across, in authored order. -->
-			<section class="mx-auto max-w-5xl px-6">
+			<!-- Tier 1: every project with a face, grouped, two across, in authored order. -->
+			{sections.map((s, i) => (
+			<section class:list={["mx-auto max-w-5xl px-6", i > 0 && "pt-24"]}>
+				<p class="reveal mb-10 text-eyebrow uppercase text-neutral-400">{s.label}</p>
 				<div class="grid gap-x-10 gap-y-16 sm:grid-cols-2">
 					{
-						grid.map((p) => (
+						s.items.map((p) => (
 							<a href={`/work/${p.id}/`} class="reveal group block">
 								<div class="overflow-hidden rounded-2xl border border-white/10 bg-black">
 									{p.data.coverVideo ? (
@@ -91,6 +107,7 @@ const references = projects.filter((p) => !hasFace(p));
 					}
 				</div>
 			</section>
+			))}
 
 			<!-- Tier 3: reference works — dense reading-list rows, no images. -->
 			{
@@ -108,7 +125,7 @@ const references = projects.filter((p) => !hasFace(p));
 											{p.data.title}
 										</span>
 										<span class="text-small text-neutral-400">
-											{p.data.tags[0]} — {p.data.year}
+											{p.data.tags[0]} · {p.data.year}
 										</span>
 									</a>
 								</li>

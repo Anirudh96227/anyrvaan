@@ -2,6 +2,7 @@
 title: "Kshyv × Aum"
 summary: "A scrolling page for twenty-three devotional releases, rebuilt around cymatics after the first version came back as a copy of a site I admired."
 year: "2026"
+group: music
 order: 3
 tags: ["Interactive", "WebGL", "Art Direction"]
 # The card plays the page scrolling itself — a capture of the real thing, not a mockup.

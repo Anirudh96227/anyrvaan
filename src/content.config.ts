@@ -1,13 +1,18 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-const blog = defineCollection({
-	loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
+// The Journal (/journal). Was `blog` until V3; it had no entries when it moved.
+const journal = defineCollection({
+	loader: glob({ pattern: '**/*.md', base: './src/content/journal' }),
 	schema: z.object({
 		title: z.string(),
 		description: z.string(),
 		date: z.coerce.date(),
+		// Set when an entry is meaningfully revised after publication.
+		updated: z.coerce.date().optional(),
 		tags: z.array(z.string()).default([]),
+		// Ids of related entries elsewhere on the site, e.g. 'work/twin-run'.
+		related: z.array(z.string()).default([]),
 		// A code-generated hero motif rendered above the title. Each value maps
 		// to a generative canvas renderer (see initPostHero in Layout.astro),
 		// picked to fit the post's theme. Omit for no hero visual.
@@ -55,6 +60,9 @@ const work = defineCollection({
 			// lower comes first; entries without one sort after, by year.
 			order: z.number().optional(),
 			tags: z.array(z.string()).default([]),
+			// Which heading the project sits under on /work. Plain groups, not
+			// filters. Entries without one fall into "More work".
+			group: z.enum(['films', 'commercial', 'motion', 'music', 'technology']).optional(),
 			// The project's face: one still shown on the /work index card and the
 			// homepage preview. Runs through Astro's image pipeline. Entries
 			// without one render as compact text rows (reference works).
@@ -234,4 +242,46 @@ const studies = defineCollection({
 		}),
 });
 
-export const collections = { blog, work, studies };
+// Release status shared by Lab experiences and Microtools. Anything that is
+// not `live` stays out of the nav, the homepage and every index page.
+const status = z.enum(['building', 'live']).default('building');
+
+// An Interaction Lab experience (/experiments/<id>). The experience itself is
+// a page of its own; this entry carries its identity, dates and version.
+const lab = defineCollection({
+	loader: glob({ pattern: '**/*.md', base: './src/content/lab' }),
+	schema: z.object({
+		title: z.string(),
+		summary: z.string(),
+		published: z.coerce.date().optional(),
+		updated: z.coerce.date().optional(),
+		version: z.string().optional(),
+		status,
+		poster: z.string().optional(),
+		related: z.array(z.string()).default([]),
+	}),
+});
+
+// A Microtool (/microtools/<id>): downloadable software with real releases.
+const tools = defineCollection({
+	loader: glob({ pattern: '**/*.md', base: './src/content/tools' }),
+	schema: z.object({
+		title: z.string(),
+		summary: z.string(),
+		status,
+		version: z.string().optional(),
+		published: z.coerce.date().optional(),
+		platforms: z.array(z.string()).default([]),
+		download: z
+			.object({ url: z.string(), size: z.string(), sha256: z.string() })
+			.optional(),
+		releases: z
+			.array(z.object({ version: z.string(), date: z.coerce.date(), notes: z.string() }))
+			.default([]),
+		privacy: z.string().optional(),
+		limitations: z.array(z.string()).default([]),
+		related: z.array(z.string()).default([]),
+	}),
+});
+
+export const collections = { journal, work, studies, lab, tools };

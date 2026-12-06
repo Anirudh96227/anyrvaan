@@ -2,6 +2,7 @@
 title: "A Field Guide to App Animations"
 summary: "A list of a hundred little animations you see in apps every day — the pull-to-refresh bounce, the heart that bursts when you like something — each with the true story of where it came from and how it really works."
 year: "2026"
+group: technology
 order: 10
 tags: ["Research", "Animation", "Reference"]
 thesis: "Half of what everyone 'knows' about famous app moments turns out to be slightly wrong."

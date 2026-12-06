@@ -2,6 +2,7 @@
 title: "Twin Run"
 summary: "One film made in Seedance, then handed to a second model that re-performed it with a different person — frame for frame. So the world could be held still while the person inside it changed on a cut."
 year: "2026"
+group: films
 # Sits second on /work, just behind the lead piece. Fractional on purpose: it
 # puts the newest experiment high without renumbering every entry below it.
 order: 1.5
