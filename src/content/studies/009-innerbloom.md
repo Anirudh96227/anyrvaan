@@ -10,7 +10,7 @@ companion: "./_companions/01-innerbloom-companion.jpeg"
 companionLabel: "The graphite drawing this film was made from"
 toolChain:
   - step: "Sketch"
-    detail: "A graphite drawing of the scene, made first — it fixes the pose, the light, the crop and how much of the figure you see."
+    detail: "A graphite drawing of the scene, made first: it fixes the pose, the light, the crop and how much of the figure you see."
   - step: "Direction"
     detail: "A written brief describing the sage, the mid-bloom lotus, and the rule the whole reel follows: hold before the arrival, never show it finished."
   - step: "Generation"
@@ -21,6 +21,6 @@ toolChain:
     detail: "Light color and timing adjustments; no added effects beyond what the generation produced."
 ---
 
-Enlightenment is supposed to look a certain way — the glow, the stillness, the moment everything resolves. What's rarely shown is the instant right before it, when someone is just sitting there, waiting for whatever's about to happen to them.
+Enlightenment is supposed to look a certain way: the glow, the stillness, the moment everything resolves. What's rarely shown is the instant right before it, when someone is just sitting there, waiting for whatever's about to happen to them.
 
 Six seconds. A lotus lit from somewhere inside itself, still opening. No glow-up, no final frame, no caption telling you it worked. Just enough time to notice something is happening, before anyone tells you what it means.

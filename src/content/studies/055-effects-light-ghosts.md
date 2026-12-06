@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Light that lingers and fades — trails, afterimages, memory.
+Light that lingers and fades: trails, afterimages, memory.

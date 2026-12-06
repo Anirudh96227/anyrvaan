@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Pattern folding into pattern — recursion drawn as a living figure.
+Pattern folding into pattern: recursion drawn as a living figure.

@@ -14,7 +14,7 @@ facade:
     youtube: "https://youtu.be/vAT4nQ-JQk4"
     poster: "/videos/unchosen/unchosen-hero.jpg"
     posterAlt: "A dark stag running through a burning forest in the rain"
-    caption: "UNCHOSEN — the complete short film."
+    caption: "UNCHOSEN: the complete short film."
 draft: false
 ---
 

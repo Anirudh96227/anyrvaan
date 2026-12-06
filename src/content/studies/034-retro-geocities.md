@@ -8,4 +8,4 @@ thread: "Tiled graphics & counters"
 video: "https://youtu.be/_G0CyXzIhPI"
 ---
 
-The homemade web of 1997 — tiled backgrounds, spinning Under Construction signs, and a hit counter ticking up.
+The homemade web of 1997: tiled backgrounds, spinning Under Construction signs, and a hit counter ticking up.

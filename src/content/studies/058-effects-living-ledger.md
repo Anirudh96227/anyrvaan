@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-The finale — everything flowing together into one moving whole.
+The finale: everything flowing together into one moving whole.

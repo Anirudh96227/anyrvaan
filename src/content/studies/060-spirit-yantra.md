@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Sacred geometry as a diagram — line meeting line.
+Sacred geometry as a diagram: line meeting line.

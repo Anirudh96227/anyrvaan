@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Numbers counting, meters filling — the animations that keep time.
+Numbers counting, meters filling: the animations that keep time.

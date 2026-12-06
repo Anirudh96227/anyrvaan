@@ -7,7 +7,7 @@ video: "https://www.youtube.com/watch?v=muLyy1sUmOk"
 aspect: "portrait"
 toolChain:
   - step: "Writing"
-    detail: "A single long prompt — a character sheet, a deadpan voiceover script, then ten timecoded beats, each one naming its own world, its camera move and the transition out of it."
+    detail: "A single long prompt: a character sheet, a deadpan voiceover script, then ten timecoded beats, each one naming its own world, its camera move and the transition out of it."
   - step: "Generation"
     detail: "Seedance 2.5, one pass, audio and voice generated with the picture rather than laid on after."
   - step: "Selection"
@@ -17,7 +17,7 @@ draft: false
 
 The film as I made it. Eleven shots and nine worlds in twenty seconds, opening and closing in the same lobby, held together by a man carrying a white cube and narrating his own escalation deadpan. Everything after this one started from this file.
 
-It was written as one long prompt: a character sheet, a voiceover script, then ten timecoded beats, each naming its own world, its camera move and the transition out of it. The voice came back generated with the picture rather than laid on afterwards, and that recording is the unbroken audio bed under the combined cut — part of why the picture can cut as hard as it does. The model did not hold the timings exactly; it returned eleven shots where the prompt asked for ten beats.
+It was written as one long prompt: a character sheet, a voiceover script, then ten timecoded beats, each naming its own world, its camera move and the transition out of it. The voice came back generated with the picture rather than laid on afterwards, and that recording is the unbroken audio bed under the combined cut, part of why the picture can cut as hard as it does. The model did not hold the timings exactly; it returned eleven shots where the prompt asked for ten beats.
 
 > “I picked up a cube. Things escalated. Medusa got a health check. Butterflies got an upgrade. I went swimming, misplaced a supercar’s assembly instructions, and gave the desert a dress code. Then I woke a statue, bent a city, and found a black hole. So… yes. I put the cube back.”
 

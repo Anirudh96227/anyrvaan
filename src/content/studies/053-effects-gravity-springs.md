@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Things that fall, settle, and recoil — motion with weight behind it.
+Things that fall, settle, and recoil: motion with weight behind it.
