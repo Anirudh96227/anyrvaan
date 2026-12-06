@@ -2,71 +2,64 @@
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import PageHeader from '../components/PageHeader.astro';
-import ExperimentCard from '../components/ExperimentCard.astro';
 import Footer from '../components/Footer.astro';
+import { getLive } from '../data/sections';
 import { experiments } from '../data/experiments';
 
-const sorted = [...experiments].sort((a, b) => a.order - b.order);
+// The Lab is for experiences you take part in. The earlier collection of
+// type and interface prototypes lives on, unchanged, in /experiments/archive.
+const { lab } = await getLive();
 ---
 
 <Layout
-	title="Interaction Lab — Anyrvaan"
-	description="An internal interaction lab: typographic prototypes exploring motion, physics, perception, and interface design."
+	title="Interaction Lab · Anyrvaan"
+	description="Small interactive experiences you can actually take part in."
 >
 	<div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
 		<Nav />
 		<main>
 			<PageHeader
-				eyebrow="Experiments"
+				eyebrow="Interaction Lab"
 				title="Interaction Lab"
-				intro="A growing collection of interaction prototypes exploring motion, physics, perception, and interface design. Each one runs a small live preview you can push on right here in the card."
-				label={`${sorted.length} Active Prototypes`}
-				fx
+				intro="Small experiences you take part in. Each one is built around a single idea and made to be played with."
 			/>
-			<section class="mx-auto max-w-4xl px-6 pb-32">
-				<div class="grid gap-6 sm:grid-cols-2">
-					{
-						sorted.map((e) => (
-							<div class="reveal">
-								<ExperimentCard
-									slug={e.slug}
-									order={e.order}
-									codename={e.codename}
-									classification={e.classification}
-									description={e.description}
-									tags={e.tags}
-								/>
-							</div>
-						))
-					}
+			<section class="mx-auto max-w-4xl px-6 pb-24">
+				{
+					lab.length === 0 ? (
+						<p class="text-body text-neutral-500">The first experience is being built.</p>
+					) : (
+						<ul class="flex flex-col divide-y divide-white/5 border-t border-white/5">
+							{lab.map((e) => (
+								<li>
+									<a href={`/experiments/${e.id}/`} class="group block py-10">
+										<h2 class="text-h2 text-neutral-100 transition-colors group-hover:text-neutral-50">
+											{e.data.title}
+										</h2>
+										<p class="mt-4 max-w-2xl text-body text-neutral-400">{e.data.summary}</p>
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
+			</section>
+			<section class="border-t border-white/5 px-6 py-24">
+				<div class="mx-auto max-w-4xl">
+					<p class="text-eyebrow uppercase text-neutral-400">Archive</p>
+					<p class="mt-6 max-w-2xl text-body text-neutral-400">
+						Before this, the Lab was a set of {experiments.length} small type and interface
+						prototypes. They all still work.
+					</p>
+					<a
+						href="/experiments/archive"
+						class="group mt-6 inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
+					>
+						Open the archive
+						<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
+					</a>
 				</div>
 			</section>
 		</main>
 		<Footer />
 	</div>
 </Layout>
-
-<script>
-	import { mountExperimentPreview, RENDERERS } from '../scripts/experiment-previews';
-
-	// The page's own title joins the lab: hovering the header block (or tapping
-	// it on mobile — each tap re-rolls) runs a randomly sampled sketch from the
-	// collection on the "UI Experiments" text itself.
-	function initHeaderFx() {
-		const header = document.querySelector<HTMLElement>('[data-fx-header]:not([data-fx-init])');
-		if (!header) return;
-		header.dataset.fxInit = 'true';
-		const canvas = header.querySelector<HTMLCanvasElement>('canvas.title-fx__canvas');
-		const textEl = header.querySelector<HTMLElement>('.title-fx__text');
-		if (!canvas || !textEl) return;
-		const slugs = Object.keys(RENDERERS);
-		const pick = () => slugs[(Math.random() * slugs.length) | 0];
-		mountExperimentPreview(canvas, pick, textEl.textContent?.trim() ?? 'Interaction Lab', {
-			trigger: header,
-			textEl,
-			touchTap: 'retrigger',
-		});
-	}
-	document.addEventListener('astro:page-load', initHeaderFx);
-	initHeaderFx();
-</script>

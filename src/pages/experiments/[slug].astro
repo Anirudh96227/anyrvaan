@@ -19,7 +19,7 @@ const { experiment } = Astro.props as { experiment: Experiment };
 ---
 
 <Layout
-	title={`${experiment.codename} — Anyrvaan Lab`}
+	title={`${experiment.codename} · Anyrvaan Lab`}
 	description={experiment.playground}
 	type="article"
 >
@@ -32,8 +32,8 @@ const { experiment } = Astro.props as { experiment: Experiment };
 			>
 				{/* Top band — identity + copy. Sits above the effect, never over it. */}
 				<header class="pg-top">
-					<a href="/experiments" class="pg-back">
-						<span aria-hidden="true">&larr;</span> Back to the Lab
+					<a href="/experiments/archive" class="pg-back">
+						<span aria-hidden="true">&larr;</span> Back to the archive
 					</a>
 					<div class="pg-top__main">
 						<div class="pg-top__id">

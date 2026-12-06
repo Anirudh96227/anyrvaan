@@ -1,7 +1,8 @@
 ---
 title: "The Wish Vending Machine"
-summary: "A thirty-second film with no dialogue — three friends, one coin between them, three different wishes, and a prize that gets handed to somebody else."
+summary: "A thirty-second film with no dialogue: three friends, one coin between them, three different wishes, and a prize that gets handed to somebody else."
 year: "2026"
+group: films
 order: 10
 tags: ["Story Films", "3D Animation", "AI Art Direction"]
 # The card flies the husky's carpet shot from the middle of the film. `cover`
@@ -14,7 +15,7 @@ facade:
     youtube: "https://youtu.be/KZ6IvQZrZVQ"
     poster: "/videos/wish/poster.jpg"
     posterAlt: "A glowing vending machine fires a soda can while a husky, a kitten and a corgi watch"
-    caption: "The Wish Vending Machine — the complete film."
+    caption: "The Wish Vending Machine: the complete film."
 thesis: "They win the prize and give it away about four seconds later. Everything good in the film happens after that."
 frames:
   - src: "../../assets/work/frames/wish-01.jpg"
@@ -50,10 +51,10 @@ frames:
 draft: false
 ---
 
-A short film for children with nothing said out loud in it. Three friends find one gold coin under a vending machine, and each of them wants something different from it — a soda, a sweet, a fish biscuit. The machine takes the coin and, instead of choosing, grants all three at once. The street they were standing on turns into a sky made of snacks.
+A short film for children with nothing said out loud in it. Three friends find one gold coin under a vending machine, and each of them wants something different from it: a soda, a sweet, a fish biscuit. The machine takes the coin and, instead of choosing, grants all three at once. The street they were standing on turns into a sky made of snacks.
 
 They come out of it with one prize between them: a single biscuit in a star tin. Then they notice a bear on the next island over who has a banana peel and nothing else. They give him the biscuit. That's the turn the whole thing was built around, and it's why the last shot has more in it than any of them asked for.
 
-It was made ten frames at a time. One still image per scene first, locked for the same three characters, the same weathered red machine, the same warm late-afternoon light — then each still handed to a video model as its own first frame and animated into two to four seconds. Working that way means the still is where the film gets decided; by the time anything moves, the shot is already made.
+It was made ten frames at a time. One still image per scene first, locked for the same three characters, the same weathered red machine, the same warm late-afternoon light, then each still handed to a video model as its own first frame and animated into two to four seconds. Working that way means the still is where the film gets decided; by the time anything moves, the shot is already made.
 
 The rule I kept coming back to was that with no dialogue, everything has to be readable from what you can see. If a viewer can't tell that the bear has less just by looking at him, the ending doesn't work. So the bear gets his own island, his own colour, and the one thing in frame that isn't a treat.

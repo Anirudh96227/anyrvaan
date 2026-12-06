@@ -1,7 +1,8 @@
 ---
 title: "ETERNA"
-summary: "A 47-second launch film for an imaginary product that gives AI agents a memory. The problem is told by repetition — the same conversation, restarted forever — and the film only breaks its own loop once there is something worth remembering."
+summary: "A 47-second launch film for an imaginary product that gives AI agents a memory. The problem is told by repetition, the same conversation, restarted forever, and the film only breaks its own loop once there is something worth remembering."
 year: "2026"
+group: films
 order: 2
 tags: ["Concept Film", "Real-time 3D", "Brand Film", "Made with Code"]
 coverVideo: "/videos/eterna/eterna-hero"
@@ -18,7 +19,7 @@ gallery:
   - src: "../../assets/work/eterna/02-graph.jpg"
     alt: "Glowing violet cubes connected by thin threads, labelled preferences, decisions and ambitions"
     caption: "What you taught it"
-    note: "Preferences, decisions, ambitions, the tone you agreed on, the pricing you settled. Each is a cube on a thread. These are not decorative labels — they are the things you would have to say again, which is the whole argument of the film."
+    note: "Preferences, decisions, ambitions, the tone you agreed on, the pricing you settled. Each is a cube on a thread. These are not decorative labels: they are the things you would have to say again, which is the whole argument of the film."
   - src: "../../assets/work/eterna/03-iris.jpg"
     alt: "A large iris of concentric cyan and magenta cube rings with a dark square pupil"
     caption: "The memory, looking back"
@@ -26,7 +27,7 @@ gallery:
   - src: "../../assets/work/eterna/04-burst.jpg"
     alt: "A bright white cube at the centre of a luminous scatter of smaller violet cubes"
     caption: "One thing worth keeping"
-    note: "Everything collapses toward a single hot point. The film's turn is here — the pile of things you had to repeat stops being a cost and becomes the asset."
+    note: "Everything collapses toward a single hot point. The film's turn is here: the pile of things you had to repeat stops being a cost and becomes the asset."
   - src: "../../assets/work/eterna/05-day41.jpg"
     alt: "A pixel frame around the words DAY 41, remembered launch plan v6"
     caption: "Day 41"
@@ -44,7 +45,7 @@ You can explain context loss in a sentence, and nobody will care. Every new conv
 
 Said once, that is a mild inconvenience. **Felt eleven times, it is the whole product.**
 
-So the film argues by repetition rather than by explanation. The same shot, the same push toward the screen, the same opening line — over and over, each pass shorter and more worn than the last, until the pattern itself becomes unbearable. The audience works out what is wrong before any text says it.
+So the film argues by repetition rather than by explanation. The same shot, the same push toward the screen, the same opening line, over and over, each pass shorter and more worn than the last, until the pattern itself becomes unbearable. The audience works out what is wrong before any text says it.
 
 Then the loop breaks exactly once.
 
@@ -52,7 +53,7 @@ Then the loop breaks exactly once.
 
 The discipline that makes it work is refusing to cut away.
 
-Everything happens in the same dark room, under the same slow push, in ultraviolet — night, violet, a little lavender. The only things allowed to change are the light, what is on the screen, and how much has accumulated beside it. Nothing cuts to a stranger, so every beat reads as the same place in a new state.
+Everything happens in the same dark room, under the same slow push, in ultraviolet: night, violet, a little lavender. The only things allowed to change are the light, what is on the screen, and how much has accumulated beside it. Nothing cuts to a stranger, so every beat reads as the same place in a new state.
 
 The first version of this film was eighteen separate scenes, each doing a different trick. It looked expensive and meant nothing, because no beat caused the next one. Rebuilding it as one place with one thread is the only structural decision that mattered.
 
@@ -60,7 +61,7 @@ The first version of this film was eighteen separate scenes, each doing a differ
 
 The moment everything has been building toward is small: the camera, which has reset at the start of every single loop, simply does not reset.
 
-It keeps pushing, through the screen, and the conversation becomes a line of light that carries forward instead of restarting. Fragments drift past on it — your tone, the decision from Tuesday, launch plan v6 — and the line eventually closes into a ring.
+It keeps pushing, through the screen, and the conversation becomes a line of light that carries forward instead of restarting. Fragments drift past on it (your tone, the decision from Tuesday, launch plan v6) and the line eventually closes into a ring.
 
 The camera breaking its own habit says *you simply continue* without the film having to write it down.
 
@@ -68,7 +69,7 @@ The camera breaking its own habit says *you simply continue* without the film ha
 
 The rules were mostly about what not to do. No HUD clutter. No fake tech labels. No particle spam. One idea per moment.
 
-Type is a single voice — thin Bricolage Grotesque, large, with a lot of space around it — and there are no full stops or commas anywhere on screen, so the words sit as light rather than as sentences. Everything else is carried by real 3D lighting: soft shadows, shallow depth of field, grain, and a camera that drifts just enough to feel held.
+Type is a single voice (thin Bricolage Grotesque, large, with a lot of space around it) and there are no full stops or commas anywhere on screen, so the words sit as light rather than as sentences. Everything else is carried by real 3D lighting: soft shadows, shallow depth of field, grain, and a camera that drifts just enough to feel held.
 
 ### What is still unfinished
 

@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Dry business ideas told as small fables — the ledger as a living thing.
+Dry business ideas told as small fables: the ledger as a living thing.

@@ -16,7 +16,10 @@ export default defineConfig({
   // to reach me. Kept as a redirect so old links and anything already indexed
   // still land somewhere real.
   redirects: {
-    '/studio': '/contact',
+    // V3: Contact became About, and the Blog became the Journal.
+    '/studio': '/about#contact',
+    '/contact': '/about#contact',
+    '/blog': '/journal',
   },
   integrations: [sitemap(), react()],
   vite: {

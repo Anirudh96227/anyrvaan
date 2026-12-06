@@ -8,4 +8,4 @@ thread: "Bank reconciliation matching"
 video: "https://youtu.be/Jr7t--AcFNE"
 ---
 
-The Xero accounting interface — matching bank statements with invoices on a single click.
+The Xero accounting interface: matching bank statements with invoices on a single click.

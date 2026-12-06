@@ -2,18 +2,19 @@
 title: "Make Less. Mean More."
 summary: "A short visual manifesto about iteration, doubt, and the point where removing things finally makes an idea clearer."
 year: "2026"
+group: motion
 order: 6
 tags: ["Visual Manifesto", "Motion Design", "Direction", "Remotion"]
 coverVideo: "/videos/make-less-mean-more/make-less-mean-more-hero"
 cover: "../../assets/work/make-less-mean-more.jpg"
-coverAlt: "Make Less. Mean More. — Anyrvaan"
+coverAlt: "Make Less. Mean More. · Anyrvaan"
 thesis: "Clarity isn't the absence of confusion. It's what remains after it."
 facade:
   hero:
     youtube: "https://youtu.be/udHTjgMNyXo"
     poster: "/videos/make-less-mean-more/poster.jpg"
-    posterAlt: "Make Less. Mean More. — A short visual manifesto by Anyrvaan"
-    caption: "Make Less. Mean More. — the complete visual manifesto."
+    posterAlt: "Make Less. Mean More. · A short visual manifesto by Anyrvaan"
+    caption: "Make Less. Mean More. · The complete visual manifesto."
 draft: false
 ---
 
@@ -25,7 +26,7 @@ Not because I enjoy being indecisive, but because I usually need to see the wron
 
 This film came from that habit.
 
-It starts with too much happening at once — numbers, fragments, competing directions, type pulling itself apart. There are several ways the piece could go, and for a while I let all of them exist.
+It starts with too much happening at once: numbers, fragments, competing directions, type pulling itself apart. There are several ways the piece could go, and for a while I let all of them exist.
 
 Because that is usually what the beginning of a project actually feels like.
 
@@ -40,11 +41,11 @@ And eventually, one direction starts to feel inevitable.
 
 ### Trying everything is part of it
 
-The line in the film —
+The line in the film:
 
 > “trying every idea just to see what survives”
 
-— is probably the closest thing it has to a thesis.
+That line is probably the closest thing it has to a thesis.
 
 I didn't want iteration to look like a tidy row of polished alternatives. Most of the time it isn't tidy.
 
@@ -72,7 +73,7 @@ Pieces are removed.
 Space opens.  
 The language becomes quieter.
 
-I wanted subtraction to feel active rather than empty — like editing a sentence until the words that remain suddenly carry more weight.
+I wanted subtraction to feel active rather than empty, like editing a sentence until the words that remain suddenly carry more weight.
 
 That is why the film doesn't resolve by becoming bigger or more spectacular.
 
@@ -96,7 +97,7 @@ The movement can finally stop performing.
 
 Although the visual forms change throughout the film, I didn't want it to feel like a motion-design showreel where one unrelated scene replaces another.
 
-Elements keep inheriting something from the previous moment — a direction, a line, a scale change, a piece of geometry, a colour or a movement.
+Elements keep inheriting something from the previous moment: a direction, a line, a scale change, a piece of geometry, a colour or a movement.
 
 That continuity mattered more to me than making every five seconds look like a completely different trick.
 

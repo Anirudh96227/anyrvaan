@@ -2,6 +2,7 @@
 title: "Fish Cursor"
 summary: "A 28-second film in one unbroken shot: a blinking text cursor leaves its laptop, splits into four lights, draws a koi in a sketchbook, and the koi swims back into the screen. Nothing was filmed."
 year: "2026"
+group: films
 order: 1
 tags: ["Concept Film", "Real-time 3D", "Made with Code", "Motion Design"]
 coverVideo: "/videos/fish-cursor/fish-cursor-hero"
@@ -14,15 +15,15 @@ gallery:
   - src: "../../assets/work/fish-cursor/01-brb.jpg"
     alt: "A dark desk at night, a laptop screen reading brb with a single glowing cursor beneath it"
     caption: "It types brb and leaves"
-    note: "The whole film is set up in this one frame. The cursor is not a graphic sitting on a screen — it is a shadow-casting point light, and it is the only light in the room. Every blink floods the desk. That rule is what makes everything after it feel physical rather than drawn."
+    note: "The whole film is set up in this one frame. The cursor is not a graphic sitting on a screen: it is a shadow-casting point light, and it is the only light in the room. Every blink floods the desk. That rule is what makes everything after it feel physical rather than drawn."
   - src: "../../assets/work/fish-cursor/02-drawn.jpg"
     alt: "Four coloured lights drawing the outline of a koi onto an open sketchbook page"
     caption: "Four lights draw a fish"
-    note: "After the cursor splits, the four are pencil tips. They draw one koi on the right-hand page in hatched colour. It had to look drawn — stippled, uneven, a hand's work — because the next beat only lands if you believe a drawing came alive."
+    note: "After the cursor splits, the four are pencil tips. They draw one koi on the right-hand page in hatched colour. It had to look drawn (stippled, uneven, a hand's work) because the next beat only lands if you believe a drawing came alive."
   - src: "../../assets/work/fish-cursor/03-koi.jpg"
     alt: "A three-dimensional glowing koi swimming in an arc over the laptop, leaving a coloured trail"
     caption: "The drawing inflates"
-    note: "The pencil lines fade out as real skin takes over — clearcoat, iridescence, shader scales, translucent fins with rays that bend. This is the part I am least happy with. It still reads slightly as a tube with the drawing wrapped on it. A real koi has a hump behind the head and a tapered tail stock, and mine does not, quite."
+    note: "The pencil lines fade out as real skin takes over: clearcoat, iridescence, shader scales, translucent fins with rays that bend. This is the part I am least happy with. It still reads slightly as a tube with the drawing wrapped on it. A real koi has a hump behind the head and a tapered tail stock, and mine does not, quite."
   - src: "../../assets/work/fish-cursor/04-into-screen.jpg"
     alt: "The koi swimming inside the laptop screen among the letters of the word Anyrvaan"
     caption: "Back in through the glass"
@@ -38,7 +39,7 @@ draft: false
 
 The idea came from a stupid question: if a text cursor is bright, what is it lighting?
 
-On a real screen, nothing. It is a rectangle of pixels. But if you take it seriously for one second — if the cursor is an actual lamp sitting inside a dark room — then every blink should throw the desk into light and drop it back into black. The keyboard should catch an edge. The mug should cast a shadow that moves.
+On a real screen, nothing. It is a rectangle of pixels. But if you take it seriously for one second, if the cursor is an actual lamp sitting inside a dark room, then every blink should throw the desk into light and drop it back into black. The keyboard should catch an edge. The mug should cast a shadow that moves.
 
 So that became the rule for the whole film, and it is the only reason any of it works. **Every impossible moment obeys real light physics.** The cursor is a shadow-casting point light. The screen and the window are area lights. When four coloured lights mix, they read as white, because that is what coloured light does.
 
@@ -48,7 +49,7 @@ Nothing in the 28 seconds is filmed. There is no footage, no stock, no plate. It
 
 One continuous move, start to finish.
 
-It opens on an extreme close-up of the blinking cursor and pulls back to find the dark room and an empty night window. The cursor types **brb** on its own screen, then drips off the bottom of it and hops across the keys spelling *Anyrvaan*, the screen flipping colour on every letter — saffron, ultramarine, rose, mint, cream — and the room flashing with each one.
+It opens on an extreme close-up of the blinking cursor and pulls back to find the dark room and an empty night window. The cursor types **brb** on its own screen, then drips off the bottom of it and hops across the keys spelling *Anyrvaan*, the screen flipping colour on every letter (saffron, ultramarine, rose, mint, cream) and the room flashing with each one.
 
 Then the camera pushes into the cursor until it vibrates, burns white at the edges, and splits into four.
 
@@ -64,8 +65,8 @@ Take those four things away and it reads instantly as CGI. Put them back and peo
 
 ### What I would still fix
 
-**The fish is not fish enough.** When the drawing inflates into 3D it is still essentially a lathed tube with fins. A koi has a specific silhouette — a slight hump behind the skull, a mouth with barbels, a peduncle that narrows before the tail — and none of that is modelled. The pattern is pencil hatching stretched over a body rather than kohaku markings with soft bleeding edges.
+**The fish is not fish enough.** When the drawing inflates into 3D it is still essentially a lathed tube with fins. A koi has a specific silhouette (a slight hump behind the skull, a mouth with barbels, a peduncle that narrows before the tail) and none of that is modelled. The pattern is pencil hatching stretched over a body rather than kohaku markings with soft bleeding edges.
 
 **The glass is still a seam.** Going into the screen is a plunge-and-handover. It should be a nose-first push through a ripple in the glass, with refraction at the contact point and a bulge on the way back out. Right now the cut is hidden rather than solved, and I can see it every time.
 
-This cut is the wide one. There is a 9:16 version with a different middle — the four draw a flower and give it to a plant instead — which is its own film rather than a crop of this one.
+This cut is the wide one. There is a 9:16 version with a different middle (the four draw a flower and give it to a plant instead), which is its own film rather than a crop of this one.

@@ -8,4 +8,4 @@ thread: "Click-wheel navigation"
 video: "https://youtu.be/F7320h99MmE"
 ---
 
-The click-wheel iPod from 2004 — scrolling through song lists and playback display, recreated by hand.
+The click-wheel iPod from 2004: scrolling through song lists and playback display, recreated by hand.

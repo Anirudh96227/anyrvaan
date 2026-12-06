@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Water finding the low path — the way that yields and wins.
+Water finding the low path: the way that yields and wins.

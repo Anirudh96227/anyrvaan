@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-The look of a screen full of live data — panels, charts, dashboards.
+The look of a screen full of live data: panels, charts, dashboards.

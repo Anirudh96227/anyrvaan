@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-A wheel turning — a sweep that always returns to where it began.
+A wheel turning: a sweep that always returns to where it began.

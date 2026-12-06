@@ -351,7 +351,7 @@ function stillAt(motif: CoverMotif): number {
 
 const BASE_LABELS: Record<'render-mandala', string> = {
 	'render-mandala':
-		'A mandala plotted ring by ring by a batch renderer — an arm sweeping once around the frame laying down petals as it passes — with the job number, its parameters, and a queue counting toward three hundred underneath.',
+		'A mandala plotted ring by ring by a batch renderer (an arm sweeping once around the frame, laying down petals as it passes), with the job number, its parameters, and a queue counting toward three hundred underneath.',
 };
 
 function labelFor(motif: CoverMotif): string {

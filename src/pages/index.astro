@@ -4,51 +4,46 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import ExperimentCard from '../components/ExperimentCard.astro';
 import WorkCover from '../components/WorkCover.tsx';
 import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
-import { experiments } from '../data/experiments';
+import { now } from '../data/now';
+import { getLive } from '../data/sections';
 
-// Hand-picked, not first-N: one from each side of the practice — short films
-// off the commute, miniature art, code-made collections, a single long-form 3D
-// piece — so the first screen of work shows the range instead of one flavour
-// four times. Order here is the order on the page. The devotional work leads
-// with Kshyv x Aum in third place — the first slot of the second row, where the
-// loudest imagery in the set lands after the opening pair rather than ahead of
-// it. Each pick carries a one-line whisper so a visitor knows what they're
-// looking at without clicking through; the case-study summary is too long for
-// a card.
+// V3: six picks, not thirteen. Each is finished, has a real film, and covers a
+// different side of the work: a film made in code, an AI pipeline, a long 3D
+// piece, a commercial concept, a short-film series, and the music. Order here
+// is the order on the page. Everything else is one click away on /work.
+// Each pick carries one line so a visitor knows what they're looking at.
 const FEATURED: Record<string, string> = {
 	'fish-cursor': 'A blinking text cursor walks off its own screen, draws a koi, and the koi swims back in.',
-	eterna: 'The same conversation, restarted forever — until the camera finally refuses to go back to the beginning.',
-	'kshyv-aum': 'Twenty-three devotional releases, gathered by the same standing waves that shape sound into form.',
-	'ideas-into-living-systems': 'A visual manifesto about how an idea finds structure, motion, and stillness.',
-	'twin-run': 'One film made twice by two different models, frame for frame — so the world could hold still while the person inside it changed on a cut.',
-	niva: 'One you, scattered across a hundred places — and a heartbeat that calls every piece home.',
-	'make-less-mean-more': 'Iteration, doubt, and the point where removing things finally makes an idea clearer.',
-	voltra: 'One tired photographer, one late assignment, and a violet storm hiding inside the can.',
-	unchosen: 'A year inside the Cave, one impossible companion, and no Gift the world knows how to name.',
+	'twin-run': 'One film made twice by two different models, frame for frame, so the world holds still while the person inside it changes on a cut.',
+	eterna: 'The same conversation, restarted forever, until the camera finally refuses to go back to the beginning.',
+	niva: 'One you, scattered across a hundred places, and a heartbeat that calls every piece home.',
 	metro: 'Twenty-three rides across Delhi, each with one thing in frame that has no business being there.',
-	'wish-vending-machine': 'Three friends, one coin, three different wishes — and a prize they hand to somebody else.',
-	settle: 'One overdue invoice, and the tax already paid on money that never arrived.',
-	'miniature-india': 'India rebuilt at the scale of a keepsake — thirteen places, hand-lit.',
+	'kshyv-aum': 'Twenty-three devotional releases, gathered by the same standing waves that shape sound into form.',
 };
 const allWork = await getCollection('work', ({ data }) => !data.draft);
 const featuredWork = Object.keys(FEATURED)
 	.map((id) => allWork.find((p) => p.id === id))
 	.filter((p) => p !== undefined);
 
-// Four lab prototypes with visibly different mechanics — afterimage, fluid,
-// RGB split, split-flap — each card runs its live hover sketch right here.
-const LAB_IDS = ['residual', 'flux-ink', 'spectrum', 'split-flap'];
-const labPicks = experiments.filter((e) => LAB_IDS.includes(e.slug));
+// The three V3 releases each get a homepage slot, shown only once live.
+const live = await getLive();
+const moon = live.lab.find((e) => e.id === 'steal-the-moon');
+const courier = live.tools.find((t) => t.id === 'little-courier');
+const latestPost = live.journal[0];
+
+const nowDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
+	new Date(now.updated)
+);
+const email = 'anyrvaan@gmail.com';
 
 ---
 
 <Layout
-	title="Anyrvaan — Films, interfaces, and interaction experiments"
-	description="The one-person studio of Anirudh: motion films, interfaces, and interaction experiments, all designed and built by one person."
+	title="Anyrvaan · Films, interactive experiences and small software"
+	description="Anirudh makes films, interactive experiences and small pieces of software, often by building the tools first. Anyrvaan is the name the work goes under."
 >
 	<Nav overlay />
 	<!-- Full-page particle field: one continuous world behind every section.
@@ -63,24 +58,24 @@ const labPicks = experiments.filter((e) => LAB_IDS.includes(e.slug));
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark">Anyrvaan</h1>
 				<p class="hero-line hero-line--1 mt-8 text-eyebrow uppercase text-neutral-400">Motion born from stillness</p>
-				<p class="hero-line hero-line--2 mt-12 text-body-lg text-neutral-300">
-					I design and code things that <span
+				<p class="hero-line hero-line--2 mt-12 max-w-xl text-body-lg text-neutral-300">
+					Hi, I’m Anirudh. I make films, interfaces and small pieces of software that <span
 						class="move-fx title-fx relative inline-block"
 						><span class="title-fx__text">move</span><canvas
 							class="title-fx__canvas pointer-events-none absolute"
 							aria-hidden="true"></canvas></span
-					> — films, interfaces, and interaction experiments.
+					>, mostly about ordinary things that start behaving in ways they shouldn’t.
 				</p>
 			</div>
 
 			<!-- Scroll cue: a thin line with a light travelling down it, inviting descent.
-			     It's a real link that scrolls to the next room. -->
-			<a href="#intro" class="scroll-cue" aria-label="Scroll to enter">
+			     It's a real link that scrolls to the work. -->
+			<a href="#work" class="scroll-cue" aria-label="Scroll to the work">
 				<span class="scroll-cue__line" aria-hidden="true"></span>
 			</a>
 		</section>
 
-		<!-- Selected Work: four covers, one from each side of the practice. -->
+		<!-- Selected Work: six covers, one from each side of the practice. -->
 		<section id="work" class="border-t border-white/5 px-6 py-24 sm:py-32">
 			<div class="mx-auto max-w-5xl">
 				<p class="reveal text-eyebrow uppercase text-neutral-400">Selected Work</p>
@@ -121,7 +116,7 @@ const labPicks = experiments.filter((e) => LAB_IDS.includes(e.slug));
 								</div>
 								<div class="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
 									<h3 class="text-h3 text-neutral-50">{p.data.title}</h3>
-									<p class="text-small text-neutral-400">{p.data.tags[0]} — {p.data.year}</p>
+									<p class="text-small text-neutral-400">{p.data.tags[0]} · {p.data.year}</p>
 								</div>
 								<p class="mt-2 text-small leading-relaxed text-neutral-400">{FEATURED[p.id]}</p>
 							</a>
@@ -140,75 +135,99 @@ const labPicks = experiments.filter((e) => LAB_IDS.includes(e.slug));
 			</div>
 		</section>
 
-		<!-- Interaction Lab: the live prototypes, running right here. -->
-		<section id="lab" class="border-t border-white/5 px-6 py-24 sm:py-32">
+		<!-- Now: what I'm making at the moment. One small file, a real date. -->
+		<section id="now" class="border-t border-white/5 px-6 py-24 sm:py-32">
 			<div class="mx-auto max-w-5xl">
 				<div class="reveal flex flex-wrap items-baseline justify-between gap-2">
-					<p class="text-eyebrow uppercase text-neutral-400">Interaction Lab</p>
-					<p class="text-small text-neutral-400">{experiments.length} live prototypes</p>
+					<p class="text-eyebrow uppercase text-neutral-400">Now</p>
+					<p class="text-small text-neutral-500">Updated {nowDate}</p>
 				</div>
-				<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">
-					Typography that folds, melts, and scatters.
-				</h2>
-				<p class="reveal mt-6 max-w-2xl text-body text-neutral-400">
-					Interaction prototypes, each a small system you can push on. Hover a title — the card
-					performs its own mechanic.
-				</p>
-				<div class="mt-14 grid gap-6 sm:grid-cols-2">
-					{
-						labPicks.map((e) => (
-							<div class="reveal">
-								<ExperimentCard
-									slug={e.slug}
-									order={e.order}
-									codename={e.codename}
-									classification={e.classification}
-									description={e.description}
-									tags={e.tags}
-								/>
-							</div>
-						))
-					}
-				</div>
-				<p class="reveal mt-12">
-					<a
-						href="/experiments"
-						class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-					>
-						Enter the lab
-						<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-					</a>
-				</p>
+				<ul class="mt-10 flex max-w-3xl flex-col gap-6">
+					{now.items.map((item) => <li class="reveal text-body-lg text-neutral-300">{item}</li>)}
+				</ul>
 			</div>
 		</section>
 
-		<!-- Journal teaser -->
-		<section id="journal" class="border-t border-white/5 px-6 py-24 sm:py-32">
-			<div class="mx-auto max-w-5xl">
-				<p class="reveal text-eyebrow uppercase text-neutral-400">From the Journal</p>
-				<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">Coming soon.</h2>
-			</div>
-		</section>
+		{
+			moon && (
+				<section id="lab" class="border-t border-white/5 px-6 py-24 sm:py-32">
+					<div class="mx-auto max-w-5xl">
+						<p class="reveal text-eyebrow uppercase text-neutral-400">Interaction Lab</p>
+						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{moon.data.title}</h2>
+						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{moon.data.summary}</p>
+						<p class="reveal mt-10">
+							<a
+								href={`/experiments/${moon.id}/`}
+								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
+							>
+								Try it
+								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
+							</a>
+						</p>
+					</div>
+				</section>
+			)
+		}
 
-		<!-- The studio, last: philosophy after the proof. First person — there
-		     is a person here, not a practice describing itself. -->
-		<section id="intro" class="border-t border-white/5 px-6 py-24 sm:py-32">
+		{
+			courier && (
+				<section id="tools" class="border-t border-white/5 px-6 py-24 sm:py-32">
+					<div class="mx-auto max-w-5xl">
+						<p class="reveal text-eyebrow uppercase text-neutral-400">Microtools</p>
+						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{courier.data.title}</h2>
+						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{courier.data.summary}</p>
+						<p class="reveal mt-10">
+							<a
+								href={`/microtools/${courier.id}/`}
+								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
+							>
+								See it and download
+								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
+							</a>
+						</p>
+					</div>
+				</section>
+			)
+		}
+
+		{
+			latestPost && (
+				<section id="journal" class="border-t border-white/5 px-6 py-24 sm:py-32">
+					<div class="mx-auto max-w-5xl">
+						<p class="reveal text-eyebrow uppercase text-neutral-400">From the Journal</p>
+						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{latestPost.data.title}</h2>
+						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{latestPost.data.description}</p>
+						<p class="reveal mt-10">
+							<a
+								href={`/journal/${latestPost.id}/`}
+								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
+							>
+								Read it
+								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
+							</a>
+						</p>
+					</div>
+				</section>
+			)
+		}
+
+		<!-- Closing: a person, and a way to reach them. -->
+		<section id="contact" class="border-t border-white/5 px-6 py-24 sm:py-32">
 			<div class="mx-auto max-w-5xl">
-				<p class="reveal text-eyebrow uppercase text-neutral-400">The Studio</p>
-				<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">
-					One person, both halves of the work.
-				</h2>
-				<p class="reveal mt-8 max-w-2xl text-body-lg text-neutral-400">
-					My name's Anirudh, and Anyrvaan is just the name I make things under. I design and build
-					all of it myself, both halves. I keep making work about stillness — I get into why, and
-					how to reach me, on one page.
-				</p>
-				<p class="reveal mt-12">
+				<p class="reveal text-eyebrow uppercase text-neutral-400">Say hello</p>
+				<a
+					href={`mailto:${email}`}
+					class="reveal group mt-8 block w-fit text-h2 text-neutral-50 transition-colors [overflow-wrap:anywhere] hover:text-neutral-300"
+				>
+					{email}
+					<span aria-hidden="true" class="ml-2 inline-block transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">&nearr;</span>
+				</a>
+				<p class="reveal mt-10">
 					<a
-						href="/contact"
+						href="/about"
 						class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
 					>
-						More about the studio
+						More about me
 						<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
 					</a>
 				</p>
@@ -238,7 +257,8 @@ const labPicks = experiments.filter((e) => LAB_IDS.includes(e.slug));
 	   perfectly legible wordmark. All motion + light live in the media query. */
 	.hero-wordmark {
 		/* Half the size it was. It no longer has to fill the screen to land. */
-		font-size: clamp(2rem, 9.5vw, 8rem);
+		/* V3: smaller again, so the intro line under it carries the page. */
+		font-size: clamp(2rem, 7vw, 6rem);
 		line-height: 1;
 		letter-spacing: -0.03em;
 		/* Descenders (the 'y' tail) hang below the line box; background-clip: text

@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Starfields and orbits — depth, drift, and the pull of distance.
+Starfields and orbits: depth, drift, and the pull of distance.

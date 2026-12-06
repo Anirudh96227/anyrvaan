@@ -8,4 +8,4 @@ thread: "Database views & checklist ticks"
 video: "https://youtu.be/4RzTOUyOGsM"
 ---
 
-Notion rebuilt from scratch — ticking off checklist items with page titles and custom icons.
+Notion rebuilt from scratch: ticking off checklist items with page titles and custom icons.

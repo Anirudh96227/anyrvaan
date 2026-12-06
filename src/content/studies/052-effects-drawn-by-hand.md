@@ -8,4 +8,4 @@ aspect: "16/9"
 draft: false
 ---
 
-Motion that feels drawn rather than rendered — line, ink, print.
+Motion that feels drawn rather than rendered: line, ink, print.

@@ -1,7 +1,8 @@
 ---
 title: "Stories for Children"
-summary: "Two short films for children, both set in India — one told in the last of the daylight, one after the moon is up."
+summary: "Two short films for children, both set in India: one told in the last of the daylight, one after the moon is up."
 year: "2026"
+group: films
 order: 13
 tags: ["Story Films", "Illustration", "AI Art Direction"]
 # The card plays the opening of the first film: the camera pulling back off
@@ -23,6 +24,6 @@ draft: false
 
 Two short story films, made to be watched by a child and sat through by whoever is watching with them.
 
-They were built as a pair, and the pair is the point. One belongs to the last of the evening — golden stone, oil lamps, a girl who has arrived somewhere she doesn't understand yet. The other belongs to after dark, when the thing nobody wants near them turns out to be the one planting the forest.
+They were built as a pair, and the pair is the point. One belongs to the last of the evening: golden stone, oil lamps, a girl who has arrived somewhere she doesn't understand yet. The other belongs to after dark, when the thing nobody wants near them turns out to be the one planting the forest.
 
 The same country, a few hours apart. So the page they live on keeps the same hours: it starts warm and low, and by the second film the light on it has gone silver.
