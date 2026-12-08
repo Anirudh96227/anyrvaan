@@ -58,7 +58,7 @@ const email = 'anyrvaan@gmail.com';
 		>
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark">Anyrvaan</h1>
-				<p class="hero-line hero-line--1 mt-8 text-small text-neutral-400">Design × Motion × Stillness</p>
+				<p class="hero-line hero-line--1 hero-tagline mt-6 text-neutral-400">Design × Motion × Stillness</p>
 				<p class="hero-line hero-line--2 mt-12 max-w-xl text-body-lg text-neutral-300">
 					A small studio making films, interfaces and pieces of software that <span
 						class="move-fx title-fx relative inline-block"
@@ -274,6 +274,17 @@ const email = 'anyrvaan@gmail.com';
 		padding-bottom: 0.22em;
 		font-variation-settings: "wght" 400;
 		color: #fafafa; /* neutral-50 */
+	}
+
+	/* Tagline locked to the wordmark's width, like the brand lockup. Measured in this face:
+	   the wordmark is 4.283em wide, the tagline 13.152em, so 4.283 / 13.152 = 0.3257 of the
+	   wordmark's size makes both lines the same length on every screen. Change the words and
+	   this ratio must be measured again. */
+	.hero-tagline {
+		font-size: calc(clamp(2rem, 7vw, 6rem) * 0.3257);
+		line-height: 1.2;
+		font-variation-settings: "wght" 400;
+		white-space: nowrap;
 	}
 
 	/* Subtle "breathing" of the variable weight axis — the surface feels alive. */
