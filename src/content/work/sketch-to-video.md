@@ -19,4 +19,4 @@ Each of these started as a pencil drawing and ended as a few seconds of video. T
 
 By the time a drawing is finished, most of the decisions are already made. The film has less freedom than it looks like it has, and that's the point. What matters afterwards isn't whether the video is impressive; it's whether it agrees with the drawing.
 
-Kshyv and Anyrvaan made these five. Kshyv goes toward devotion and mythology, Anyrvaan toward light and fire and elemental force, and the two kept landing on the same kind of image anyway. None of the films resolve: each one runs a few seconds and stops right where it would have paid off. That part was kept from the drawings, which don't resolve either. A pencil sketch is always a thing caught partway.
+The films bring devotional and mythological imagery together with light and fire. Each one runs a few seconds and cuts off before the action resolves. The drawings leave the same moments unfinished.
