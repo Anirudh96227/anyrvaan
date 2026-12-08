@@ -58,7 +58,7 @@ const email = 'anyrvaan@gmail.com';
 		>
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark">Anyrvaan</h1>
-				<p class="hero-line hero-line--1 hero-tagline mt-6 text-neutral-400">Design × Motion × Stillness</p>
+				<p class="hero-line hero-line--1 hero-tagline text-neutral-400">Design × Motion × Stillness</p>
 			</div>
 
 			<!-- Scroll cue: a thin line with a light travelling down it, inviting descent.
@@ -270,10 +270,14 @@ const email = 'anyrvaan@gmail.com';
 
 	/* Tagline sized from the wordmark. Measured in Space Grotesk: the wordmark is 4.283em wide,
 	   the tagline 13.152em, so 0.3257 of the wordmark's size would make both lines equal.
-	   The user asked for it 27% smaller: 0.3257 x 0.73 = 0.2378, so the tagline runs about
-	   73% of the wordmark's width, centred under it. Change the words and re-measure. */
+	   0.2768 (85% of 0.3257) runs the tagline about 85% of the wordmark's width, with an 11px
+	   floor so it stays readable on phones. The gap is tied to the wordmark size too: the
+	   wordmark already carries 0.22em of bottom padding (for the y's tail), and this adds a
+	   little more, so the pair reads as one lockup at every size. Change the words and
+	   re-measure. */
 	.hero-tagline {
-		font-size: calc(clamp(2rem, 7vw, 6rem) * 0.2378);
+		font-size: max(0.6875rem, calc(clamp(2rem, 7vw, 6rem) * 0.2768));
+		margin-top: calc(clamp(2rem, 7vw, 6rem) * 0.04);
 		line-height: 1.2;
 		font-weight: 300; /* the thinnest Space Grotesk goes */
 		font-variation-settings: "wght" 300;
