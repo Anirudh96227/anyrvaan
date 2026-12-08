@@ -181,7 +181,7 @@ const email = 'anyrvaan@gmail.com';
 								href={`/microtools/${courier.id}/`}
 								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
 							>
-								See it and download
+								{courier.data.download ? 'See it and download' : 'Try it'}
 								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
 							</a>
 						</p>

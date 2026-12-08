@@ -8,7 +8,8 @@ import PostHero from '../../components/PostHero.tsx';
 import WorldBackground, { type World } from '../../components/WorldBackground.tsx';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('journal', ({ data }) => !data.draft);
+	// Drafts get a page on the dev server only, so they can be read before publishing.
+	const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: { post },
@@ -19,7 +20,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 
 const formatDate = (d: Date) =>
-	new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+	new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 
 // A post's `youtube` can be a full YouTube URL or a local file (starts with
 // "/") — extract the video ID so we know which player to render.

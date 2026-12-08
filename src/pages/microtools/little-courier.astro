@@ -1,0 +1,93 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import LittleCourier from '../../components/little-courier/LittleCourier.tsx';
+import { getEntry, render } from 'astro:content';
+
+// Microtool 001. The tool's identity, privacy line, limits and releases live in
+// src/content/tools/little-courier.md; this page plays the web demo.
+const tool = (await getEntry('tools', 'little-courier'))!;
+const { Content } = await render(tool);
+const fmt = (d: Date) =>
+	new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+---
+
+<Layout title="Little Courier · Microtools · Anyrvaan" description={tool.data.summary}>
+	<div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
+		<Nav />
+		<main>
+			<header class="mx-auto max-w-5xl px-6 pt-36 pb-12">
+				<p class="reveal text-eyebrow uppercase text-neutral-400">
+					Microtools · 001{tool.data.platforms.length > 0 && ` · ${tool.data.platforms.join(' · ')}`}
+				</p>
+				<h1 class="reveal mt-6 text-h1 text-neutral-50">{tool.data.title}</h1>
+				<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-300">{tool.data.summary}</p>
+			</header>
+
+			<section class="mx-auto max-w-5xl px-6 pb-24">
+				<LittleCourier client:load />
+			</section>
+
+			<section class="border-t border-white/5 px-6 py-24 sm:py-32">
+				<div class="mx-auto grid max-w-5xl gap-12 sm:grid-cols-2">
+					<div>
+						<p class="text-eyebrow uppercase text-neutral-400">Why it exists</p>
+						<div class="prose-tool mt-6 flex flex-col gap-4 text-body text-neutral-400">
+							<Content />
+						</div>
+					</div>
+					<div class="flex flex-col gap-10">
+						{
+							tool.data.privacy && (
+								<div>
+									<p class="text-eyebrow uppercase text-neutral-400">Privacy</p>
+									<p class="mt-6 text-body text-neutral-400">{tool.data.privacy}</p>
+								</div>
+							)
+						}
+						{
+							tool.data.limitations.length > 0 && (
+								<div>
+									<p class="text-eyebrow uppercase text-neutral-400">Limits</p>
+									<ul class="mt-6 flex list-disc flex-col gap-2 pl-5 text-body text-neutral-400">
+										{tool.data.limitations.map((l) => (
+											<li>{l}</li>
+										))}
+									</ul>
+								</div>
+							)
+						}
+					</div>
+				</div>
+			</section>
+
+			{
+				tool.data.releases.length > 0 && (
+					<section class="border-t border-white/5 px-6 py-24">
+						<div class="mx-auto max-w-5xl">
+							<p class="text-eyebrow uppercase text-neutral-400">Releases</p>
+							<ul class="mt-8 flex flex-col divide-y divide-white/5 border-t border-white/5">
+								{tool.data.releases.map((r) => (
+									<li class="flex flex-wrap gap-x-8 gap-y-1 py-5">
+										<p class="w-28 text-small text-neutral-300">Version {r.version}</p>
+										<p class="w-40 text-small text-neutral-500">{fmt(r.date)}</p>
+										<p class="flex-1 text-small text-neutral-400">{r.notes}</p>
+									</li>
+								))}
+							</ul>
+							<a
+								href="/microtools"
+								class="group mt-12 inline-flex items-center gap-2 text-small text-neutral-400 transition-colors hover:text-neutral-50"
+							>
+								<span aria-hidden="true" class="transition-transform group-hover:-translate-x-1">&larr;</span>
+								Microtools
+							</a>
+						</div>
+					</section>
+				)
+			}
+		</main>
+		<Footer />
+	</div>
+</Layout>
