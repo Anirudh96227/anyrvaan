@@ -1,0 +1,56 @@
+{
+ "watch": {
+  "w": 210,
+  "h": 613,
+  "soleY": 606,
+  "hipX": 80
+ },
+ "look-up": {
+  "w": 164,
+  "h": 615,
+  "soleY": 606,
+  "hipX": 94
+ },
+ "rise-reach": {
+  "w": 169,
+  "h": 757,
+  "soleY": 748,
+  "hipX": 78
+ },
+ "stop": {
+  "w": 213,
+  "h": 611,
+  "soleY": 605,
+  "hipX": 96
+ },
+ "deadpan": {
+  "w": 214,
+  "h": 615,
+  "soleY": 608,
+  "hipX": 60
+ },
+ "smile-camera": {
+  "w": 127,
+  "h": 617,
+  "soleY": 610,
+  "hipX": 58
+ },
+ "pat": {
+  "w": 136,
+  "h": 614,
+  "soleY": 607,
+  "hipX": 67
+ },
+ "half-turn": {
+  "w": 218,
+  "h": 612,
+  "soleY": 605,
+  "hipX": 58
+ },
+ "admire": {
+  "w": 217,
+  "h": 608,
+  "soleY": 601,
+  "hipX": 60
+ }
+}

@@ -3,13 +3,12 @@ import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Footer from '../components/Footer.astro';
+import WipTag from '../components/WipTag.astro';
+import { getLive } from '../data/sections';
 
-// Held page. The old calculators, browser extensions and in-browser AI tools
-// were removed on 6 Dec 2026. This section fills in again as new tools ship.
-//
-// What's left is deliberately close to empty. A section that says "coming
-// soon" and then lists nine things underneath it isn't holding space, it's
-// still selling — so this one holds the space and nothing else.
+// Microtools: small pieces of software, one purpose each. A tool appears here
+// once it has something real to try (a release, or a working demo).
+const { tools } = await getLive();
 ---
 
 <Layout
@@ -22,25 +21,42 @@ import Footer from '../components/Footer.astro';
 			<PageHeader
 				eyebrow="Build"
 				title="Microtools"
-				intro="Small pieces of software, one purpose each, made because we needed them."
+				intro="Small pieces of software, one purpose each, made out of need and shipped one at a time."
 			/>
 
-			<section class="border-t border-white/5 px-6">
-				<div class="mx-auto flex min-h-[46vh] max-w-4xl items-center py-24 sm:py-32">
-					<div>
-						<p class="reveal text-eyebrow uppercase text-neutral-500">In the works</p>
-						<p class="reveal mt-8 max-w-xl text-body-lg text-neutral-400">
-							The first tool is being built. This page fills in when it ships.
-						</p>
-					</div>
-				</div>
+			<section class="mx-auto max-w-4xl px-6 pb-24">
+				{
+					tools.length === 0 ? (
+						<p class="text-body text-neutral-500">The first tool is being built.</p>
+					) : (
+						<ul class="flex flex-col divide-y divide-white/5 border-t border-white/5">
+							{tools.map((t) => (
+								<li>
+									<a href={`/microtools/${t.id}/`} class="group block py-10">
+										<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+											<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+												<h2 class="text-h2 text-neutral-100 transition-colors group-hover:text-neutral-50">
+													{t.data.title}
+												</h2>
+												{t.data.inProgress && <WipTag />}
+											</div>
+											{t.data.platforms.length > 0 && (
+												<p class="text-small text-neutral-500">{t.data.platforms.join(' · ')}</p>
+											)}
+										</div>
+										<p class="mt-4 max-w-2xl text-body text-neutral-400">{t.data.summary}</p>
+									</a>
+								</li>
+							))}
+						</ul>
+					)
+				}
 			</section>
 
 			<section class="border-t border-white/5 px-6 py-24 sm:py-32">
 				<div class="mx-auto max-w-4xl">
 					<p class="reveal max-w-2xl text-body text-neutral-500">
-						If there's a small, specific tool you wish existed, that's a good reason to write
-						in.
+						A small, specific tool that ought to exist is a good reason to write in.
 					</p>
 					<a
 						href="/about#contact"

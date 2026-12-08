@@ -13,6 +13,7 @@ const journal = defineCollection({
 		tags: z.array(z.string()).default([]),
 		// Ids of related entries elsewhere on the site, e.g. 'work/twin-run'.
 		related: z.array(z.string()).default([]),
+		figures: z.boolean().default(false),
 		// A code-generated hero motif rendered above the title. Each value maps
 		// to a generative canvas renderer (see initPostHero in Layout.astro),
 		// picked to fit the post's theme. Omit for no hero visual.
@@ -245,6 +246,9 @@ const studies = defineCollection({
 // Release status shared by Lab experiences and Microtools. Anything that is
 // not `live` stays out of the nav, the homepage and every index page.
 const status = z.enum(['building', 'live']).default('building');
+// A live piece that is still a prototype: shown with a "Work in progress" tag
+// and updated in place as it grows.
+const inProgress = z.boolean().default(false);
 
 // An Interaction Lab experience (/experiments/<id>). The experience itself is
 // a page of its own; this entry carries its identity, dates and version.
@@ -257,6 +261,7 @@ const lab = defineCollection({
 		updated: z.coerce.date().optional(),
 		version: z.string().optional(),
 		status,
+		inProgress,
 		poster: z.string().optional(),
 		related: z.array(z.string()).default([]),
 	}),
@@ -269,6 +274,7 @@ const tools = defineCollection({
 		title: z.string(),
 		summary: z.string(),
 		status,
+		inProgress,
 		version: z.string().optional(),
 		published: z.coerce.date().optional(),
 		platforms: z.array(z.string()).default([]),

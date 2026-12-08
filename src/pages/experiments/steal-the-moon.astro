@@ -1,0 +1,118 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Nav from '../../components/Nav.astro';
+import Footer from '../../components/Footer.astro';
+import WipTag from '../../components/WipTag.astro';
+import StealTheMoon from '../../components/steal-the-moon/StealTheMoon.tsx';
+import { getEntry } from 'astro:content';
+
+const moon = await getEntry('lab', 'steal-the-moon');
+
+// Interaction Lab 001. Takes priority over /experiments/[slug] (the archive),
+// because a static route always wins over a dynamic one in Astro.
+// Stars for the hidden constellation: a crescent, in a 600 x 300 box.
+const stars = [
+	[96, 210, 2.4], [120, 150, 1.8], [158, 98, 2.2], [210, 62, 1.6], [270, 46, 2.6], [330, 50, 1.7],
+	[384, 70, 2.1], [150, 186, 1.4], [196, 132, 1.9], [246, 104, 1.5], [300, 94, 2.0], [352, 104, 1.4],
+	[470, 140, 1.2], [520, 92, 1.6], [430, 220, 1.1], [60, 90, 1.0], [560, 230, 1.3],
+] as const;
+---
+
+<Layout
+	title="Steal the Moon · Interaction Lab · Anyrvaan"
+	description="A moonlit garden from Moon Heist. Reach into the picture, take the moon, and watch the night go on without it."
+>
+	<div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
+		<div class="stm-pagelight" aria-hidden="true"></div>
+		<Nav />
+		<main class="relative z-10">
+			<header class="mx-auto max-w-5xl px-6 pt-36 pb-12">
+				<p class="reveal text-eyebrow uppercase text-neutral-400">Interaction Lab · 001</p>
+				{moon?.data.inProgress && (
+					<div class="reveal mt-3">
+						<WipTag />
+						<p class="mt-2 text-small text-neutral-400">A prototype. It keeps changing as it grows.</p>
+					</div>
+				)}
+				<h1 class="reveal mt-6 text-h1 text-neutral-50">Steal the Moon</h1>
+				<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-300">
+					A garden from Moon Heist, a short film about a man who steals the moon out of a painting. This
+					time the moon is yours to take.
+				</p>
+			</header>
+
+			<section class="mx-auto max-w-5xl px-6 pb-24">
+				<StealTheMoon client:load />
+			</section>
+
+			<section class="border-t border-white/5 px-6 py-24 sm:py-32">
+				<div class="mx-auto grid max-w-5xl gap-12 sm:grid-cols-2">
+					<div>
+						<p class="text-eyebrow uppercase text-neutral-400">How it plays</p>
+						<h2 class="moon-warm mt-6 text-h2" data-moonlit="320">One moon, two places</h2>
+						<p class="mt-6 text-body text-neutral-400">
+							Drag the moon past the edge of the picture. The garden loses its light, the page
+							gains it, and the man in the garden notices. Bring it back over the sky and let go, or
+							use the button, and it drifts home.
+						</p>
+						<p class="mt-4 text-body text-neutral-400">
+							On a keyboard: Tab to the moon, move it with the arrow keys, Escape sends it back.
+						</p>
+					</div>
+					<div class="relative min-h-[220px]">
+						<svg
+							class="moon-stars absolute inset-0 h-full w-full"
+							data-moonlit="420"
+							viewBox="0 0 600 300"
+							preserveAspectRatio="xMidYMid meet"
+							aria-hidden="true"
+						>
+							<polyline
+								points="96,210 120,150 158,98 210,62 270,46 330,50 384,70"
+								fill="none"
+								stroke="rgb(200 210 255 / 0.35)"
+								stroke-width="0.8"
+							/>
+							<polyline
+								points="150,186 196,132 246,104 300,94 352,104 384,70"
+								fill="none"
+								stroke="rgb(200 210 255 / 0.25)"
+								stroke-width="0.8"
+							/>
+							{stars.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="rgb(235 238 255)" />)}
+						</svg>
+						<p class="moon-secret absolute bottom-0 left-0 max-w-xs text-small" data-moonlit="300">
+							Some things only show up when the moon is out of place.
+						</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="border-t border-white/5 px-6 py-24">
+				<div class="mx-auto max-w-5xl">
+					<p class="text-eyebrow uppercase text-neutral-400">Behind it</p>
+					<p class="mt-6 max-w-2xl text-body text-neutral-400">
+						The garden plate and the man come straight from the film: the same painted plate, the same
+						cut-out poses, scaled from the same standing height so he never changes size between
+						reactions. The moon is a real sphere, drawn pixel by pixel from a lunar surface map and lit
+						from the upper left, so it turns like a ball rather than a flat disc.
+					</p>
+					<p class="moon-secret mt-6 max-w-2xl text-body" data-moonlit="360">
+						Moon Heist is still in the making.
+					</p>
+					<p class="mt-10 text-small text-neutral-500">
+						Lunar surface map: NASA's Scientific Visualization Studio, CGI Moon Kit (public domain).
+					</p>
+					<a
+						href="/experiments"
+						class="group mt-10 inline-flex items-center gap-2 text-small text-neutral-400 transition-colors hover:text-neutral-50"
+					>
+						<span aria-hidden="true" class="transition-transform group-hover:-translate-x-1">&larr;</span>
+						Interaction Lab
+					</a>
+				</div>
+			</section>
+		</main>
+		<Footer />
+	</div>
+</Layout>
