@@ -268,14 +268,15 @@ const email = 'anyrvaan@gmail.com';
 		color: #fafafa; /* neutral-50 */
 	}
 
-	/* Tagline locked to the wordmark's width, like the brand lockup. Measured in this face:
-	   the wordmark is 4.283em wide, the tagline 13.152em, so 4.283 / 13.152 = 0.3257 of the
-	   wordmark's size makes both lines the same length on every screen. Change the words and
-	   this ratio must be measured again. */
+	/* Tagline sized from the wordmark. Measured in Space Grotesk: the wordmark is 4.283em wide,
+	   the tagline 13.152em, so 0.3257 of the wordmark's size would make both lines equal.
+	   The user asked for it 27% smaller: 0.3257 x 0.73 = 0.2378, so the tagline runs about
+	   73% of the wordmark's width, centred under it. Change the words and re-measure. */
 	.hero-tagline {
-		font-size: calc(clamp(2rem, 7vw, 6rem) * 0.3257);
+		font-size: calc(clamp(2rem, 7vw, 6rem) * 0.2378);
 		line-height: 1.2;
-		font-variation-settings: "wght" 400;
+		font-weight: 300; /* the thinnest Space Grotesk goes */
+		font-variation-settings: "wght" 300;
 		white-space: nowrap;
 	}
 
