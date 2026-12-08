@@ -1,6 +1,6 @@
 ---
 title: "Kshyv × Aum"
-summary: "A scrolling page for twenty-three devotional releases, rebuilt around cymatics after the first version came back as a copy of a site we admired."
+summary: "A scrolling page for twenty-three devotional releases, rebuilt around cymatics after the first version came back as a copy of the site that inspired it."
 year: "2026"
 group: music
 order: 3
@@ -38,9 +38,9 @@ draft: false
 
 The music is written from Sanskrit hymns and released on two channels, Kshyv and Aum. Twenty-three of those releases needed somewhere to live that wasn't a YouTube grid.
 
-It started with pointing at a site we liked and asking for something in that spirit. What came back was in that spirit the way a cover band is in the spirit of a song. It had the loader counting up to a hundred, the covers bursting out and tumbling with motion blur, the same covers reforming into a drum, a ribbon, a tilted grid. It even had the parenthesis trick in the headline. It was competent and it was fast (ninety-eight on mobile, a nine-tenths-of-a-second largest paint) and it very nearly shipped, because the numbers were good and nothing was visibly broken.
+The first brief pointed at an admired site and asked for something in that spirit. What came back was in that spirit the way a cover band is in the spirit of a song. It had the loader counting up to a hundred, the covers bursting out and tumbling with motion blur, the same covers reforming into a drum, a ribbon, a tilted grid. It even had the parenthesis trick in the headline. It was competent and it was fast (ninety-eight on mobile, a nine-tenths-of-a-second largest paint) and it very nearly shipped, because the numbers were good and nothing was visibly broken.
 
-What stopped it was looking at the top of the page properly. Shiva's face was cut in half by the right edge of the viewport. The covers were skewed to fake depth, so the artwork was leaning and sliced at the same time. These are devotional images. The studio has a rule about them that predates this project: never crop a deity to the torso, never let the frame cut the face. The build hadn't broken a rule it didn't know about, but it would still have gone out under our name.
+What stopped it was looking at the top of the page properly. Shiva's face was cut in half by the right edge of the viewport. The covers were skewed to fake depth, so the artwork was leaning and sliced at the same time. These are devotional images. The studio has a rule about them that predates this project: never crop a deity to the torso, never let the frame cut the face. The build hadn't broken a rule it didn't know about, but it would still have gone out under the Anyrvaan name.
 
 The deeper problem was that none of the motion meant anything. Cards tumbled because tumbling reads as expensive. The loader counted because counting reads as loading, though the page was waiting on nothing and the number was invented. Strip the artwork out and the page could have been selling project management software.
 
@@ -52,4 +52,4 @@ Most of the work after that was subtraction. The covers are contained inside the
 
 The page is live at [Kshyv × Aum](/kshyv-aum/). It is better scrolled than described: the plate only makes sense once you watch the covers answer to it.
 
-The honest summary is that the first version was faster to build, scored better on every metric we had, and was wrong. The second one is the same catalogue, the same covers, the same links out to YouTube. What changed is that everything on screen now descends from one idea, and that idea belongs to the music instead of to a site we were looking at.
+The honest summary is that the first version was faster to build, scored better on every available metric, and was wrong. The second one is the same catalogue, the same covers, the same links out to YouTube. What changed is that everything on screen now descends from one idea, and that idea belongs to the music instead of to a reference site.

@@ -47,7 +47,7 @@ That final line is also the structure of the piece: **Design** gives the idea fo
 
 Anyrvaan transforms undefined ideas into living visual systems, systems that can move, adapt and express themselves without losing their character.
 
-## What we were exploring
+## The questions behind it
 
 - **How can a design system feel alive without becoming noisy?**
 - **How can different visual expressions feel connected without looking identical?**

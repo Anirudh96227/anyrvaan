@@ -20,7 +20,7 @@ draft: false
 
 ### The idea
 
-We make too many versions.
+Most projects here start with too many versions.
 
 Not out of indecision, but because the wrong answers usually have to be seen before the right one can be trusted.
 
@@ -81,7 +81,7 @@ It resolves by needing less.
 
 ### Clarity comes after the mess
 
-Our favourite line in the piece is:
+The line at the centre of the piece:
 
 > Clarity isn't the absence of confusion. It's what remains after it.
 
@@ -103,13 +103,13 @@ That continuity mattered more than making every five seconds look like a complet
 
 The goal was for the film to feel as though it was thinking its way toward its own ending.
 
-### What we took from it
+### Where it landed
 
 It started as an exercise in motion.
 
-It ended up being much closer to how the studio actually works.
+It ended up being much closer to how the work actually gets made.
 
-We explore widely at the beginning and make versions that may never be used. Things stay alive longer than they probably should. Then, once the direction becomes clear, we get increasingly ruthless about what stays.
+The process opens wide, with versions that may never be used, and keeps things alive longer than it probably should. Then, once the direction becomes clear, it gets increasingly ruthless about what stays.
 
 The strange thing is that the final answer can look obvious.
 

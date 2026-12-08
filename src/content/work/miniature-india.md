@@ -16,6 +16,6 @@ draft: false
 
 Shrink something monumental to the size of a palm and you finally feel how big it was. It's an old trick. A fort the size of a shoebox lands harder than the real fort does from the ground, because now there's something to measure it against: a hand, a candle, someone standing over it like a giant.
 
-Thirteen places across India were rebuilt this way, each as its own lit diorama: a cave monastery under a handful of candles, a hill town folded onto painted cloth, a temple town after dark. We didn't travel to all of them. They were built from references, at a desk. The aim was the version small enough to actually look at. A place you're told to be awed by keeps its distance; one you could hold, you finally see.
+Thirteen places across India were rebuilt this way, each as its own lit diorama: a cave monastery under a handful of candles, a hill town folded onto painted cloth, a temple town after dark. Not all of them were visited in person; they were built from references, at a desk. The aim was the version small enough to actually look at. A place you're told to be awed by keeps its distance; one you could hold, you finally see.
 
 Different regions, different architecture, one rule underneath: everything staged and lit as though something enormous could reach down and lift it.

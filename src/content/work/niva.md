@@ -53,7 +53,7 @@ Earlier versions had too many ideas competing at once: towers, tunnels, rings, n
 
 Almost every pass after that was subtraction.
 
-The copy went from several lines down to one sentence spread across the whole take. The moon in the sleep scene looked cheap, so we explored ten alternatives and kept the one that felt like care rather than decoration: a cradle. "Labs" became "Blood test", because "Labs" meant nothing to anyone outside a hospital. The cold field went through ten versions of its own before the bell jars (trapped, visible, still glowing) said *scattered* more clearly than anything else.
+The copy went from several lines down to one sentence spread across the whole take. The moon in the sleep scene looked cheap, so it went through ten alternatives, and the one that stayed felt like care rather than decoration: a cradle. "Labs" became "Blood test", because "Labs" meant nothing to anyone outside a hospital. The cold field went through ten versions of its own before the bell jars (trapped, visible, still glowing) said *scattered* more clearly than anything else.
 
 The mandala at the end shrank to four petals: Sleep, HbA1c, Next visit, Steps. Each card slides out of its own petal tip, so the numbers arrive from the exact moments you watched them being made.
 
@@ -65,7 +65,7 @@ The four cards grow into the NIVA dashboard itself, a clean white window against
 
 Then everything folds into seven connected cells. That is the mark.
 
-### What we took from it
+### Where it landed
 
 A product film usually explains features.
 

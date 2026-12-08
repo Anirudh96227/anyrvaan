@@ -1,6 +1,6 @@
 ---
 title: "Automating Devotion"
-summary: "Three hundred devotional songs, each needing its own visual treatment, too many to animate by hand, so we built a system that renders them from code."
+summary: "Three hundred devotional songs, each needing its own visual treatment, too many to animate by hand, so a system renders them from code instead."
 year: "2026"
 group: music
 order: 15
