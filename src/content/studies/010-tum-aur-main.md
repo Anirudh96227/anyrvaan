@@ -21,6 +21,6 @@ toolChain:
     detail: "The melody synced to the final cut; timing tightened around the turn so it lands on the beat."
 ---
 
-I tend to think tenderness means safety: something soft, something that couldn't hurt you. This one asks what happens when that turns out not to be true, and the tenderness doesn't leave the room anyway.
+Tenderness tends to read as safety: something soft, something that couldn't hurt you. This one asks what happens when that turns out not to be true, and the tenderness doesn't leave the room anyway.
 
 Two round, faceless-looking creatures move through a sunset meadow to a Hindi love song, and only in the last beat do their turned heads reveal they're wolves. The tenderness doesn't disappear once you know. It just stops being about safety.

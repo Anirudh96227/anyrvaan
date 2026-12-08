@@ -15,7 +15,7 @@ toolChain:
 draft: false
 ---
 
-The film as I made it. Eleven shots and nine worlds in twenty seconds, opening and closing in the same lobby, held together by a man carrying a white cube and narrating his own escalation deadpan. Everything after this one started from this file.
+The original film. Eleven shots and nine worlds in twenty seconds, opening and closing in the same lobby, held together by a man carrying a white cube and narrating his own escalation deadpan. Everything after this one started from this file.
 
 It was written as one long prompt: a character sheet, a voiceover script, then ten timecoded beats, each naming its own world, its camera move and the transition out of it. The voice came back generated with the picture rather than laid on afterwards, and that recording is the unbroken audio bed under the combined cut, part of why the picture can cut as hard as it does. The model did not hold the timings exactly; it returned eleven shots where the prompt asked for ten beats.
 

@@ -44,7 +44,7 @@ frames:
     caption: "And then, on the next island over, somebody with less."
   - src: "../../assets/work/frames/wish-09.jpg"
     alt: "The biscuit being carried across to the bear"
-    caption: "The decision takes about a second. I gave it three."
+    caption: "The decision takes about a second. The film gives it three."
   - src: "../../assets/work/frames/wish-10.jpg"
     alt: "All four flying together over a lit picnic under a crescent moon"
     caption: "The last shot has more food in it than anybody wished for."
@@ -57,4 +57,4 @@ They come out of it with one prize between them: a single biscuit in a star tin.
 
 It was made ten frames at a time. One still image per scene first, locked for the same three characters, the same weathered red machine, the same warm late-afternoon light, then each still handed to a video model as its own first frame and animated into two to four seconds. Working that way means the still is where the film gets decided; by the time anything moves, the shot is already made.
 
-The rule I kept coming back to was that with no dialogue, everything has to be readable from what you can see. If a viewer can't tell that the bear has less just by looking at him, the ending doesn't work. So the bear gets his own island, his own colour, and the one thing in frame that isn't a treat.
+The rule that kept coming back was that with no dialogue, everything has to be readable from what you can see. If a viewer can't tell that the bear has less just by looking at him, the ending doesn't work. So the bear gets his own island, his own colour, and the one thing in frame that isn't a treat.

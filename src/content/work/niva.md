@@ -24,7 +24,7 @@ Your health is not missing. It is everywhere.
 
 Sleep lives in one app. Steps are counted in another. The blood test is filed at a clinic you visited once. Your doctor sees a slice, you see a different slice, and nobody holds the whole picture.
 
-NIVA is an imaginary brand built around fixing that. I wanted the film to make the problem felt before it is explained.
+NIVA is an imaginary brand built around fixing that. The film had to make the problem felt before it is explained.
 
 So the film has only two movements.
 
@@ -33,7 +33,7 @@ So the film has only two movements.
 
 ### One take, no cuts
 
-The rule I set early was that the camera never cuts.
+The rule, set early, was that the camera never cuts.
 
 Every change had to be a morph, a match move or a dive, one thing becoming the next. Health data is disconnected; the film about connecting it couldn't be.
 
@@ -53,19 +53,19 @@ Earlier versions had too many ideas competing at once: towers, tunnels, rings, n
 
 Almost every pass after that was subtraction.
 
-The copy went from several lines down to one sentence spread across the whole take. The moon in the sleep scene looked cheap, so I explored ten alternatives and kept the one that felt like care rather than decoration: a cradle. "Labs" became "Blood test", because "Labs" meant nothing to anyone outside a hospital. The cold field went through ten versions of its own before the bell jars (trapped, visible, still glowing) said *scattered* more clearly than anything else.
+The copy went from several lines down to one sentence spread across the whole take. The moon in the sleep scene looked cheap, so it went through ten alternatives, and the one that stayed felt like care rather than decoration: a cradle. "Labs" became "Blood test", because "Labs" meant nothing to anyone outside a hospital. The cold field went through ten versions of its own before the bell jars (trapped, visible, still glowing) said *scattered* more clearly than anything else.
 
 The mandala at the end shrank to four petals: Sleep, HbA1c, Next visit, Steps. Each card slides out of its own petal tip, so the numbers arrive from the exact moments you watched them being made.
 
 ### Where the product appears
 
-I didn't want the product to show up as a pasted-on screen at the end.
+The product was never going to show up as a pasted-on screen at the end.
 
 The four cards grow into the NIVA dashboard itself, a clean white window against the dark film, so it reads as a different, calmer state. You, the orb, keep orbiting it. A cursor taps Sleep, then HbA1c, then *Share with care team*, and the same heartbeat that gathered you now reaches your doctor and the five people around you.
 
 Then everything folds into seven connected cells. That is the mark.
 
-### What I took from it
+### Where it landed
 
 A product film usually explains features.
 

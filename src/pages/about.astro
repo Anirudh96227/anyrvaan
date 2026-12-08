@@ -8,59 +8,59 @@ import reelPoster from '../assets/work/reel-content-poster.webp';
 
 const email = 'anyrvaan@gmail.com';
 
-// Not a mission statement. The actual rules I catch myself working by.
+// Not a mission statement. The actual rules the studio works by.
 const workNotes = [
-	'I place things by hand, one at a time. When a tool auto-arranges a layout it comes out even, and even reads as nobody. The small irregularities are how you can tell a person was here.',
-	'I keep the drafts I threw away, and I’ll show them to you. When I don’t know why something works, I say so instead of reaching for a reason that sounds right.',
-	'Subtraction first. There’s an old idea I keep using, neti-neti, “not this, not this”, where you find the thing by removing everything it isn’t. That’s how I get to a frame.',
+	'Things are placed by hand, one at a time. When a tool auto-arranges a layout it comes out even, and even reads as nobody. The small irregularities are how you can tell a person was here.',
+	'The drafts that got thrown away are kept, and shown. When it isn’t clear why something works, the write-up says so instead of reaching for a reason that sounds right.',
+	'Subtraction first. There’s an old idea that keeps coming back, neti-neti, “not this, not this”, where you find the thing by removing everything it isn’t. That’s how most frames get found.',
 ];
 ---
 
 <Layout
 	title="About · Anyrvaan"
-	description="Anirudh: computer science, then design, motion, music and film, and now mostly code. Anyrvaan is the name the work goes under."
+	description="Anyrvaan is a small studio making films, interfaces, music and small pieces of software, often by building the tools first."
 >
 	<div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
 		<Nav />
 		<main>
 			<PageHeader
 				eyebrow="About"
-				title="Hi, I’m Anirudh."
-				intro="I studied computer science, then followed my curiosity into graphic design and spent years as a freelance and in-house multimedia designer. Motion came next, then music and film, and eventually I found my way back to code."
+				title="Anyrvaan is a small studio."
+				intro="Films, interfaces, music and small pieces of software, often made by building the tools first."
 			/>
 
 			<section class="px-6 pb-24">
 				<div class="mx-auto flex max-w-4xl flex-col gap-6">
 					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						Most of what I make is about ordinary things doing something they shouldn’t. A blinking
+						Most of the work is about ordinary things doing something they shouldn’t. A blinking
 						text cursor walks off its screen and draws a koi. One film gets made twice by two
 						different AI models, so the world holds still while the person inside it changes.
 						Twenty-three Metro rides across Delhi each have one thing in the frame that has no
 						business being there.
 					</p>
 					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						Sound is usually part of it. I make music too, and <a
+						Sound is usually part of it. There is music too, and <a
 							href="/kshyv-aum"
 							class="underline decoration-white/30 underline-offset-4 transition-colors hover:text-neutral-50"
 							>Kshyv × Aum</a
-						> gathers my devotional releases into one place where the sound shapes what you see.
+						> gathers the devotional releases into one place where the sound shapes what you see.
 					</p>
 					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						A lot of my tools started because I was too lazy to do the same thing twice. When I catch
-						myself repeating a step, I start wondering why I’m in the middle of it at all. Code is
-						usually the answer, and AI is one of the tools I reach for, next to Remotion, animation
-						and a fair amount of automation.
+						A lot of the tools here started because nobody wanted to do the same thing twice. When a
+						step keeps repeating, the next question is why anyone is in the middle of it at all. Code
+						is usually the answer, and AI is one of the tools in the kit, next to Remotion,
+						animation and a fair amount of automation.
 					</p>
 					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						I don’t have most of this figured out. Anyrvaan is the name I make it all under, and this
-						site is where the experiments end up, including the ones that went sideways.
+						Not all of it is figured out. This site is where the experiments end up, including the
+						ones that went sideways.
 					</p>
 				</div>
 			</section>
 
 			<section id="contact" class="scroll-mt-24 border-t border-white/5 px-6 py-24 sm:py-32">
 				<div class="mx-auto max-w-4xl">
-					<p class="reveal text-eyebrow uppercase text-neutral-400">Write to me</p>
+					<p class="reveal text-eyebrow uppercase text-neutral-400">Get in touch</p>
 					<a
 						href={`mailto:${email}`}
 						data-email={email}
@@ -75,7 +75,7 @@ const workNotes = [
 					</a>
 					<p class="reveal mt-8 max-w-md text-body text-neutral-400">
 						Projects, questions, or something you made with an idea from here. Email is the best way
-						to reach me.
+						to reach the studio.
 					</p>
 				</div>
 			</section>
@@ -91,7 +91,7 @@ const workNotes = [
 								type="button"
 								class="reel-facade group absolute inset-0 block h-full w-full cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
 								data-reel="84ceFWedjds"
-								aria-label="Watch the reel: Hi, I’m Anirudh"
+								aria-label="Watch the showreel"
 							>
 								<Image
 									src={reelPoster}
@@ -111,7 +111,7 @@ const workNotes = [
 							</button>
 						</div>
 						<div class="mt-3 flex items-baseline justify-between gap-4 text-small text-neutral-400">
-							<p>Hi, I’m Anirudh</p><span class="shrink-0 text-neutral-500">2 min</span>
+							<p>Showreel</p><span class="shrink-0 text-neutral-500">2 min</span>
 						</div>
 					</div>
 				</div>
@@ -119,7 +119,7 @@ const workNotes = [
 
 			<section class="border-t border-white/5 px-6 py-24 sm:py-32">
 				<div class="mx-auto max-w-4xl">
-					<p class="reveal text-eyebrow uppercase text-neutral-400">How I work</p>
+					<p class="reveal text-eyebrow uppercase text-neutral-400">How the work is made</p>
 					<ul class="mt-10 flex flex-col gap-8">
 						{
 							workNotes.map((line) => (
@@ -197,7 +197,7 @@ const workNotes = [
 			const iframe = document.createElement('iframe');
 			iframe.className = 'h-full w-full';
 			iframe.src = `https://www.youtube-nocookie.com/embed/${id}?rel=0&modestbranding=1&autoplay=1`;
-			iframe.title = 'The reel';
+			iframe.title = 'Showreel';
 			iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
 			iframe.allowFullscreen = true;
 			btn.replaceWith(iframe);

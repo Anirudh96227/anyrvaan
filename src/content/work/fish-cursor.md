@@ -23,7 +23,7 @@ gallery:
   - src: "../../assets/work/fish-cursor/03-koi.jpg"
     alt: "A three-dimensional glowing koi swimming in an arc over the laptop, leaving a coloured trail"
     caption: "The drawing inflates"
-    note: "The pencil lines fade out as real skin takes over: clearcoat, iridescence, shader scales, translucent fins with rays that bend. This is the part I am least happy with. It still reads slightly as a tube with the drawing wrapped on it. A real koi has a hump behind the head and a tapered tail stock, and mine does not, quite."
+    note: "The pencil lines fade out as real skin takes over: clearcoat, iridescence, shader scales, translucent fins with rays that bend. This is the weakest part of the film. It still reads slightly as a tube with the drawing wrapped on it. A real koi has a hump behind the head and a tapered tail stock, and this one does not, quite."
   - src: "../../assets/work/fish-cursor/04-into-screen.jpg"
     alt: "The koi swimming inside the laptop screen among the letters of the word Anyrvaan"
     caption: "Back in through the glass"
@@ -63,10 +63,10 @@ There is handheld drift. The autofocus hunts and overshoots. Auto-exposure lags 
 
 Take those four things away and it reads instantly as CGI. Put them back and people ask what app it was shot on.
 
-### What I would still fix
+### What still needs fixing
 
 **The fish is not fish enough.** When the drawing inflates into 3D it is still essentially a lathed tube with fins. A koi has a specific silhouette (a slight hump behind the skull, a mouth with barbels, a peduncle that narrows before the tail) and none of that is modelled. The pattern is pencil hatching stretched over a body rather than kohaku markings with soft bleeding edges.
 
-**The glass is still a seam.** Going into the screen is a plunge-and-handover. It should be a nose-first push through a ripple in the glass, with refraction at the contact point and a bulge on the way back out. Right now the cut is hidden rather than solved, and I can see it every time.
+**The glass is still a seam.** Going into the screen is a plunge-and-handover. It should be a nose-first push through a ripple in the glass, with refraction at the contact point and a bulge on the way back out. Right now the cut is hidden rather than solved, and it shows every time.
 
 This cut is the wide one. There is a 9:16 version with a different middle (the four draw a flower and give it to a plant instead), which is its own film rather than a crop of this one.
