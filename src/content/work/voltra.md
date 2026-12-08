@@ -8,7 +8,7 @@ tags: ["Product Film", "AI Art Direction", "Generative Filmmaking"]
 coverVideo: "/videos/voltra/voltra-hero"
 cover: "../../assets/work/voltra.jpg"
 coverAlt: "A tired night photographer drinks VOLTRA beside his motorcycle outside a convenience store"
-thesis: "Energy drinks usually sell chaos and noise. I wanted to make something about the opposite: the quiet focus that wakes back up when everything else is exhausted."
+thesis: "Energy drinks usually sell chaos and noise. This one is about the opposite: the quiet focus that wakes back up when everything else is exhausted."
 facade:
   hero:
     youtube: "https://youtu.be/5QGcgw8w0lw"
@@ -18,7 +18,7 @@ facade:
 socialStrip:
   eyebrow: "Spec Campaign · Social"
   heading: "Four signals in the stream."
-  intro: "Alongside the hero film, I explored how the same visual language scales into vertical campaign posters, translating the spark into character-driven vignettes across different everyday worlds."
+  intro: "Alongside the hero film, these posters explore how the same visual language scales into vertical campaign posters, translating the spark into character-driven vignettes across different everyday worlds."
   posts:
     - image: "../../assets/work/voltra/sm-01.avif"
       alt: "Snooze is a Suggestion: VOLTRA energy drink can shocking a sleeping alarm clock with violet lightning"
@@ -45,10 +45,10 @@ draft: false
 
 Most energy drink commercials are built on pure sensory overload: extreme sports, hyperactive jump cuts, and neon lasers that feel like an espresso shot wearing sunglasses. But when you’re actually out working late into the night, lenses fogging up in the cold drizzle, standing under the buzzing fluorescent hum of a 24/7 convenience store, exhaustion doesn’t feel loud. It feels heavy, muted, and slow.
 
-I wanted to make a film around that exact threshold. The protagonist isn't an adrenaline junkie jumping off a skyscraper; he's a night photographer who has already finished his shift when an urgent dispatch sends him back into the rain toward a police perimeter. He doesn't need frantic chaos to keep going. He just needs his attention to snap back into focus.
+The film is built around that exact threshold. The protagonist isn't an adrenaline junkie jumping off a skyscraper; he's a night photographer who has already finished his shift when an urgent dispatch sends him back into the rain toward a police perimeter. He doesn't need frantic chaos to keep going. He just needs his attention to snap back into focus.
 
 The turn in the story happens by going directly inside the product rather than treating it as a background prop. Instead of superficial CGI glow, the liquid inside the can behaves like a living macroscopic ecosystem: crimson fluid waking into branching violet electricity, pressurized and physical, before spilling back onto the wet asphalt. Outside the can, the cinematography leans into 1970s investigative cinema: 35mm grain, hard sodium reflections, and practical-feeling rain. Inside it, scale collapses into retro-futuristic macro photography.
 
 Directing generative workflows for a narrative like this is really about continuity and restraint. Making one strange, striking frame is relatively straightforward; keeping the photographer, the wet motorcycle, the leather jacket, the purple electric arcs, and the rain continuous across dozens of camera setups is where the actual craft lives.
 
-The entire film is built around one quiet transformation: the moment he stops dragging himself through the night and starts truly seeing again. VOLTRA doesn’t turn him into someone else; it makes the awareness already inside him visible. That is what “Feel the Spark Within” means to me: the calm, still observer at the center of extreme energy.
+The entire film is built around one quiet transformation: the moment he stops dragging himself through the night and starts truly seeing again. VOLTRA doesn’t turn him into someone else; it makes the awareness already inside him visible. That is what “Feel the Spark Within” means here: the calm, still observer at the center of extreme energy.

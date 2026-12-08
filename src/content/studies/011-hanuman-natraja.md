@@ -21,6 +21,6 @@ toolChain:
     detail: "Audio (the stotram) synced under the visual; no added effects beyond what the generation produced."
 ---
 
-I often think devotion lives in the completed bow: the moment someone has fully lowered themselves before what they believe in. This film asks whether the more honest part is actually the descent itself, the reaching down before it's finished.
+Devotion is often pictured as the completed bow: the moment someone has fully lowered themselves before what they believe in. This film asks whether the more honest part is actually the descent itself, the reaching down before it's finished.
 
 Nine seconds. Hanuman kneels before Shiva as Nataraja, a stotram playing underneath, the gesture held right at the midpoint and never let all the way down. Respect, caught still falling.

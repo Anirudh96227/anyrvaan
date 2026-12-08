@@ -1,4 +1,4 @@
-// "Now" on the homepage: what I'm actually making at the moment.
+// "Now" on the homepage: what the studio is actually making at the moment.
 // Edit by hand. Change `updated` whenever the list changes; the date is shown,
 // so a stale list is visible as stale instead of pretending to be live.
 export const now = {
