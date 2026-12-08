@@ -2,6 +2,7 @@
 title: Little Courier
 summary: Paste or drop anything and a small courier carries it to the tray as an envelope, ready to open, copy back or drag out again.
 status: live
+inProgress: true
 version: '0.1'
 published: 2026-12-09
 platforms: ['Web demo']

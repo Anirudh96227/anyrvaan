@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
+import WipTag from '../../components/WipTag.astro';
 import LittleCourier from '../../components/little-courier/LittleCourier.tsx';
 import { getEntry, render } from 'astro:content';
 
@@ -21,6 +22,12 @@ const fmt = (d: Date) =>
 				<p class="reveal text-eyebrow uppercase text-neutral-400">
 					Microtools · 001{tool.data.platforms.length > 0 && ` · ${tool.data.platforms.join(' · ')}`}
 				</p>
+				{tool.data.inProgress && (
+					<div class="reveal mt-3">
+						<WipTag />
+						<p class="mt-2 text-small text-neutral-400">A prototype. It keeps changing as it grows.</p>
+					</div>
+				)}
 				<h1 class="reveal mt-6 text-h1 text-neutral-50">{tool.data.title}</h1>
 				<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-300">{tool.data.summary}</p>
 			</header>

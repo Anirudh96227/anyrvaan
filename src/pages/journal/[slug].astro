@@ -5,6 +5,7 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import SheetToDashboard from '../../components/SheetToDashboard.tsx';
 import PostHero from '../../components/PostHero.tsx';
+import JournalFigures from '../../components/journal-figures/JournalFigures.tsx';
 import WorldBackground, { type World } from '../../components/WorldBackground.tsx';
 
 export async function getStaticPaths() {
@@ -145,10 +146,11 @@ const world = WORLDS[post.id];
 					</div>
 				)
 			}
-			<article class="mx-auto max-w-3xl border-t border-white/5 px-6 py-16">
+			<article class="mx-auto max-w-3xl border-t border-white/5 px-6 py-16" data-journal-figures={post.data.figures ? '' : undefined}>
 				<div class="prose">
 					<Content />
 				</div>
+				{post.data.figures && <JournalFigures client:idle />}
 			</article>
 			<footer class="mx-auto max-w-3xl px-6 pb-32">
 				<a

@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import WipTag from '../components/WipTag.astro';
 import WorkCover from '../components/WorkCover.tsx';
 import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
@@ -152,7 +153,10 @@ const email = 'anyrvaan@gmail.com';
 			moon && (
 				<section id="lab" class="border-t border-white/5 px-6 py-24 sm:py-32">
 					<div class="mx-auto max-w-5xl">
-						<p class="reveal text-eyebrow uppercase text-neutral-400">Interaction Lab</p>
+						<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
+							<p class="text-eyebrow uppercase text-neutral-400">Interaction Lab</p>
+							{moon.data.inProgress && <WipTag />}
+						</div>
 						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{moon.data.title}</h2>
 						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{moon.data.summary}</p>
 						<p class="reveal mt-10">
@@ -173,7 +177,10 @@ const email = 'anyrvaan@gmail.com';
 			courier && (
 				<section id="tools" class="border-t border-white/5 px-6 py-24 sm:py-32">
 					<div class="mx-auto max-w-5xl">
-						<p class="reveal text-eyebrow uppercase text-neutral-400">Microtools</p>
+						<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
+							<p class="text-eyebrow uppercase text-neutral-400">Microtools</p>
+							{courier.data.inProgress && <WipTag />}
+						</div>
 						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{courier.data.title}</h2>
 						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{courier.data.summary}</p>
 						<p class="reveal mt-10">
