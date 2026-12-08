@@ -29,4 +29,4 @@ So the opening does almost nothing. The cursor arrives, sits on SETTLE NOW, and 
 
 After that it's mostly arithmetic. A red chart climbing a day at a time from the due date, then the same shape run backwards in green until it hits zero. Four payout rails cycling behind one sentence. A ledger of clients scrolling past with the overdue rows tinted pink. The palette holds to two colours the whole way through, one green and one red, so that you could watch it with the sound off and still know which direction things were going. Everything else is near-black, small type, and a few loose digits drifting at the edges of frame.
 
-The invoice on screen is billed from a real name, not a placeholder. That may change nothing for someone watching. It changed something in the making.
+The invoice on screen carries the filmmaker’s own name.
