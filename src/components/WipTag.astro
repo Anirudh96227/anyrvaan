@@ -1,0 +1,33 @@
+---
+// "Work in progress" tag for live prototypes (lab and tools entries with inProgress: true).
+interface Props {
+	class?: string;
+}
+const { class: className = '' } = Astro.props;
+---
+
+<span
+	class:list={[
+		'inline-flex items-center gap-2 rounded-full border border-amber-200/20 bg-amber-200/5 px-3 py-1 text-[0.72rem] font-medium tracking-wide text-amber-100/80',
+		className,
+	]}
+>
+	<span class="wip-dot h-1.5 w-1.5 rounded-full bg-amber-300" aria-hidden="true"></span>
+	Work in progress
+</span>
+
+<style>
+	.wip-dot {
+		animation: wip-pulse 2.4s ease-in-out infinite;
+	}
+	@keyframes wip-pulse {
+		50% {
+			opacity: 0.35;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.wip-dot {
+			animation: none;
+		}
+	}
+</style>

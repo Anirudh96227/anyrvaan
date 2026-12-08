@@ -5,10 +5,12 @@ import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
 import SheetToDashboard from '../../components/SheetToDashboard.tsx';
 import PostHero from '../../components/PostHero.tsx';
+import JournalFigures from '../../components/journal-figures/JournalFigures.tsx';
 import WorldBackground, { type World } from '../../components/WorldBackground.tsx';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('journal', ({ data }) => !data.draft);
+	// Drafts get a page on the dev server only, so they can be read before publishing.
+	const posts = await getCollection('journal', ({ data }) => import.meta.env.DEV || !data.draft);
 	return posts.map((post) => ({
 		params: { slug: post.id },
 		props: { post },
@@ -19,7 +21,7 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 
 const formatDate = (d: Date) =>
-	new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+	new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
 
 // A post's `youtube` can be a full YouTube URL or a local file (starts with
 // "/") — extract the video ID so we know which player to render.
@@ -144,10 +146,11 @@ const world = WORLDS[post.id];
 					</div>
 				)
 			}
-			<article class="mx-auto max-w-3xl border-t border-white/5 px-6 py-16">
+			<article class="mx-auto max-w-3xl border-t border-white/5 px-6 py-16" data-journal-figures={post.data.figures ? '' : undefined}>
 				<div class="prose">
 					<Content />
 				</div>
+				{post.data.figures && <JournalFigures client:idle />}
 			</article>
 			<footer class="mx-auto max-w-3xl px-6 pb-32">
 				<a

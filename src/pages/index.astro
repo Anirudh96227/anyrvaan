@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import WipTag from '../components/WipTag.astro';
 import WorkCover from '../components/WorkCover.tsx';
 import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
@@ -57,15 +58,7 @@ const email = 'anyrvaan@gmail.com';
 		>
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark">Anyrvaan</h1>
-				<p class="hero-line hero-line--1 mt-8 text-eyebrow uppercase text-neutral-400">Motion born from stillness</p>
-				<p class="hero-line hero-line--2 mt-12 max-w-xl text-body-lg text-neutral-300">
-					A small studio making films, interfaces and pieces of software that <span
-						class="move-fx title-fx relative inline-block"
-						><span class="title-fx__text">move</span><canvas
-							class="title-fx__canvas pointer-events-none absolute"
-							aria-hidden="true"></canvas></span
-					>, mostly about ordinary things that start behaving in ways they shouldn’t.
-				</p>
+				<p class="hero-line hero-line--1 hero-tagline mt-6 text-neutral-400">Design × Motion × Stillness</p>
 			</div>
 
 			<!-- Scroll cue: a thin line with a light travelling down it, inviting descent.
@@ -152,7 +145,10 @@ const email = 'anyrvaan@gmail.com';
 			moon && (
 				<section id="lab" class="border-t border-white/5 px-6 py-24 sm:py-32">
 					<div class="mx-auto max-w-5xl">
-						<p class="reveal text-eyebrow uppercase text-neutral-400">Interaction Lab</p>
+						<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
+							<p class="text-eyebrow uppercase text-neutral-400">Interaction Lab</p>
+							{moon.data.inProgress && <WipTag />}
+						</div>
 						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{moon.data.title}</h2>
 						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{moon.data.summary}</p>
 						<p class="reveal mt-10">
@@ -173,7 +169,10 @@ const email = 'anyrvaan@gmail.com';
 			courier && (
 				<section id="tools" class="border-t border-white/5 px-6 py-24 sm:py-32">
 					<div class="mx-auto max-w-5xl">
-						<p class="reveal text-eyebrow uppercase text-neutral-400">Microtools</p>
+						<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
+							<p class="text-eyebrow uppercase text-neutral-400">Microtools</p>
+							{courier.data.inProgress && <WipTag />}
+						</div>
 						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{courier.data.title}</h2>
 						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{courier.data.summary}</p>
 						<p class="reveal mt-10">
@@ -181,7 +180,7 @@ const email = 'anyrvaan@gmail.com';
 								href={`/microtools/${courier.id}/`}
 								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
 							>
-								See it and download
+								{courier.data.download ? 'See it and download' : 'Try it'}
 								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
 							</a>
 						</p>
@@ -269,6 +268,18 @@ const email = 'anyrvaan@gmail.com';
 		color: #fafafa; /* neutral-50 */
 	}
 
+	/* Tagline sized from the wordmark. Measured in Space Grotesk: the wordmark is 4.283em wide,
+	   the tagline 13.152em, so 0.3257 of the wordmark's size would make both lines equal.
+	   The user asked for it 27% smaller: 0.3257 x 0.73 = 0.2378, so the tagline runs about
+	   73% of the wordmark's width, centred under it. Change the words and re-measure. */
+	.hero-tagline {
+		font-size: calc(clamp(2rem, 7vw, 6rem) * 0.2378);
+		line-height: 1.2;
+		font-weight: 300; /* the thinnest Space Grotesk goes */
+		font-variation-settings: "wght" 300;
+		white-space: nowrap;
+	}
+
 	/* Subtle "breathing" of the variable weight axis — the surface feels alive. */
 	@keyframes wordmark-breathe {
 		0%,
@@ -319,7 +330,7 @@ const email = 'anyrvaan@gmail.com';
 	   tracking to their natural spacing as it brightens, staggered so the
 	   second follows the first. Pure CSS, like the wordmark's own sheen: no JS,
 	   so there's no flash of visible-then-hidden. Each line settles to its OWN
-	   base tracking (eyebrow 0.22em, body-lg 0em), so there's no jump at the
+	   base tracking (0.005em), so there's no jump at the
 	   end. Baseline (below / reduced motion) is fully visible, still text — the
 	   animation only exists inside the no-preference query. As each line lands,
 	   the particle field emits one blue shockwave from its center (see
@@ -327,29 +338,16 @@ const email = 'anyrvaan@gmail.com';
 	@keyframes hero-line-settle-1 {
 		from {
 			opacity: 0;
-			letter-spacing: 0.5em;
+			letter-spacing: 0.3em;
 		}
 		to {
 			opacity: 1;
-			letter-spacing: 0.22em;
-		}
-	}
-	@keyframes hero-line-settle-2 {
-		from {
-			opacity: 0;
-			letter-spacing: 0.2em;
-		}
-		to {
-			opacity: 1;
-			letter-spacing: 0em;
+			letter-spacing: 0.005em;
 		}
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		.hero-line--1 {
 			animation: hero-line-settle-1 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.35s both;
-		}
-		.hero-line--2 {
-			animation: hero-line-settle-2 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.55s both;
 		}
 	}
 

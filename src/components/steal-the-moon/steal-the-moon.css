@@ -1,0 +1,243 @@
+/* Steal the Moon. Everything that lights up reads two variables the component
+   writes on <html>: --moon-vx / --moon-vy (the moon's centre in the viewport)
+   and --moon-glow. Marked elements also get --lit (0..1) and --lx / --ly. */
+
+.stm-frame {
+	position: relative;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: 1rem;
+	border: 1px solid rgb(255 255 255 / 0.1);
+	background: #0b0a1a;
+	user-select: none;
+	-webkit-user-select: none;
+}
+.stm-plate {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 50% 64%;
+	transition: filter 900ms ease;
+	pointer-events: none;
+}
+/* a soft patch of sky light where the moon belongs */
+.stm-sky-glow {
+	position: absolute;
+	width: 36%;
+	aspect-ratio: 1;
+	transform: translate(-50%, -50%);
+	background: radial-gradient(circle, rgb(205 214 255 / 0.28), rgb(160 170 255 / 0.08) 40%, transparent 70%);
+	mix-blend-mode: screen;
+	transition: opacity 900ms ease;
+	pointer-events: none;
+}
+.stm-night {
+	position: absolute;
+	inset: 0;
+	background:
+		radial-gradient(ellipse at 50% 120%, rgb(6 8 24 / 0.2), rgb(4 5 16 / 0.75) 70%),
+		linear-gradient(rgb(8 10 30 / 0.55), rgb(8 10 30 / 0.55));
+	opacity: 0;
+	transition: opacity 900ms ease;
+	pointer-events: none;
+}
+.stm-frame.is-dark .stm-plate {
+	filter: saturate(0.55) brightness(0.55) hue-rotate(-8deg);
+}
+.stm-frame.is-dark .stm-sky-glow {
+	opacity: 0;
+}
+.stm-frame.is-dark .stm-night {
+	opacity: 1;
+}
+.stm-vignette {
+	position: absolute;
+	inset: 0;
+	box-shadow: inset 0 0 120px 30px rgb(0 0 0 / 0.55);
+	pointer-events: none;
+}
+
+.stm-man {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	transform-origin: 36% 93%;
+}
+.stm-pose {
+	position: absolute;
+	max-width: none;
+	filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.45));
+	transition: filter 900ms ease;
+	animation: stm-pose-in 220ms ease-out both;
+}
+.stm-pose.is-leaving {
+	animation: stm-pose-out 220ms ease-in both;
+}
+.stm-frame.is-dark .stm-pose {
+	filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.45)) brightness(0.6) saturate(0.7);
+}
+@keyframes stm-pose-in {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+@keyframes stm-pose-out {
+	from { opacity: 1; }
+	to { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	/* he breathes */
+	.stm-man {
+		animation: stm-breathe 4.2s ease-in-out infinite;
+	}
+}
+@keyframes stm-breathe {
+	0%, 100% { transform: scale(1, 1); }
+	50% { transform: scale(1.004, 1.009); }
+}
+.stm-preload {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	opacity: 0;
+	pointer-events: none;
+}
+.stm-preload img {
+	width: 1px;
+	height: 1px;
+}
+
+.stm-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem 1.5rem;
+	margin-top: 1.25rem;
+}
+.stm-hint {
+	font-size: 0.9375rem;
+	color: rgb(163 163 163);
+}
+.stm-return {
+	border: 1px solid rgb(255 255 255 / 0.18);
+	border-radius: 999px;
+	padding: 0.55rem 1.1rem;
+	font-size: 0.875rem;
+	color: rgb(245 245 245);
+	background: rgb(255 255 255 / 0.04);
+	transition: background 200ms ease, opacity 200ms ease, border-color 200ms ease;
+}
+.stm-return:hover:not(:disabled) {
+	background: rgb(255 255 255 / 0.1);
+	border-color: rgb(255 255 255 / 0.35);
+}
+.stm-return:disabled {
+	opacity: 0.35;
+	cursor: default;
+}
+.stm-return:focus-visible {
+	outline: 2px solid #fff;
+	outline-offset: 3px;
+}
+
+/* ---- the moon: one element, in page coordinates, above everything ---- */
+.stm-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 0;
+	height: 0;
+	z-index: 45;
+}
+.stm-moon {
+	position: absolute;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: none;
+	cursor: grab;
+	touch-action: none;
+	-webkit-tap-highlight-color: transparent;
+}
+.stm-moon.is-dragging {
+	cursor: grabbing;
+}
+.stm-moon:focus-visible {
+	outline: 2px solid rgb(255 255 255 / 0.9);
+	outline-offset: 6px;
+}
+.stm-moon__disc {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	border-radius: 50%;
+	transition: transform 250ms ease;
+}
+.stm-moon:hover .stm-moon__disc {
+	transform: scale(1.04);
+}
+.stm-moon.is-dragging .stm-moon__disc {
+	transform: scale(1.08);
+}
+.stm-moon__halo {
+	position: absolute;
+	inset: -110%;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgb(220 226 255 / 0.32) 0%, rgb(170 180 255 / 0.12) 30%, transparent 62%);
+	pointer-events: none;
+	transition: opacity 600ms ease, inset 600ms ease;
+}
+.stm-moon.is-gone .stm-moon__halo {
+	inset: -170%;
+	background: radial-gradient(circle, rgb(225 230 255 / 0.42) 0%, rgb(170 180 255 / 0.16) 28%, transparent 62%);
+}
+
+/* the page itself picks up the moonlight */
+.stm-pagelight {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	z-index: 1;
+	background: radial-gradient(
+		circle at var(--moon-vx, -999px) var(--moon-vy, -999px),
+		rgb(190 200 255 / var(--moon-glow, 0)) 0,
+		rgb(150 160 255 / calc(var(--moon-glow, 0) * 0.35)) 18vmax,
+		transparent 42vmax
+	);
+	mix-blend-mode: screen;
+	transition: opacity 600ms ease;
+}
+
+/* text that only shows under the moon */
+.moon-secret {
+	opacity: var(--lit, 0);
+	color: rgb(226 232 255);
+	text-shadow: 0 0 18px rgb(190 200 255 / calc(var(--lit, 0) * 0.8));
+	transition: opacity 120ms linear;
+}
+/* stars that only exist in moonlight: a radial window follows the moon */
+.moon-stars {
+	-webkit-mask-image: radial-gradient(circle 240px at var(--lx, -999px) var(--ly, -999px), #000 25%, transparent 100%);
+	mask-image: radial-gradient(circle 240px at var(--lx, -999px) var(--ly, -999px), #000 25%, transparent 100%);
+	opacity: calc(0.15 + var(--lit, 0) * 0.85);
+}
+/* headings warm up as the moon passes */
+.moon-warm {
+	color: color-mix(in srgb, rgb(229 229 229) calc(100% - var(--lit, 0) * 100%), rgb(240 243 255));
+	text-shadow: 0 0 24px rgb(200 210 255 / calc(var(--lit, 0) * 0.5));
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stm-plate,
+	.stm-night,
+	.stm-sky-glow,
+	.stm-pose,
+	.stm-moon__halo {
+		transition: none;
+		animation: none;
+	}
+}
