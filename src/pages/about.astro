@@ -7,18 +7,28 @@ import Footer from '../components/Footer.astro';
 import reelPoster from '../assets/work/reel-content-poster.webp';
 
 const email = 'anyrvaan@gmail.com';
+const link = 'underline decoration-white/30 underline-offset-4 transition-colors hover:text-neutral-50';
 
-// Not a mission statement. The actual rules the studio works by.
-const workNotes = [
-	'Things are placed by hand, one at a time. When a tool auto-arranges a layout it comes out even, and even reads as nobody. The small irregularities are how you can tell a person was here.',
-	'The drafts that got thrown away are kept, and shown. When it isn’t clear why something works, the write-up says so instead of reaching for a reason that sounds right.',
-	'Subtraction first. There’s an old idea that keeps coming back, neti-neti, “not this, not this”, where you find the thing by removing everything it isn’t. That’s how most frames get found.',
+// The tagline, one word at a time: what each part means in practice.
+const principles = [
+	{
+		word: 'Design',
+		text: 'One clear idea per piece, and anything that doesn’t serve it gets cut. There’s an old idea for this, neti-neti, “not this, not this”: you find the thing by removing everything it isn’t.',
+	},
+	{
+		word: 'Motion',
+		text: 'Things move for a reason. A cursor draws a koi, a page wakes up when you come near it, a tool shows you what it’s doing. Movement should explain something, not decorate.',
+	},
+	{
+		word: 'Stillness',
+		text: 'Knowing when to stop. Calm frames, quiet pages and room to breathe. Even the particles on the homepage go still when nobody is near them.',
+	},
 ];
 ---
 
 <Layout
 	title="About · Anyrvaan"
-	description="Anyrvaan is a small studio making films, interfaces, music and small pieces of software, often by building the tools first."
+	description="Anyrvaan is a small studio making films, interfaces, music and small software tools, built on three ideas: design, motion and stillness."
 >
 	<div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
 		<Nav />
@@ -26,34 +36,42 @@ const workNotes = [
 			<PageHeader
 				eyebrow="About"
 				title="Anyrvaan is a small studio."
-				intro="Films, interfaces, music and small pieces of software, often made by building the tools first."
+				intro="It makes films, interfaces, music and small software tools, built on three ideas: design, motion and stillness."
 			/>
 
 			<section class="px-6 pb-24">
 				<div class="mx-auto flex max-w-4xl flex-col gap-6">
 					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						Most of the work is about ordinary things doing something they shouldn’t. A blinking
-						text cursor walks off its screen and draws a koi. One film gets made twice by two
-						different AI models, so the world holds still while the person inside it changes.
-						Twenty-three Metro rides across Delhi each have one thing in the frame that has no
-						business being there.
+						Most of the films start with an ordinary thing doing something it shouldn’t. In <a
+							href="/work/fish-cursor/"
+							class={link}>Fish Cursor</a
+						>, a blinking text cursor leaves a laptop and draws a koi. In <a
+							href="/work/metro/"
+							class={link}>Metro Monster</a
+						>, twenty-three short films of the Delhi Metro commute each hide one thing that doesn’t
+						belong.
 					</p>
 					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						Sound is usually part of it. There is music too, and <a
-							href="/kshyv-aum"
-							class="underline decoration-white/30 underline-offset-4 transition-colors hover:text-neutral-50"
-							>Kshyv × Aum</a
-						> gathers the devotional releases into one place where the sound shapes what you see.
+						A lot of the making is done with AI. Claude and Codex help write the code, video models
+						make many of the shots, and Remotion puts the films together. The ideas, the choices and
+						the final cut stay human. The <a href="/journal/" class={link}>Journal</a> shows how that
+						works day to day.
 					</p>
 					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						A lot of the tools here started because nobody wanted to do the same thing twice. When a
-						step keeps repeating, the next question is why anyone is in the middle of it at all. Code
-						is usually the answer, and AI is one of the tools in the kit, next to Remotion,
-						animation and a fair amount of automation.
+						When a task keeps repeating, it becomes a tool. That’s where the <a
+							href="/microtools/"
+							class={link}>Tools</a
+						> come from, and how <a href="/work/effects-library/" class={link}
+							>three hundred devotional songs</a
+						> each got visuals of their own.
 					</p>
 					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						Not all of it is figured out. This site is where the experiments end up, including the
-						ones that went sideways.
+						There’s music too. <a href="/kshyv-aum" class={link}>Kshyv × Aum</a> gathers the
+						devotional releases on one page, with patterns shaped by the sound.
+					</p>
+					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
+						Not everything here is finished. Pieces still being built are marked Work in progress
+						and get updated over time, and the experiments that went sideways stay up too.
 					</p>
 				</div>
 			</section>
@@ -119,11 +137,13 @@ const workNotes = [
 
 			<section class="border-t border-white/5 px-6 py-24 sm:py-32">
 				<div class="mx-auto max-w-4xl">
-					<p class="reveal text-eyebrow uppercase text-neutral-400">How the work is made</p>
+					<p class="reveal text-eyebrow uppercase text-neutral-400">Design × Motion × Stillness</p>
 					<ul class="mt-10 flex flex-col gap-8">
 						{
-							workNotes.map((line) => (
-								<li class="reveal max-w-2xl text-body-lg text-neutral-300">{line}</li>
+							principles.map((p) => (
+								<li class="reveal max-w-2xl text-body-lg text-neutral-300">
+									<span class="text-neutral-50">{p.word}.</span> {p.text}
+								</li>
 							))
 						}
 					</ul>

@@ -58,7 +58,7 @@ const email = 'anyrvaan@gmail.com';
 		>
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark">Anyrvaan</h1>
-				<p class="hero-line hero-line--1 mt-8 text-eyebrow uppercase text-neutral-400">Motion born from stillness</p>
+				<p class="hero-line hero-line--1 mt-8 text-small text-neutral-400">Design × Motion × Stillness</p>
 				<p class="hero-line hero-line--2 mt-12 max-w-xl text-body-lg text-neutral-300">
 					A small studio making films, interfaces and pieces of software that <span
 						class="move-fx title-fx relative inline-block"
@@ -326,7 +326,7 @@ const email = 'anyrvaan@gmail.com';
 	   tracking to their natural spacing as it brightens, staggered so the
 	   second follows the first. Pure CSS, like the wordmark's own sheen: no JS,
 	   so there's no flash of visible-then-hidden. Each line settles to its OWN
-	   base tracking (eyebrow 0.22em, body-lg 0em), so there's no jump at the
+	   base tracking (small 0.005em, body-lg 0em), so there's no jump at the
 	   end. Baseline (below / reduced motion) is fully visible, still text — the
 	   animation only exists inside the no-preference query. As each line lands,
 	   the particle field emits one blue shockwave from its center (see
@@ -334,11 +334,11 @@ const email = 'anyrvaan@gmail.com';
 	@keyframes hero-line-settle-1 {
 		from {
 			opacity: 0;
-			letter-spacing: 0.5em;
+			letter-spacing: 0.3em;
 		}
 		to {
 			opacity: 1;
-			letter-spacing: 0.22em;
+			letter-spacing: 0.005em;
 		}
 	}
 	@keyframes hero-line-settle-2 {
