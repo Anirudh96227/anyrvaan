@@ -4,24 +4,25 @@
 // with one hint of its idea on hover: the man looks up at the moon he is about
 // to lose; the courier steps toward the tray with an envelope.
 // Unknown ids render nothing, so a new entry simply shows as a text row.
-import POSES from './steal-the-moon/poses.json';
 
 interface Props {
 	id: string;
 }
 const { id } = Astro.props;
 
-// Steal the Moon: the same placement as the live piece (StealTheMoon.tsx),
-// converted to fractions of a 16:9 card.
-const MOON = { x: 73.5, y: 19, d: 8.2 };
-const MAN = { hipX: 0.36, groundY: 0.93, height: 0.5, ref: 600, aspect: 9 / 16 };
-const place = (p: keyof typeof POSES) => {
-	const m = POSES[p];
-	const s = MAN.height / MAN.ref; // card heights per pose pixel
+// Steal the Moon: the same wall and placement as the live piece (StealTheMoon.tsx v2). The plate is
+// 1920 x 1081, so the card uses that shape rather than 16:9 to keep every fraction exact.
+const MOON = { x: 61.48, y: 30.5 };
+const MAN = { x: 0.16, groundY: 0.93, height: 0.457, ref: 458, aspect: 1081 / 1920 };
+const CUT = { look: { w: 142, h: 457 }, point: { w: 178, h: 460 } };
+const place = (p: keyof typeof CUT) => {
+	const m = CUT[p];
+	const hFrac = MAN.height * (m.h / MAN.ref); // of the card height
+	const wFrac = hFrac * (m.w / m.h) * MAN.aspect; // of the card width
 	return {
-		height: `${m.h * s * 100}%`,
-		left: `${(MAN.hipX - m.hipX * s * MAN.aspect) * 100}%`,
-		bottom: `${(1 - MAN.groundY - (m.h - m.soleY) * s) * 100}%`,
+		height: `${hFrac * 100}%`,
+		left: `${(MAN.x - wFrac / 2) * 100}%`,
+		bottom: `${(1 - MAN.groundY) * 100}%`,
 	};
 };
 const toStyle = (o: Record<string, string>) =>
@@ -33,11 +34,10 @@ const toStyle = (o: Record<string, string>) =>
 {
 	id === 'steal-the-moon' && (
 		<div class="ec ec-moon" aria-hidden="true">
-			<img class="ec-moon__garden" src="/lab/steal-the-moon/garden.webp" alt="" loading="lazy" decoding="async" />
+			<img class="ec-moon__garden" src="/lab/steal-the-moon/v2/plate.webp" alt="" loading="lazy" decoding="async" />
 			<div class="ec-moon__glow" style={`left:${MOON.x}%;top:${MOON.y}%`} />
-			<div class="ec-moon__moon" style={`left:${MOON.x}%;top:${MOON.y}%;width:${MOON.d}%`} />
-			<img class="ec-moon__man ec-moon__man--watch" src="/lab/steal-the-moon/poses/watch.webp" alt="" loading="lazy" style={toStyle(place('watch'))} />
-			<img class="ec-moon__man ec-moon__man--look" src="/lab/steal-the-moon/poses/look-up.webp" alt="" loading="lazy" style={toStyle(place('look-up'))} />
+			<img class="ec-moon__man ec-moon__man--watch" src="/lab/steal-the-moon/v2/look-a.webp" alt="" loading="lazy" style={toStyle(place('look'))} />
+			<img class="ec-moon__man ec-moon__man--look" src="/lab/steal-the-moon/v2/point.webp" alt="" loading="lazy" style={toStyle(place('point'))} />
 		</div>
 	)
 }
@@ -109,6 +109,7 @@ const toStyle = (o: Record<string, string>) =>
 	.ec-moon__man {
 		position: absolute;
 		width: auto;
+		filter: brightness(0.8) sepia(0.2) saturate(0.85) contrast(1.06);
 		transition: opacity 0.35s;
 	}
 	.ec-moon__man--look {
