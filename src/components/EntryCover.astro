@@ -1,0 +1,251 @@
+---
+// The face of a Lab experience or a Microtool on its index card. Each one is a
+// small, still version of the piece itself, built from the piece's own assets,
+// with one hint of its idea on hover: the man looks up at the moon he is about
+// to lose; the courier steps toward the tray with an envelope.
+// Unknown ids render nothing, so a new entry simply shows as a text row.
+import POSES from './steal-the-moon/poses.json';
+
+interface Props {
+	id: string;
+}
+const { id } = Astro.props;
+
+// Steal the Moon: the same placement as the live piece (StealTheMoon.tsx),
+// converted to fractions of a 16:9 card.
+const MOON = { x: 73.5, y: 19, d: 8.2 };
+const MAN = { hipX: 0.36, groundY: 0.93, height: 0.5, ref: 600, aspect: 9 / 16 };
+const place = (p: keyof typeof POSES) => {
+	const m = POSES[p];
+	const s = MAN.height / MAN.ref; // card heights per pose pixel
+	return {
+		height: `${m.h * s * 100}%`,
+		left: `${(MAN.hipX - m.hipX * s * MAN.aspect) * 100}%`,
+		bottom: `${(1 - MAN.groundY - (m.h - m.soleY) * s) * 100}%`,
+	};
+};
+const toStyle = (o: Record<string, string>) =>
+	Object.entries(o)
+		.map(([k, v]) => `${k}:${v}`)
+		.join(';');
+---
+
+{
+	id === 'steal-the-moon' && (
+		<div class="ec ec-moon" aria-hidden="true">
+			<img class="ec-moon__garden" src="/lab/steal-the-moon/garden.webp" alt="" loading="lazy" decoding="async" />
+			<div class="ec-moon__glow" style={`left:${MOON.x}%;top:${MOON.y}%`} />
+			<div class="ec-moon__moon" style={`left:${MOON.x}%;top:${MOON.y}%;width:${MOON.d}%`} />
+			<img class="ec-moon__man ec-moon__man--watch" src="/lab/steal-the-moon/poses/watch.webp" alt="" loading="lazy" style={toStyle(place('watch'))} />
+			<img class="ec-moon__man ec-moon__man--look" src="/lab/steal-the-moon/poses/look-up.webp" alt="" loading="lazy" style={toStyle(place('look-up'))} />
+		</div>
+	)
+}
+{
+	id === 'little-courier' && (
+		<div class="ec ec-courier" aria-hidden="true">
+			<div class="ec-courier__wall" />
+			<div class="ec-courier__floor" />
+			<div class="ec-courier__tray">
+				<svg class="ec-courier__env ec-courier__env--1" viewBox="0 0 64 44"><rect x="1" y="1" width="62" height="42" rx="3" fill="#f3ead6" stroke="#cdbf9f" stroke-width="1.2" /><path d="M2 3 L32 25 L62 3" fill="none" stroke="#c8b892" stroke-width="1.4" /><circle cx="32" cy="25" r="4.2" fill="#2c4fd1" /></svg>
+				<svg class="ec-courier__env ec-courier__env--2" viewBox="0 0 64 44"><rect x="1" y="1" width="62" height="42" rx="3" fill="#f3ead6" stroke="#cdbf9f" stroke-width="1.2" /><path d="M2 3 L32 25 L62 3" fill="none" stroke="#c8b892" stroke-width="1.4" /><circle cx="32" cy="25" r="4.2" fill="#2c4fd1" /></svg>
+				<div class="ec-courier__front" />
+			</div>
+			<div class="ec-courier__man">
+				<img src="/microtools/little-courier/courier-carry.webp" alt="" loading="lazy" decoding="async" />
+			</div>
+		</div>
+	)
+}
+
+<style>
+	.ec {
+		position: relative;
+		aspect-ratio: 16 / 9;
+		overflow: hidden;
+		border-radius: 1rem;
+		border: 1px solid rgb(255 255 255 / 0.06);
+		background: #0d0c10;
+		transition: border-color 0.4s;
+	}
+	:global(.group:hover) .ec,
+	:global(.group:focus-visible) .ec {
+		border-color: rgb(255 255 255 / 0.16);
+	}
+
+	/* ---- Steal the Moon ---- */
+	.ec-moon__garden {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+	}
+	.ec-moon__moon {
+		position: absolute;
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		border-radius: 50%;
+		background: url('/lab/steal-the-moon/moon-lroc-1k.jpg') 30% 50% / 200% 100%;
+		box-shadow:
+			inset -0.6vw -0.5vw 1.2vw rgb(0 0 0 / 0.55),
+			inset 0.2vw 0.2vw 0.6vw rgb(255 255 255 / 0.35);
+		filter: brightness(1.15) contrast(1.05);
+		transition:
+			translate 1.2s cubic-bezier(0.2, 0.7, 0.2, 1),
+			filter 0.6s;
+	}
+	.ec-moon__glow {
+		position: absolute;
+		width: 34%;
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		border-radius: 50%;
+		background: radial-gradient(closest-side, rgb(220 225 255 / 0.22), transparent);
+		transition: opacity 0.6s;
+		opacity: 0.7;
+	}
+	.ec-moon__man {
+		position: absolute;
+		width: auto;
+		transition: opacity 0.35s;
+	}
+	.ec-moon__man--look {
+		opacity: 0;
+	}
+	:global(.group:hover) .ec-moon__garden {
+		transform: scale(1.025);
+	}
+	:global(.group:hover) .ec-moon__moon {
+		translate: -50% -62%;
+		filter: brightness(1.3) contrast(1.05);
+	}
+	:global(.group:hover) .ec-moon__glow {
+		opacity: 1;
+	}
+	:global(.group:hover) .ec-moon__man--watch {
+		opacity: 0;
+	}
+	:global(.group:hover) .ec-moon__man--look {
+		opacity: 1;
+	}
+
+	/* ---- Little Courier ---- */
+	.ec-courier__wall {
+		position: absolute;
+		inset: 0 0 18% 0;
+		background:
+			radial-gradient(60% 90% at 30% 10%, rgb(255 214 160 / 0.14), transparent 70%),
+			linear-gradient(#211b14, #17130e);
+	}
+	.ec-courier__floor {
+		position: absolute;
+		inset: auto 0 0 0;
+		height: 18%;
+		background: linear-gradient(#3a2b1c, #2a1f14);
+		box-shadow: 0 -1px 0 rgb(255 220 170 / 0.12);
+	}
+	.ec-courier__tray {
+		position: absolute;
+		right: 9%;
+		bottom: 18%;
+		width: 26%;
+		aspect-ratio: 2 / 1;
+	}
+	.ec-courier__env {
+		position: absolute;
+		left: 21%;
+		width: 58%;
+		filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.4));
+		transition: translate 0.7s cubic-bezier(0.3, 1.3, 0.5, 1);
+	}
+	.ec-courier__env--1 {
+		bottom: 14%;
+		rotate: -4deg;
+	}
+	.ec-courier__env--2 {
+		bottom: 20%;
+		rotate: 3deg;
+		translate: 0 30%;
+		opacity: 0;
+		transition:
+			translate 0.7s cubic-bezier(0.3, 1.3, 0.5, 1) 0.25s,
+			opacity 0.2s 0.25s;
+	}
+	/* same wooden letter tray as the live demo (little-courier.css .lc-tray__front) */
+	.ec-courier__front {
+		position: absolute;
+		inset: auto 0 0 0;
+		height: 52%;
+		border-radius: 0.3rem 0.3rem 0.45rem 0.45rem;
+		background:
+			linear-gradient(rgb(255 230 190 / 0.16), transparent 22%),
+			repeating-linear-gradient(90deg, rgb(40 20 5 / 0.16) 0 1px, transparent 1px 9px, rgb(255 220 170 / 0.05) 9px 10px, transparent 10px 17px),
+			linear-gradient(#a0703f, #6a4322);
+		box-shadow:
+			inset 0 2px 0 rgb(255 225 180 / 0.3),
+			inset 0 -3px 6px rgb(0 0 0 / 0.3),
+			0 8px 16px rgb(0 0 0 / 0.45);
+	}
+	.ec-courier__front::after {
+		content: '';
+		position: absolute;
+		left: 38%;
+		right: 38%;
+		top: 32%;
+		height: 30%;
+		border-radius: 2px;
+		background: linear-gradient(#efd99f, #b38a3c);
+		box-shadow: inset 0 0 0 1px rgb(90 60 20 / 0.45);
+	}
+	.ec-courier__man {
+		position: absolute;
+		bottom: 15%;
+		left: 44%;
+		height: 46%;
+		aspect-ratio: 400 / 520;
+		translate: -50% 0;
+		transition: left 0.9s cubic-bezier(0.3, 0.8, 0.3, 1);
+	}
+	.ec-courier__man::after {
+		content: '';
+		position: absolute;
+		left: 28%;
+		right: 28%;
+		bottom: -2%;
+		height: 6%;
+		border-radius: 50%;
+		background: rgb(0 0 0 / 0.45);
+		filter: blur(4px);
+		z-index: -1;
+	}
+	.ec-courier__man img {
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+	:global(.group:hover) .ec-courier__man {
+		left: 59%;
+	}
+	:global(.group:hover) .ec-courier__man img {
+		animation: ec-bob 0.3s ease-in-out 3 alternate;
+	}
+	:global(.group:hover) .ec-courier__env--2 {
+		translate: 0 0;
+		opacity: 1;
+	}
+	@keyframes ec-bob {
+		to {
+			translate: 0 -3%;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ec *,
+		.ec *::after {
+			transition: none !important;
+			animation: none !important;
+		}
+	}
+</style>
