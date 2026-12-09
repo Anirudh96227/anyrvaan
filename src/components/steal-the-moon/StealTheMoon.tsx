@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import * as sfx from './sound';
 import './steal-the-moon.css';
 
-// Steal the Moon v2. A museum wall from Moon Heist: one gold frame, a moonlit garden, a plaque that says
-// DO NOT TOUCH. The moon is stuck to the painted sky: pull it hard enough and it pops free, the painting goes
-// dark, and the man who came to steal it himself is not pleased. Three more paintings hang below. Put the
-// moon in one of them and something different happens. Steal it three times and it hatches.
+// Steal the Moon v3. The museum after hours. A guard walks the room with a torch; the only other light is the
+// painted moon. Pull the moon off the sky while he is away and get it out of the room before the torch finds
+// it. The moment it comes off, the whole website goes dark and the moon is the only light you have. Hang it in
+// another painting, read the page by it, or put it back. Steal it three times and it hatches.
 //
 // There is only ever one moon: a lit sphere in a layer on <body>, in page coordinates. While it is home the
 // painted moon in the plate shows instead, and the plates swap (lit / moon gone / dark) under it.
@@ -26,6 +27,10 @@ const POSE = {
 } as const;
 type Pose = keyof typeof POSE;
 
+// the torch: an ellipse on the wall, as fractions of the scene
+const TORCH = { rx: 0.1, ry: 0.19, hit: 0.62 };
+const BEAM_FROM = { x: 1.14, y: 0.8 }; // the guard stands just out of shot, on the right
+
 type PlaceId = 'sea' | 'roof' | 'saturn';
 type Find = PlaceId | 'egg';
 const PLACES: {
@@ -43,10 +48,19 @@ const PLACES: {
 ];
 const FINDS: Find[] = ['sea', 'roof', 'saturn', 'egg'];
 const THEME = 'Some things are more beautiful when they don’t belong to us.';
+const START_LINE = 'A guard walks this room with a torch. Take the moon while he is away, and keep it out of his light.';
+const ESCAPE_LINES = [
+	'Out of the room. And the whole place has gone dark.',
+	'Again. He walks faster now.',
+	'Three times. It feels warm in your hand. Let it go somewhere.',
+	'He has stopped pretending not to notice.',
+];
 
 type Mode = 'home' | 'pull' | 'drag' | 'free' | 'placed' | 'gliding' | 'hatching';
 type Pt = { x: number; y: number };
 type Rect = { x: number; y: number; w: number; h: number };
+type Leg = { x0: number; y0: number; x1: number; y1: number; dur: number; walk: boolean };
+type GuardState = 'quiet' | 'near' | 'here';
 
 // ---- the moon: NASA's lunar map on a sphere, lit full-on and warmed to match the painted moon ------------
 type MoonMap = { w: number; h: number; px: Float32Array };
@@ -121,6 +135,7 @@ function paintSphere(canvas: HTMLCanvasElement, map: MoonMap, yaw: number, tilt:
 
 // ---- helpers ------------------------------------------------------------------------------------------
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const inRect = (p: Pt, r: Rect) => p.x > r.x && p.x < r.x + r.w && p.y > r.y && p.y < r.y + r.h;
 function pageRect(el: Element): Rect {
@@ -128,11 +143,43 @@ function pageRect(el: Element): Rect {
 	return { x: r.left + window.scrollX, y: r.top + window.scrollY, w: r.width, h: r.height };
 }
 
+// One round of the guard: a rest out of shot (the window to steal in), then in with the torch, a look, and
+// out again. Later rounds are faster, the rests shorter, and sometimes he turns back halfway.
+const OFF = 1.32;
+function makeRound(level: number, rest?: number): Leg[] {
+	const speed = Math.min(0.56, 0.24 + 0.08 * level); // scene widths per second
+	const legs: Leg[] = [];
+	const wait = rest ?? Math.max(0.9, 3.1 - 0.7 * level) + rand(0, 1.3);
+	legs.push({ x0: OFF, y0: 0.4, x1: OFF, y1: 0.4, dur: wait, walk: false });
+	let x = OFF,
+		y = rand(0.26, 0.5);
+	const go = (x1: number, y1: number) => {
+		legs.push({ x0: x, y0: y, x1, y1, dur: Math.abs(x1 - x) / speed + 0.05, walk: true });
+		x = x1;
+		y = y1;
+	};
+	const look = (s: number) => legs.push({ x0: x, y0: y, x1: x, y1: y + rand(-0.04, 0.04), dur: s, walk: false });
+	if (level >= 1 && Math.random() < 0.3 + 0.12 * level) {
+		// the fake-out: he comes halfway, goes back, then comes again
+		go(rand(0.45, 0.72), rand(0.24, 0.45));
+		look(rand(0.3, 0.6));
+		go(rand(0.95, 1.1), rand(0.3, 0.5));
+		look(rand(0.3, 0.7));
+	}
+	go(rand(-0.22, 0.22), rand(0.26, 0.55));
+	look(rand(0.3, 0.9));
+	go(OFF, rand(0.3, 0.5));
+	return legs;
+}
+
 export default function StealTheMoon() {
 	const sceneRef = useRef<HTMLDivElement>(null);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const slotRefs = useRef<Record<PlaceId, HTMLDivElement | null>>({ sea: null, roof: null, saturn: null });
 	const manRef = useRef<HTMLDivElement>(null);
+	const beamRef = useRef<HTMLDivElement>(null);
+	const nightRef = useRef<HTMLDivElement>(null);
+	const guardRef = useRef<HTMLSpanElement>(null);
 	const [mounted, setMounted] = useState(false);
 	const [scene, setScene] = useState<Rect>({ x: 0, y: 0, w: 0, h: 0 });
 	const [slots, setSlots] = useState<Partial<Record<PlaceId, Rect>>>({});
@@ -144,6 +191,9 @@ export default function StealTheMoon() {
 	const [orbit, setOrbit] = useState(0);
 	const [hover, setHover] = useState(false);
 	const [steals, setSteals] = useState(0);
+	const [caughtN, setCaughtN] = useState(0);
+	const [alarm, setAlarm] = useState(0);
+	const [alarmOn, setAlarmOn] = useState(false);
 	const [found, setFound] = useState<Find[]>([]);
 	const [pops, setPops] = useState(0);
 	const [ripples, setRipples] = useState<{ id: number; x: number; y: number; big: boolean }[]>([]);
@@ -151,12 +201,29 @@ export default function StealTheMoon() {
 	const [man, setMan] = useState<{ x: number; dur: number; pose: Pose; left: boolean }>({ x: MAN.homeX, dur: 0, pose: 'look', left: false });
 	const [line, setLine] = useState('');
 	const [announce, setAnnounce] = useState('');
+	const [sound, setSoundState] = useState(true);
 	const reduced = useRef(false);
 	const drag = useRef<{ id: number; dx: number; dy: number; from: Mode } | null>(null);
 	const lastPointer = useRef<Pt>({ x: 0, y: 0 });
 	const rippleAt = useRef(0);
 	const rippleId = useRef(0);
 	const manX = useRef(MAN.homeX);
+	const modeRef = useRef<Mode>('home');
+	const sceneRect = useRef<Rect>({ x: 0, y: 0, w: 0, h: 0 });
+	const stealsRef = useRef(0);
+	const escapedRef = useRef(false);
+	const caughtRef = useRef<() => void>(() => {});
+	const guard = useRef<{ legs: Leg[]; i: number; t: number; x: number; y: number; nextStep: number; state: GuardState }>({
+		legs: makeRound(0, 1.4),
+		i: 0,
+		t: 0,
+		x: OFF,
+		y: 0.4,
+		nextStep: 0,
+		state: 'quiet',
+	});
+	modeRef.current = mode;
+	stealsRef.current = steals;
 
 	// ---- geometry ---------------------------------------------------------------------------------------
 	const d = Math.max(30, scene.w * MOON_D);
@@ -189,13 +256,17 @@ export default function StealTheMoon() {
 			dNow = s.d * (placed === 'saturn' ? 0.85 + 0.15 * Math.sin(orbit) : 1);
 		}
 	} else if (mode !== 'home') centre = pos;
-	const away = mode !== 'home' && mode !== 'pull'; // the garden has lost its moon
+	const away = mode !== 'home' && mode !== 'pull'; // the garden has lost its moon, and the lights are out
 	const posRef = useRef(centre);
 	posRef.current = centre;
 
 	// ---- measure the scene and the paintings (page coordinates) -------------------------------------
 	const measure = useCallback(() => {
-		if (sceneRef.current) setScene(pageRect(sceneRef.current));
+		if (sceneRef.current) {
+			const r = pageRect(sceneRef.current);
+			sceneRect.current = r;
+			setScene(r);
+		}
 		const s: Partial<Record<PlaceId, Rect>> = {};
 		for (const p of PLACES) {
 			const el = slotRefs.current[p.id];
@@ -206,16 +277,23 @@ export default function StealTheMoon() {
 	useLayoutEffect(() => {
 		setMounted(true);
 		reduced.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		setSoundState(sfx.loadSoundPref());
 		measure();
 		const ro = new ResizeObserver(measure);
 		if (sceneRef.current) ro.observe(sceneRef.current);
 		ro.observe(document.body);
 		window.addEventListener('resize', measure);
 		window.addEventListener('load', measure);
+		// sound can only start after a gesture
+		const wake = () => sfx.unlock();
+		window.addEventListener('pointerdown', wake);
+		window.addEventListener('keydown', wake);
 		return () => {
 			ro.disconnect();
 			window.removeEventListener('resize', measure);
 			window.removeEventListener('load', measure);
+			window.removeEventListener('pointerdown', wake);
+			window.removeEventListener('keydown', wake);
 		};
 	}, [measure]);
 
@@ -268,6 +346,102 @@ export default function StealTheMoon() {
 		raf = requestAnimationFrame(tick);
 		return () => cancelAnimationFrame(raf);
 	}, [mode, placed]);
+
+	// ---- the guard ----------------------------------------------------------------------------------------
+	// Runs outside React: it writes the torch position straight into CSS variables, plays his footsteps, and
+	// calls caughtRef when the light lands on the moon anywhere in the room.
+	useEffect(() => {
+		let raf = 0,
+			last = 0;
+		const tick = (now: number) => {
+			raf = requestAnimationFrame(tick);
+			const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+			last = now;
+			if (document.hidden) return;
+			const g = guard.current;
+			const lvl = Math.min(4, stealsRef.current);
+			// advance along the route
+			g.t += dt;
+			while (g.t >= g.legs[g.i].dur) {
+				g.t -= g.legs[g.i].dur;
+				g.i++;
+				if (g.i >= g.legs.length) {
+					g.legs = makeRound(lvl);
+					g.i = 0;
+				}
+			}
+			const leg = g.legs[g.i];
+			const k = leg.walk ? easeInOut(clamp(g.t / leg.dur, 0, 1)) : clamp(g.t / leg.dur, 0, 1);
+			g.x = leg.x0 + (leg.x1 - leg.x0) * k;
+			g.y = leg.y0 + (leg.y1 - leg.y0) * k + (leg.walk ? Math.sin(now / 260) * 0.012 : Math.sin(now / 700) * 0.008);
+
+			// draw it
+			const sc = sceneRef.current;
+			const S = sceneRect.current;
+			const vis = clamp((1.2 - g.x) / 0.14, 0, 1);
+			if (sc) {
+				sc.style.setProperty('--tx', `${(g.x * 100).toFixed(2)}%`);
+				sc.style.setProperty('--ty', `${(g.y * 100).toFixed(2)}%`);
+				sc.style.setProperty('--ton', vis.toFixed(3));
+			}
+			const beam = beamRef.current;
+			if (beam && S.w) {
+				// a soft cone of haze from the guard's hand to the spot: a conic gradient, faded along its length
+				const dx = (g.x - BEAM_FROM.x) * S.w,
+					dy = (g.y - BEAM_FROM.y) * S.h;
+				beam.style.setProperty('--ba', `${((Math.atan2(dx, -dy) * 180) / Math.PI).toFixed(2)}deg`);
+				beam.style.setProperty('--bl', `${Math.hypot(dx, dy).toFixed(0)}px`);
+				beam.style.opacity = vis.toFixed(3);
+			}
+			const man = manRef.current;
+			if (man && sc) {
+				// he is caught in the light too, when it passes him
+				const mx = man.offsetLeft / (sc.clientWidth || 1);
+				const lit = vis * clamp(1 - Math.abs(g.x - mx) / 0.13, 0, 1) * clamp((g.y + TORCH.ry - 0.5) / 0.15, 0, 1);
+				man.style.setProperty('--mlit', lit.toFixed(3));
+			}
+			const night = nightRef.current;
+			if (night && S.w) {
+				// the torch cuts through the blackout too, but only inside the room
+				const inRoom = clamp((1.1 - g.x) / 0.12, 0, 1) * clamp((g.x + 0.1) / 0.12, 0, 1);
+				night.style.setProperty('--torch-vx', `${(S.x - window.scrollX + g.x * S.w).toFixed(1)}px`);
+				night.style.setProperty('--torch-vy', `${(S.y - window.scrollY + g.y * S.h).toFixed(1)}px`);
+				night.style.setProperty('--torch-rx', `${Math.max(1, S.w * TORCH.rx * 1.25 * inRoom).toFixed(1)}px`);
+				night.style.setProperty('--torch-ry', `${Math.max(1, S.h * TORCH.ry * 1.25 * inRoom).toFixed(1)}px`);
+			}
+
+			// is the moon in his light?
+			const m = modeRef.current;
+			const vulnerable = m === 'pull' || m === 'drag' || m === 'free';
+			const mp = posRef.current;
+			const inRoom = S.w > 0 && inRect(mp, S);
+			if (vulnerable && inRoom && vis > 0.5) {
+				const ex = (mp.x - (S.x + g.x * S.w)) / (S.w * TORCH.rx);
+				const ey = (mp.y - (S.y + g.y * S.h)) / (S.h * TORCH.ry);
+				if (ex * ex + ey * ey < TORCH.hit) caughtRef.current();
+			}
+
+			// footsteps, louder the nearer he is to the moon
+			const moonFx = S.w ? (mp.x - S.x) / S.w : MOON_HOME.x;
+			if (leg.walk && now >= g.nextStep) {
+				const near = 1 - clamp(Math.abs(g.x - moonFx) / 1.5, 0, 1);
+				sfx.step(0.25 + near * near * (vulnerable ? 1 : 0.55), clamp((g.x - 0.5) * 1.3, -1, 1));
+				g.nextStep = now + 520 / (1 + lvl * 0.18);
+			}
+			// what he is doing, in words
+			const state: GuardState = g.x > 1.12 ? (leg.walk ? 'near' : 'quiet') : 'here';
+			if (state !== g.state) {
+				g.state = state;
+				const el = guardRef.current;
+				if (el) {
+					el.dataset.state = state;
+					el.textContent = state === 'quiet' ? 'Quiet. Go now' : state === 'near' ? 'Footsteps' : 'The torch is in the room';
+				}
+			}
+		};
+		raf = requestAnimationFrame(tick);
+		return () => cancelAnimationFrame(raf);
+	}, []);
 
 	// ---- the man ----------------------------------------------------------------------------------------
 	// He walks with a CSS transition on `left`; poses are cut-outs from the film's pose sheet.
@@ -336,6 +510,7 @@ export default function StealTheMoon() {
 				vy = m.y - window.scrollY;
 			root.style.setProperty('--moon-vx', `${vx.toFixed(1)}px`);
 			root.style.setProperty('--moon-vy', `${vy.toFixed(1)}px`);
+			root.style.setProperty('--moon-r', `${Math.max(190, dNow * 6).toFixed(0)}px`);
 			root.style.setProperty('--moon-glow', away && mode !== 'hatching' ? '0.16' : '0');
 			for (const el of lit) {
 				const r = el.getBoundingClientRect();
@@ -359,7 +534,7 @@ export default function StealTheMoon() {
 			window.removeEventListener('scroll', queue);
 			window.removeEventListener('resize', queue);
 		};
-	}, [mode, pos, orbit, away, scene.x, scene.y, scene.w, scene.h]); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [mode, pos, orbit, away, dNow, scene.x, scene.y, scene.w, scene.h]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	useEffect(() => {
 		document.documentElement.classList.toggle('moon-stolen', away);
@@ -377,14 +552,21 @@ export default function StealTheMoon() {
 	}, []);
 
 	// ---- moving the moon ----------------------------------------------------------------------------
-	const glideHome = useCallback(() => {
-		if (mode === 'home' || mode === 'pull' || mode === 'gliding' || mode === 'hatching') return;
+	const glideHome = (opts?: { line?: string; fast?: boolean }) => {
+		if (mode === 'home' || mode === 'gliding' || mode === 'hatching') return;
+		if (mode === 'pull') {
+			setPullV({ x: 0, y: 0 });
+			setMode('home');
+			if (opts?.line) setLine(opts.line);
+			return;
+		}
 		const from = { ...posRef.current };
 		setPlaced(null);
 		const arrive = () => {
 			setMode('home');
-			setLine('Back where it belongs. For now.');
-			setAnnounce('The moon is back in the painting.');
+			sfx.lightsOn();
+			setLine(opts?.line ?? 'Back where it belongs. The lights come on. For now.');
+			setAnnounce('The moon is back in the painting and the lights are on.');
 		};
 		if (reduced.current) {
 			arrive();
@@ -394,7 +576,7 @@ export default function StealTheMoon() {
 		setMode('gliding');
 		const to = home;
 		const dist = Math.hypot(to.x - from.x, to.y - from.y);
-		const dur = clamp(dist * 0.9, 500, 1500);
+		const dur = opts?.fast ? clamp(dist * 0.5, 350, 800) : clamp(dist * 0.9, 500, 1500);
 		const t0 = performance.now();
 		const step = (t: number) => {
 			const k = easeInOut(clamp((t - t0) / dur, 0, 1));
@@ -404,76 +586,122 @@ export default function StealTheMoon() {
 			else arrive();
 		};
 		requestAnimationFrame(step);
-	}, [mode, home.x, home.y]); // eslint-disable-line react-hooks/exhaustive-deps
+	};
 
-	const place = useCallback(
-		(id: PlaceId) => {
-			setPlaced(id);
-			setMode('placed');
-			setSettling(true);
-			window.setTimeout(() => setSettling(false), 420);
-			addFind(id);
-			const p = PLACES.find((q) => q.id === id)!;
-			setLine(p.line);
-			setAnnounce(`The moon is in the ${p.title} painting. ${p.line}`);
-		},
-		[addFind]
-	);
+	// the torch found it
+	caughtRef.current = () => {
+		const m = modeRef.current;
+		if (m !== 'pull' && m !== 'drag' && m !== 'free') return;
+		modeRef.current = 'gliding'; // so the next frame does not catch it twice
+		drag.current = null;
+		sfx.stretchStop();
+		sfx.alarm();
+		setCaughtN((n) => n + 1);
+		setAlarm((n) => n + 1);
+		setAlarmOn(true);
+		window.setTimeout(() => setAlarmOn(false), 1700);
+		const line = m === 'pull' ? 'Caught with your hand on the sky.' : 'Caught. He puts it back and pretends nothing happened.';
+		setLine(line);
+		setAnnounce(`Alarm. ${line}`);
+		glideHome({ line, fast: true });
+		// he lingers on the painting, then leaves, and stays away a little longer than usual
+		const g = guard.current;
+		g.legs = [
+			{ x0: g.x, y0: g.y, x1: MOON_HOME.x, y1: MOON_HOME.y, dur: 0.6, walk: true },
+			{ x0: MOON_HOME.x, y0: MOON_HOME.y, x1: MOON_HOME.x, y1: MOON_HOME.y + 0.02, dur: 1.1, walk: false },
+			{ x0: MOON_HOME.x, y0: MOON_HOME.y, x1: OFF, y1: 0.4, dur: 1.6, walk: true },
+			...makeRound(Math.min(4, stealsRef.current), 3.2),
+		];
+		g.i = 0;
+		g.t = 0;
+	};
 
-	// the egg: on the third steal, a dropped moon cracks and something flies home
-	const startHatch = useCallback(
-		(at: Pt) => {
-			if (reduced.current) {
-				addFind('egg');
-				setLine(THEME);
-				setMode('home');
-				return;
-			}
-			setMode('hatching');
-			setLine('Wait.');
-			setHatch({ phase: 'crack', at, bird: at, k: 0 });
-			window.setTimeout(() => setHatch((h) => h && { ...h, phase: 'open' }), 1300);
-			window.setTimeout(() => {
-				setHatch((h) => h && { ...h, phase: 'fly' });
-				setLine(THEME);
-				const to = home;
-				const dist = Math.hypot(to.x - at.x, to.y - at.y);
-				const dur = clamp(dist * 2.2, 1600, 2800);
-				const t0 = performance.now();
-				const step = (t: number) => {
-					const k = clamp((t - t0) / dur, 0, 1);
-					const e = easeInOut(k);
-					const lift = Math.sin(k * Math.PI) * Math.min(220, dist * 0.35);
-					const bird = { x: at.x + (to.x - at.x) * e + Math.sin(k * 14) * 6 * (1 - k), y: at.y + (to.y - at.y) * e - lift };
-					setHatch((h) => h && { ...h, bird, k });
-					if (k < 1) requestAnimationFrame(step);
-					else {
-						setMode('home');
-						addFind('egg');
-						setAnnounce('The moon hatched. A small bird flew back into the painting and became the moon again.');
-						setHatch((h) => h && { ...h, phase: 'after' });
-						window.setTimeout(() => setHatch(null), 1800);
-					}
-				};
-				requestAnimationFrame(step);
-			}, 2500);
-		},
-		[addFind, home.x, home.y] // eslint-disable-line react-hooks/exhaustive-deps
-	);
+	// out of the room with it
+	const checkEscape = (c: Pt) => {
+		if (escapedRef.current) return;
+		const S = sceneRect.current;
+		const m = d * 0.5;
+		if (c.x > S.x - m && c.x < S.x + S.w + m && c.y > S.y - m && c.y < S.y + S.h + m) return;
+		escapedRef.current = true;
+		const n = stealsRef.current + 1;
+		stealsRef.current = n;
+		setSteals(n);
+		sfx.escaped();
+		setLine(ESCAPE_LINES[Math.min(ESCAPE_LINES.length - 1, n - 1)]);
+		setAnnounce('You got the moon out of the room. The page is dark; the moon is the only light.');
+	};
 
-	const pop = useCallback(() => {
-		setSteals((n) => n + 1);
+	const place = (id: PlaceId) => {
+		setPlaced(id);
+		setMode('placed');
+		setSettling(true);
+		window.setTimeout(() => setSettling(false), 420);
+		addFind(id);
+		sfx.chime(id);
+		const p = PLACES.find((q) => q.id === id)!;
+		setLine(p.line);
+		setAnnounce(`The moon is in the ${p.title} painting. ${p.line}`);
+	};
+
+	// the egg: after the third steal, a moon let go of outside the room cracks and something flies home
+	const startHatch = (at: Pt) => {
+		if (reduced.current) {
+			addFind('egg');
+			setLine(THEME);
+			setMode('home');
+			return;
+		}
+		setMode('hatching');
+		setLine('Wait.');
+		sfx.crack();
+		setHatch({ phase: 'crack', at, bird: at, k: 0 });
+		window.setTimeout(() => {
+			setHatch((h) => h && { ...h, phase: 'open' });
+			sfx.chirp();
+		}, 1300);
+		window.setTimeout(() => {
+			setHatch((h) => h && { ...h, phase: 'fly' });
+			setLine(THEME);
+			const to = home;
+			const dist = Math.hypot(to.x - at.x, to.y - at.y);
+			const dur = clamp(dist * 2.2, 1600, 2800);
+			const t0 = performance.now();
+			const step = (t: number) => {
+				const k = clamp((t - t0) / dur, 0, 1);
+				const e = easeInOut(k);
+				const lift = Math.sin(k * Math.PI) * Math.min(220, dist * 0.35);
+				const bird = { x: at.x + (to.x - at.x) * e + Math.sin(k * 14) * 6 * (1 - k), y: at.y + (to.y - at.y) * e - lift };
+				setHatch((h) => h && { ...h, bird, k });
+				if (k < 1) requestAnimationFrame(step);
+				else {
+					setMode('home');
+					sfx.lightsOn();
+					addFind('egg');
+					setAnnounce('The moon hatched. A small bird flew back into the painting and became the moon again.');
+					setHatch((h) => h && { ...h, phase: 'after' });
+					window.setTimeout(() => setHatch(null), 1800);
+				}
+			};
+			requestAnimationFrame(step);
+		}, 2500);
+	};
+
+	const pop = () => {
+		escapedRef.current = false;
 		setPops((n) => n + 1);
 		ripple(home, true);
-		setLine('Now you have done it.');
-		setAnnounce('The moon came off the sky. The painting has gone dark.');
-	}, [ripple, home.x, home.y]); // eslint-disable-line react-hooks/exhaustive-deps
+		sfx.stretchStop();
+		sfx.pop();
+		setLine('It came off. Now get it out of the room.');
+		setAnnounce('The moon came off the sky. Every light has gone out. Get it out of the room before the torch finds it.');
+	};
 
 	const pointerPage = (e: React.PointerEvent) => ({ x: e.clientX + window.scrollX, y: e.clientY + window.scrollY });
 
 	const startDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
 		if (mode === 'gliding' || mode === 'hatching') return;
 		e.preventDefault();
+		sfx.unlock();
 		const p = pointerPage(e);
 		lastPointer.current = p;
 		const c = posRef.current;
@@ -487,7 +715,6 @@ export default function StealTheMoon() {
 			setPos(c);
 			setPlaced(null);
 			setMode('drag');
-			setLine('Put it anywhere.');
 		}
 	};
 	const moveDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
@@ -497,18 +724,24 @@ export default function StealTheMoon() {
 		lastPointer.current = p;
 		if (mode === 'pull') {
 			const v = { x: p.x + g.dx - home.x, y: p.y + g.dy - home.y };
-			if (Math.hypot(v.x, v.y) > d * 2.4) {
+			const len = Math.hypot(v.x, v.y);
+			if (len > d * 2.4) {
 				// it comes off the sky
 				setPos({ x: p.x + g.dx, y: p.y + g.dy });
 				setMode('drag');
-				setLine('Put it anywhere.');
 				pop();
-			} else setPullV(v);
+			} else {
+				setPullV(v);
+				sfx.stretch(len / (d * 2.4));
+			}
 			return;
 		}
+		if (mode !== 'drag') return;
 		const maxX = document.documentElement.scrollWidth - d / 2,
 			maxY = document.documentElement.scrollHeight - d / 2;
-		setPos({ x: clamp(p.x + g.dx, d / 2, maxX), y: clamp(p.y + g.dy, d / 2, maxY) });
+		const c = { x: clamp(p.x + g.dx, d / 2, maxX), y: clamp(p.y + g.dy, d / 2, maxY) };
+		setPos(c);
+		checkEscape(c);
 	};
 	const endDrag = (e: React.PointerEvent<HTMLButtonElement>) => {
 		const g = drag.current;
@@ -516,11 +749,13 @@ export default function StealTheMoon() {
 		drag.current = null;
 		if (mode === 'pull') {
 			// let go too early: it snaps back onto the sky
+			sfx.stretchStop();
 			setPullV({ x: 0, y: 0 });
 			setMode('home');
 			setLine('Almost. It is stuck harder than it looks.');
 			return;
 		}
+		if (mode !== 'drag') return;
 		const c = posRef.current;
 		const p = lastPointer.current;
 		const slot = PLACES.find((q) => slots[q.id] && inRect(p, slots[q.id]!));
@@ -528,9 +763,11 @@ export default function StealTheMoon() {
 		else if (inRect(c, canvasRect)) glideHome();
 		else {
 			setMode('free');
-			setLine(steals >= 3 && !found.includes('egg') ? 'It feels warm.' : 'The garden is dark, and he has noticed.');
-			setAnnounce('The moon is out of the painting.');
-			if (steals >= 3 && !found.includes('egg')) window.setTimeout(() => startHatch({ ...c }), 1200);
+			const inRoom = inRect(c, sceneRect.current);
+			const egg = !inRoom && stealsRef.current >= 3 && !found.includes('egg');
+			setLine(inRoom ? 'You left it in the room. He will find it.' : egg ? 'It is getting warmer.' : 'In the dark the moon is the only light. Read by it.');
+			setAnnounce(inRoom ? 'The moon is loose in the room.' : 'The moon is out on the page.');
+			if (egg) window.setTimeout(() => startHatch({ ...c }), 1200);
 		}
 	};
 
@@ -539,11 +776,13 @@ export default function StealTheMoon() {
 		const dirs: Record<string, [number, number]> = { ArrowLeft: [-stepPx, 0], ArrowRight: [stepPx, 0], ArrowUp: [0, -stepPx], ArrowDown: [0, stepPx] };
 		if (dirs[e.key] && mode !== 'gliding' && mode !== 'hatching') {
 			e.preventDefault();
-			const c = posRef.current;
+			const c0 = posRef.current;
 			if (mode === 'home') pop();
 			setPlaced(null);
-			setPos({ x: c.x + dirs[e.key][0], y: c.y + dirs[e.key][1] });
+			const c = { x: c0.x + dirs[e.key][0], y: c0.y + dirs[e.key][1] };
+			setPos(c);
 			setMode('free');
+			checkEscape(c);
 		} else if (e.key === 'Enter' || e.key === ' ') {
 			e.preventDefault();
 			const c = posRef.current;
@@ -566,6 +805,13 @@ export default function StealTheMoon() {
 		ripple(p, big);
 	};
 
+	const toggleSound = () => {
+		sfx.unlock();
+		const v = !sound;
+		setSoundState(v);
+		sfx.setSound(v);
+	};
+
 	// ---- layout of the man ------------------------------------------------------------------------------
 	const pose = POSE[man.pose];
 	const manH = scene.h * MAN.height * (pose.h / MAN.ref);
@@ -577,10 +823,12 @@ export default function StealTheMoon() {
 	const stretch = mode === 'pull' ? 1 + Math.min(0.35, pullLen / (d * 7)) : 1;
 	const angle = (Math.atan2(pullV.y, pullV.x) * 180) / Math.PI;
 	const showMoon = mode !== 'home' && !(hatch && hatch.phase !== 'after');
+	const canPutBack = away && mode !== 'gliding' && mode !== 'hatching';
 
 	const moon = mounted
 		? createPortal(
 				<div className="stm-layer">
+					<div ref={nightRef} className={`stm-night${away ? ' is-on' : ''}${alarmOn ? ' is-alarm' : ''}`} aria-hidden="true" />
 					<button
 						type="button"
 						className={`stm-moon${mode === 'drag' || mode === 'pull' ? ' is-dragging' : ''}${away ? ' is-gone' : ''}${settling ? ' is-settling' : ''}`}
@@ -591,7 +839,7 @@ export default function StealTheMoon() {
 							height: dNow,
 							opacity: showMoon ? (placed === 'saturn' ? 0.75 + 0.25 * Math.sin(orbit) : 1) : 0,
 						}}
-						aria-label="The moon, in a painting above a plaque that says do not touch. Drag it out of the painting, or press an arrow key. Enter or Escape puts it back."
+						aria-label="The moon, in a painting in a museum at night. A guard with a torch walks the room. Drag the moon out of the painting and out of the room, or press an arrow key. Enter or Escape puts it back."
 						onPointerDown={startDrag}
 						onPointerMove={moveDrag}
 						onPointerUp={endDrag}
@@ -640,6 +888,11 @@ export default function StealTheMoon() {
 							)}
 						</div>
 					)}
+					{canPutBack && (
+						<button type="button" className="stm-lights" onClick={() => glideHome()}>
+							Put it back and turn the lights on
+						</button>
+					)}
 				</div>,
 				document.body
 			)
@@ -657,8 +910,14 @@ export default function StealTheMoon() {
 				<img className="stm-plate" src={`${BASE}/plate.webp`} alt="" draggable={false} />
 				<img className={`stm-plate stm-plate--nomoon${plate === 'nomoon' ? ' is-on' : ''}`} src={`${BASE}/plate-nomoon.webp`} alt="" draggable={false} />
 				<img className={`stm-plate stm-plate--dark${plate === 'dark' ? ' is-on' : ''}`} src={`${BASE}/plate-moonless.webp`} alt="" draggable={false} />
+				{/* the painted moon's own light, so it stays the brightest thing in the dark room */}
+				<span className={`stm-glow${plate === 'lit' ? '' : ' is-off'}`} style={{ left: `${MOON_HOME.x * 100}%`, top: `${MOON_HOME.y * 100}%` }} aria-hidden="true" />
+				{/* the torch: the same wall, fully lit, seen through a moving ellipse */}
+				<img className="stm-torch" src={`${BASE}/${plate === 'lit' ? 'plate' : 'plate-nomoon'}.webp`} alt="" draggable={false} aria-hidden="true" />
+				<span className="stm-spot" aria-hidden="true" />
 				<span className="sr-only">
-					A museum wall. One gold frame holds a painting of a moonlit garden; a brass plaque under it says do not touch. A man in black stands to the left.
+					A museum at night. One gold frame holds a painting of a moonlit garden; a brass plaque under it says do not
+					touch. A man in black stands to the left. A guard's torch sweeps the room now and then.
 				</span>
 				{ripples.map((r) => (
 					<span key={r.id} className={`stm-ripple${r.big ? ' is-big' : ''}`} style={{ left: r.x, top: r.y }} aria-hidden="true" />
@@ -675,6 +934,8 @@ export default function StealTheMoon() {
 						<img className="stm-man__refl" src={`${BASE}/${pose.file}.webp`} alt="" draggable={false} style={{ height: manH, transform: `scaleY(-1)${man.left ? ' scaleX(-1)' : ''}` }} />
 					</div>
 				)}
+				<div ref={beamRef} className="stm-beam" aria-hidden="true" />
+				{alarmOn && <span key={`alarm-${alarm}`} className="stm-alarm" aria-hidden="true" />}
 				<div className="stm-preload" aria-hidden="true">
 					{['walk', 'point', 'hold', 'moon-crack', 'moon-shell', 'bird-sit', 'bird-fly', 'plate-nomoon', 'plate-moonless'].map((f) => (
 						<img key={f} src={`${BASE}/${f}.webp`} alt="" />
@@ -684,11 +945,22 @@ export default function StealTheMoon() {
 
 			<div className="stm-bar">
 				<p className="stm-hint" aria-hidden="true">
-					{line || 'There is a sign under the painting.'}
+					{line || START_LINE}
 				</p>
-				<button type="button" className="stm-return" onClick={glideHome} disabled={!away || mode === 'gliding' || mode === 'hatching'}>
-					Put it back
-				</button>
+				<div className="stm-bar__right">
+					<span ref={guardRef} className="stm-guard" data-state="quiet" aria-hidden="true">
+						Quiet. Go now
+					</span>
+					<span className="stm-score" aria-hidden="true">
+						Stolen {steals} · Caught {caughtN}
+					</span>
+					<button type="button" className="stm-chip" onClick={toggleSound} aria-pressed={sound}>
+						{sound ? 'Sound on' : 'Sound off'}
+					</button>
+					<button type="button" className="stm-return" onClick={() => glideHome()} disabled={!canPutBack}>
+						Put it back
+					</button>
+				</div>
 			</div>
 
 			<div className="stm-wall">
@@ -697,15 +969,19 @@ export default function StealTheMoon() {
 					{PLACES.map((p) => (
 						<figure key={p.id} className={`stm-painting stm-painting--${p.id}${placed === p.id ? ' is-lit' : ''}`}>
 							<div className="stm-painting__frame">
-								<div ref={(el) => {
+								<div
+									ref={(el) => {
 										slotRefs.current[p.id] = el;
-									}} className="stm-painting__canvas" style={{ aspectRatio: `${p.ratio}` }}>
+									}}
+									className="stm-painting__canvas"
+									style={{ aspectRatio: `${p.ratio}` }}
+								>
 									<img src={`${BASE}/${p.img}`} alt={p.title} draggable={false} />
 									{p.id === 'sea' && <span className="stm-painting__shimmer" aria-hidden="true" />}
 									{p.id === 'roof' && <span className="stm-painting__windows" aria-hidden="true" />}
 								</div>
 							</div>
-							<figcaption>{found.includes(p.id) ? p.title : ' '}</figcaption>
+							<figcaption>{found.includes(p.id) ? p.title : ' '}</figcaption>
 						</figure>
 					))}
 				</div>
