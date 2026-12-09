@@ -36,8 +36,8 @@ const fmt = (d: Date) =>
 				<LittleCourier client:load />
 			</section>
 
-			<section class="border-t border-white/5 px-6 py-24 sm:py-32">
-				<div class="mx-auto grid max-w-5xl gap-12 sm:grid-cols-2">
+			<section class="border-t border-white/5 py-24 sm:py-32">
+				<div class="mx-auto grid max-w-5xl px-6 gap-12 sm:grid-cols-2">
 					<div>
 						<p class="text-eyebrow uppercase text-neutral-400">Why it exists</p>
 						<div class="prose-tool mt-6 flex flex-col gap-4 text-body text-neutral-400">
@@ -71,8 +71,8 @@ const fmt = (d: Date) =>
 
 			{
 				tool.data.releases.length > 0 && (
-					<section class="border-t border-white/5 px-6 py-24">
-						<div class="mx-auto max-w-5xl">
+					<section class="border-t border-white/5 py-24">
+						<div class="mx-auto max-w-5xl px-6">
 							<p class="text-eyebrow uppercase text-neutral-400">Releases</p>
 							<ul class="mt-8 flex flex-col divide-y divide-white/5 border-t border-white/5">
 								{tool.data.releases.map((r) => (
