@@ -1,0 +1,336 @@
+/* Steal the Moon v4. The new paintings and what each one does when the moon hangs in it.
+   Everything here is switched on by `.stm-painting.is-lit` (set while the moon is placed in that painting).
+   Only transform and opacity move. Reduced motion gets the end state of each reaction, held still. */
+
+/* ---- the painted worlds: a still base and a light layer of moving parts ---- */
+.stm-art {
+	position: absolute;
+	inset: 0;
+}
+.stm-art svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	pointer-events: none;
+}
+.stm-art__base {
+	filter: brightness(0.74) saturate(0.9);
+	transition: filter 900ms ease;
+}
+.stm-painting.is-lit .stm-art__base {
+	filter: brightness(1.08) saturate(1.05);
+}
+.stm-art__react {
+	overflow: hidden;
+}
+
+/* ---- snow: flakes fall and the pines glow ---- */
+.snow-glows,
+.snow-lights,
+.snow-flakes {
+	opacity: 0;
+	transition: opacity 1.6s ease;
+}
+.snow-glows {
+	mix-blend-mode: screen;
+}
+.stm-painting.is-lit .snow-glows,
+.stm-painting.is-lit .snow-lights,
+.stm-painting.is-lit .snow-flakes {
+	opacity: 1;
+}
+.stm-painting.is-lit .snow-glows {
+	transition-delay: 0.25s;
+}
+.stm-painting.is-lit .snow-lights {
+	transition-delay: 0.7s;
+}
+.stm-painting.is-lit .snow-flake {
+	animation: snow-fall var(--dur) linear infinite;
+	animation-delay: var(--neg);
+	opacity: var(--o);
+}
+.stm-painting.is-lit .snow-glow {
+	animation: snow-breathe 3.4s ease-in-out infinite alternate;
+	animation-delay: var(--d);
+}
+.stm-painting.is-lit .snow-light {
+	animation: snow-twinkle 1.7s ease-in-out infinite alternate;
+	animation-delay: var(--d);
+}
+@keyframes snow-fall {
+	to { transform: translate(var(--dx), 730px); }
+}
+@keyframes snow-breathe {
+	from { opacity: 0.55; }
+	to { opacity: 1; }
+}
+@keyframes snow-twinkle {
+	from { opacity: 0.25; }
+	to { opacity: 1; }
+}
+
+/* ---- dunes: sand drifts and one dune shimmers ---- */
+.dune-grains,
+.dune-haze,
+.dune-glint {
+	opacity: 0;
+	transition: opacity 1.4s ease;
+}
+.dune-shimmer {
+	opacity: 0;
+	transition: opacity 1.4s ease 0.3s;
+}
+.stm-painting.is-lit .dune-grains,
+.stm-painting.is-lit .dune-haze,
+.stm-painting.is-lit .dune-shimmer {
+	opacity: 1;
+}
+.stm-painting.is-lit .dune-glint {
+	opacity: 0.5;
+	animation: dune-glint 3.2s ease-in-out infinite alternate;
+}
+.stm-painting.is-lit .dune-shimmer > rect {
+	animation: dune-sweep 5s ease-in-out infinite;
+}
+.stm-painting.is-lit .dune-haze {
+	animation: dune-haze 7s ease-in-out infinite alternate;
+}
+.stm-painting.is-lit .dune-grain {
+	animation: dune-blow var(--dur) linear infinite;
+	animation-delay: var(--d);
+}
+@keyframes dune-sweep {
+	from { transform: translateX(0) skewX(-18deg); }
+	to { transform: translateX(1250px) skewX(-18deg); }
+}
+@keyframes dune-glint {
+	from { opacity: 0.12; }
+	to { opacity: 0.7; }
+}
+@keyframes dune-haze {
+	from { transform: translateX(-30px); }
+	to { transform: translateX(30px); }
+}
+@keyframes dune-blow {
+	0% { transform: translateX(0); opacity: 0; }
+	12% { opacity: var(--o); }
+	88% { opacity: var(--o); }
+	100% { transform: translateX(980px); opacity: 0; }
+}
+
+/* ---- city: windows light up one by one, then the signs ---- */
+.city-win {
+	opacity: 0;
+	transition: opacity 0.4s ease;
+}
+.stm-painting.is-lit .city-win {
+	opacity: 1;
+	transition: opacity 0.45s ease calc(0.3s + var(--i) * 50ms);
+}
+.city-neon,
+.city-street-glow {
+	opacity: 0;
+	transition: opacity 0.6s ease;
+}
+.stm-painting.is-lit .city-neon,
+.stm-painting.is-lit .city-street-glow {
+	opacity: 1;
+	transition: opacity 1.2s ease 4.2s;
+}
+.stm-painting.is-lit .city-neon {
+	animation: city-neon 3.6s ease-in-out 5.5s infinite;
+}
+@keyframes city-neon {
+	0%, 100% { opacity: 1; }
+	46% { opacity: 1; }
+	48% { opacity: 0.45; }
+	50% { opacity: 1; }
+	52% { opacity: 0.6; }
+	54% { opacity: 1; }
+}
+
+/* ---- aquarium: the fish come over and the bubbles rise ---- */
+.aqua-fish {
+	transform: translate(calc(var(--x) * 1px), calc(var(--y) * 1px));
+	transition: transform 0.8s ease;
+}
+.stm-painting.is-lit .aqua-fish {
+	transform: translate(calc(var(--tx) * 1px), calc(var(--ty) * 1px));
+	transition: transform 2.8s cubic-bezier(0.45, 0, 0.2, 1) var(--d);
+}
+.aqua-fish__flip {
+	transform: scaleX(var(--f));
+	transition: transform 0.4s ease;
+}
+.stm-painting.is-lit .aqua-fish__flip {
+	transform: scaleX(var(--tf));
+	transition: transform 0.5s ease var(--d);
+}
+.stm-painting.is-lit .aqua-fish__bob {
+	animation: aqua-bob 2.1s ease-in-out infinite alternate;
+	animation-delay: calc(var(--i) * -0.5s);
+}
+.stm-painting.is-lit .aqua-weed {
+	animation: aqua-sway 3s ease-in-out infinite alternate;
+	animation-delay: var(--d);
+}
+.aqua-bubbles {
+	opacity: 0;
+	transition: opacity 1s ease;
+}
+.stm-painting.is-lit .aqua-bubbles {
+	opacity: 1;
+}
+.stm-painting.is-lit .aqua-bubble {
+	animation: aqua-rise var(--dur) linear infinite;
+	animation-delay: var(--d);
+}
+@keyframes aqua-bob {
+	from { transform: translateY(-5px) rotate(-2.5deg); }
+	to { transform: translateY(5px) rotate(2.5deg); }
+}
+@keyframes aqua-sway {
+	from { transform: rotate(-5deg); }
+	to { transform: rotate(5deg); }
+}
+@keyframes aqua-rise {
+	0% { transform: translate(0, 0); opacity: 0; }
+	10% { opacity: 1; }
+	85% { opacity: 0.9; }
+	100% { transform: translate(var(--sx), -500px); opacity: 0; }
+}
+
+/* ---- sea: the painted waves roll and swell, and the moon rides them ---- */
+.stm-swell {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 0.9s ease, visibility 0s linear 0.9s;
+}
+.stm-painting.is-lit .stm-swell {
+	opacity: 1;
+	visibility: visible;
+	transition: opacity 0.9s ease;
+}
+.stm-swell__stage {
+	position: absolute;
+	inset: 0;
+}
+.stm-swell__row {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	overflow: hidden;
+}
+.stm-painting .stm-swell__row img {
+	position: absolute;
+	left: 0;
+	width: 100%;
+	max-width: none;
+	object-fit: fill;
+	filter: brightness(1.08) saturate(1.05);
+	transition: none;
+	will-change: transform;
+}
+.stm-painting.is-lit .stm-swell__row img {
+	animation: stm-roll 2.7s ease-in-out infinite alternate;
+	animation-delay: calc(var(--i) * -0.19s);
+}
+@keyframes stm-roll {
+	from { transform: translate3d(calc(var(--a) * -1), calc(var(--v) * 0.5), 0); }
+	to { transform: translate3d(var(--a), calc(var(--v) * -0.5), 0); }
+}
+/* long pale swells sliding down the water toward the viewer */
+.stm-swell__light {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 48%;
+	bottom: -40px;
+	background: repeating-linear-gradient(to bottom, transparent 0 26px, rgb(206 196 255 / 0.16) 34px, transparent 46px);
+	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
+	mask-image: linear-gradient(to bottom, transparent, #000 35%);
+	mix-blend-mode: screen;
+	animation: stm-swell-light 2.7s ease-in-out infinite;
+}
+@keyframes stm-swell-light {
+	from { transform: translateY(-46px); }
+	to { transform: translateY(0); }
+}
+.stm-painting--sea.is-lit .stm-painting__shimmer {
+	animation: stm-shimmer 1.35s ease-in-out infinite alternate;
+}
+.stm-moon.is-bobbing {
+	animation: stm-bob var(--bob-t, 2.7s) ease-in-out infinite alternate;
+}
+@keyframes stm-bob {
+	from { translate: 0 calc(var(--bob, 6px) * 0.55); rotate: -5deg; }
+	to { translate: 0 calc(var(--bob, 6px) * -0.55); rotate: 5deg; }
+}
+
+/* an empty moon-hollow: only its rim shows, so it reads as a place to hang the moon */
+.stm-socket {
+	opacity: 0.9;
+}
+
+/* a hidden tab pauses everything that moves */
+.stm-tab-hidden .stm-art *,
+.stm-tab-hidden .stm-swell *,
+.stm-tab-hidden .stm-fx,
+.stm-tab-hidden .stm-fx *,
+.stm-tab-hidden .stm-moon {
+	animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stm-art *,
+	.stm-swell *,
+	.stm-moon.is-bobbing {
+		animation: none !important;
+		transition: none !important;
+	}
+	.stm-moon.is-bobbing {
+		translate: none;
+		rotate: none;
+	}
+	/* flakes sit where they would have been, bubbles stay low, the windows are simply on */
+	.stm-painting.is-lit .snow-flake {
+		opacity: var(--o);
+		transform: translate(0, calc(var(--y0) + 12px));
+	}
+	.stm-painting.is-lit .dune-grain {
+		opacity: 0.5;
+		transform: translateX(160px);
+	}
+	.stm-painting.is-lit .dune-grain:nth-child(2n) {
+		transform: translateX(420px);
+	}
+	.stm-painting.is-lit .dune-grain:nth-child(3n) {
+		transform: translateX(700px);
+	}
+	.stm-painting.is-lit .aqua-bubble {
+		opacity: 0.7;
+		transform: translateY(-60px);
+	}
+	.stm-painting.is-lit .aqua-bubble:nth-child(2n) {
+		transform: translateY(-190px);
+	}
+	.stm-painting.is-lit .aqua-bubble:nth-child(3n) {
+		transform: translateY(-330px);
+	}
+	.stm-painting.is-lit .stm-swell__row img {
+		transform: none;
+	}
+	.stm-painting.is-lit .dune-shimmer > rect {
+		transform: translateX(540px) skewX(-18deg);
+	}
+	.stm-painting.is-lit .dune-glint {
+		opacity: 0.4;
+	}
+}

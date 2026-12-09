@@ -1,0 +1,314 @@
+/* Steal the Moon v4: page-wide weather for each painting. Each layer is position: fixed, never takes a pointer,
+   never moves layout, and animates only transform and opacity. [data-in='true'] is the "moon is in the painting"
+   state; flipping it back is the exit (water drains, snow thins out). A thin hole is cut around the moon so the
+   text it lights stays readable. */
+
+.stm-fx {
+	position: fixed;
+	inset: 0;
+	pointer-events: none;
+	overflow: hidden;
+	contain: layout paint;
+	-webkit-mask-image: radial-gradient(circle var(--moon-r, 220px) at var(--moon-vx, -999px) var(--moon-vy, -999px), rgb(0 0 0 / 0.3) 0, rgb(0 0 0 / 0.55) 40%, #000 100%);
+	mask-image: radial-gradient(circle var(--moon-r, 220px) at var(--moon-vx, -999px) var(--moon-vy, -999px), rgb(0 0 0 / 0.3) 0, rgb(0 0 0 / 0.55) 40%, #000 100%);
+}
+.stm-fx > *,
+.fx-snow__veil,
+.fx-snow__drift,
+.fx-dunes__tint,
+.fx-dunes__haze,
+.fx-city__glow,
+.fx-city__floor,
+.fx-aqua__tint {
+	position: absolute;
+	inset: 0;
+}
+
+/* the blackout takes on the colour of the world the moon is in */
+.stm-night {
+	transition: opacity 600ms ease, background-color 1.4s ease;
+}
+.stm-night[data-world='sea'] { background-color: rgb(1 9 20 / 0.94); }
+.stm-night[data-world='snow'] { background-color: rgb(3 8 22 / 0.94); }
+.stm-night[data-world='dunes'] { background-color: rgb(14 6 8 / 0.94); }
+.stm-night[data-world='city'] { background-color: rgb(8 2 18 / 0.94); }
+.stm-night[data-world='aquarium'] { background-color: rgb(1 12 18 / 0.94); }
+.stm-night.is-alarm[data-world] { background-color: rgb(40 0 0 / 0.9); }
+
+/* ---- sea: water fills the screen from the bottom, bubbles rise, the surface ripples ---- */
+.fx-sea {
+	position: absolute;
+	inset: 0;
+	transform: translate3d(0, calc(100% + 90px), 0);
+	transition: transform 2.8s cubic-bezier(0.5, 0, 0.7, 0.4);
+	will-change: transform;
+}
+.stm-fx[data-in='true'] .fx-sea {
+	transform: translate3d(0, 44%, 0);
+	transition: transform 3.4s cubic-bezier(0.25, 0.7, 0.3, 1);
+}
+.fx-sea__surface {
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: -79px;
+	height: 80px;
+	overflow: hidden;
+}
+.fx-sea__wave {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 200%;
+	height: 100%;
+	animation: fx-wave 7s linear infinite;
+}
+.fx-sea__wave--back {
+	animation-duration: 11s;
+	animation-direction: reverse;
+}
+.fx-sea__wave--back path {
+	fill: rgb(70 190 215 / 0.2);
+}
+.fx-sea__wave--front path {
+	fill: rgb(26 128 158 / 0.36);
+}
+@keyframes fx-wave {
+	to { transform: translate3d(-50%, 0, 0); }
+}
+.fx-sea__body {
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(rgb(26 128 158 / 0.36), rgb(8 60 104 / 0.5) 45%, rgb(2 26 60 / 0.62));
+}
+.fx-sea__caustic,
+.fx-aqua__caustic {
+	position: absolute;
+	inset: 0;
+	background-size: 560px 560px;
+	mix-blend-mode: screen;
+	opacity: 0.18;
+}
+.fx-sea__caustic {
+	inset: -560px 0 0 -560px;
+	animation: fx-drift-a 26s linear infinite;
+}
+@keyframes fx-drift-a {
+	to { transform: translate3d(560px, 560px, 0); }
+}
+@keyframes fx-drift-b {
+	to { transform: translate3d(-560px, 560px, 0); }
+}
+.fx-bubble {
+	position: absolute;
+	bottom: 2%;
+	border-radius: 50%;
+	border: 1.5px solid rgb(225 250 255 / 0.65);
+	background: radial-gradient(circle at 30% 28%, rgb(255 255 255 / 0.5), rgb(200 240 255 / 0.08) 55%);
+	opacity: 0;
+	animation: fx-bubble var(--dur) ease-in infinite;
+	animation-delay: var(--d);
+}
+@keyframes fx-bubble {
+	0% { transform: translate3d(0, 0, 0); opacity: 0; }
+	12% { opacity: 0.9; }
+	80% { opacity: 0.7; }
+	100% { transform: translate3d(var(--sx), -52vh, 0); opacity: 0; }
+}
+.fx-bubble--tall {
+	bottom: -4%;
+}
+.fx-bubble--tall {
+	animation-name: fx-bubble-tall;
+}
+@keyframes fx-bubble-tall {
+	0% { transform: translate3d(0, 0, 0); opacity: 0; }
+	10% { opacity: 0.85; }
+	85% { opacity: 0.6; }
+	100% { transform: translate3d(var(--sx), -112vh, 0); opacity: 0; }
+}
+
+/* ---- snow: soft white at the edges, flakes falling at the sides, a little drift at the bottom ---- */
+.fx-snow__veil {
+	background:
+		linear-gradient(90deg, rgb(205 225 255 / 0.3), transparent 13%, transparent 87%, rgb(205 225 255 / 0.3)),
+		linear-gradient(to bottom, rgb(205 225 255 / 0.12), transparent 12%);
+	opacity: 0;
+	transition: opacity 2.2s ease;
+}
+.fx-snow__drift {
+	top: auto;
+	height: 10vh;
+	background: radial-gradient(75% 100% at 50% 100%, rgb(235 244 255 / 0.5), rgb(190 215 245 / 0.18) 55%, transparent);
+	transform: translate3d(0, 100%, 0);
+	transition: transform 4s ease-out;
+}
+.stm-fx[data-in='true'] .fx-snow__veil {
+	opacity: 1;
+}
+.stm-fx[data-in='true'] .fx-snow__drift {
+	transform: translate3d(0, 20%, 0);
+}
+.fx-flake {
+	position: absolute;
+	top: -2vh;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 0 6px rgb(255 255 255 / 0.7);
+	opacity: 0;
+	animation: fx-flake var(--dur) linear infinite;
+	animation-delay: var(--d);
+}
+.stm-fx--snow:not([data-in='true']) .fx-flake {
+	animation-play-state: paused;
+	visibility: hidden;
+}
+@keyframes fx-flake {
+	0% { transform: translate3d(0, 0, 0); opacity: 0; }
+	8% { opacity: var(--o); }
+	92% { opacity: var(--o); }
+	100% { transform: translate3d(var(--dx), 106vh, 0); opacity: 0; }
+}
+
+/* ---- dunes: warm blowing haze, sand streaking across ---- */
+.fx-dunes__tint {
+	background:
+		radial-gradient(120% 70% at 50% 108%, rgb(235 150 80 / 0.34), transparent 70%),
+		linear-gradient(90deg, rgb(225 140 80 / 0.16), transparent 20%, transparent 80%, rgb(225 140 80 / 0.16));
+	opacity: 0;
+	transition: opacity 2.4s ease;
+}
+.stm-fx[data-in='true'] .fx-dunes__tint {
+	opacity: 1;
+}
+.fx-dunes__haze {
+	left: 0;
+	right: auto;
+	width: calc(100% + 1200px);
+	background-size: 1200px 100%;
+	background-repeat: repeat-x;
+	opacity: 0;
+	transition: opacity 2.2s ease;
+	animation: fx-haze 38s linear infinite;
+}
+.fx-dunes__haze--b {
+	top: 30%;
+	background-position: 400px 0;
+	animation-duration: 24s;
+	animation-direction: normal;
+}
+.stm-fx[data-in='true'] .fx-dunes__haze--a {
+	opacity: 0.34;
+}
+.stm-fx[data-in='true'] .fx-dunes__haze--b {
+	opacity: 0.26;
+}
+@keyframes fx-haze {
+	to { transform: translate3d(-1200px, 0, 0); }
+}
+.fx-grain {
+	position: absolute;
+	left: -140px;
+	height: 1.5px;
+	border-radius: 2px;
+	background: linear-gradient(90deg, transparent, rgb(255 224 170 / 0.9), transparent);
+	opacity: 0;
+	animation: fx-grain var(--dur) linear infinite;
+	animation-delay: var(--d);
+}
+.stm-fx--dunes:not([data-in='true']) .fx-grain {
+	visibility: hidden;
+}
+@keyframes fx-grain {
+	0% { transform: translate3d(0, 0, 0); opacity: 0; }
+	12% { opacity: var(--o); }
+	88% { opacity: var(--o); }
+	100% { transform: translate3d(calc(100vw + 300px), 28px, 0); opacity: 0; }
+}
+
+/* ---- night city: neon glow along the edges ---- */
+.fx-city__glow,
+.fx-city__floor {
+	opacity: 0;
+	transition: opacity 1.8s ease 0.3s;
+}
+.fx-city__glow--a {
+	box-shadow: inset 34px 0 70px -26px rgb(255 56 170 / 0.55), inset 0 34px 80px -40px rgb(150 70 255 / 0.4);
+}
+.fx-city__glow--b {
+	box-shadow: inset -34px 0 70px -26px rgb(60 224 255 / 0.5), inset 0 -34px 80px -26px rgb(255 56 170 / 0.4);
+}
+.fx-city__floor {
+	top: auto;
+	height: 22vh;
+	background: linear-gradient(to top, rgb(255 80 180 / 0.2), transparent);
+}
+.stm-fx[data-in='true'] .fx-city__glow,
+.stm-fx[data-in='true'] .fx-city__floor {
+	opacity: 1;
+}
+.stm-fx[data-in='true'] .fx-city__glow--a {
+	animation: fx-neon 4.2s ease-in-out 2s infinite;
+}
+.stm-fx[data-in='true'] .fx-city__glow--b {
+	animation: fx-neon 5.1s ease-in-out 3s infinite;
+}
+@keyframes fx-neon {
+	0%, 100% { opacity: 1; }
+	40% { opacity: 0.8; }
+	46% { opacity: 1; }
+	48% { opacity: 0.55; }
+	50% { opacity: 1; }
+	52% { opacity: 0.7; }
+	54% { opacity: 1; }
+}
+
+/* ---- aquarium: caustic light drifting, bubbles rising ---- */
+.fx-aqua__tint {
+	background: linear-gradient(rgb(40 170 200 / 0.2), transparent 60%);
+	opacity: 0;
+	transition: opacity 2.2s ease;
+}
+.stm-fx[data-in='true'] .fx-aqua__tint {
+	opacity: 1;
+}
+.fx-aqua__caustic {
+	opacity: 0;
+	transition: opacity 2.2s ease;
+}
+.fx-aqua__caustic--a {
+	inset: -560px 0 0 -560px;
+	animation: fx-drift-a 30s linear infinite;
+}
+.fx-aqua__caustic--b {
+	inset: -560px -560px 0 0;
+	background-size: 700px 700px;
+	animation: fx-drift-b 38s linear infinite;
+}
+.stm-fx[data-in='true'] .fx-aqua__caustic {
+	opacity: 0.2;
+}
+.stm-fx--aquarium:not([data-in='true']) .fx-bubble {
+	visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.stm-fx *,
+	.stm-night {
+		animation: none !important;
+		transition: none !important;
+	}
+	/* a still, gentle version: water at rest, snow veil, haze, neon edge, caustics; no particles */
+	.stm-fx .fx-bubble,
+	.stm-fx .fx-flake,
+	.stm-fx .fx-grain {
+		display: none;
+	}
+	.stm-fx[data-in='true'] .fx-sea {
+		transform: translate3d(0, 62%, 0);
+	}
+	.fx-sea__caustic,
+	.fx-aqua__caustic {
+		transform: none;
+	}
+}

@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as sfx from './sound';
+import PageFX from './PageFX';
+import { AquariumArt, CityArt, DunesArt, SeaSwell, SnowArt } from './worlds';
 import './steal-the-moon.css';
 
 // Steal the Moon v3. The museum after hours. A guard walks the room with a torch; the only other light is the
@@ -31,22 +33,39 @@ type Pose = keyof typeof POSE;
 const TORCH = { rx: 0.1, ry: 0.19, hit: 0.62 };
 const BEAM_FROM = { x: 1.14, y: 0.8 }; // the guard stands just out of shot, on the right
 
-type PlaceId = 'sea' | 'roof' | 'saturn';
+type PlaceId = 'sea' | 'roof' | 'saturn' | 'snow' | 'dunes' | 'city' | 'aquarium';
 type Find = PlaceId | 'egg';
+type WorldId = 'sea' | 'snow' | 'dunes' | 'city' | 'aquarium'; // paintings that change the whole page
+const WORLDS: WorldId[] = ['sea', 'snow', 'dunes', 'city', 'aquarium'];
 const PLACES: {
 	id: PlaceId;
 	title: string;
-	img: string;
+	img?: string; // the painted ones are pictures; the newer ones are drawn in code (worlds.tsx)
 	ratio: number;
 	spot: { x: number; y: number };
 	size: number; // moon diameter, fraction of the painting width
 	line: string;
 }[] = [
-	{ id: 'sea', title: 'Night sea', img: 'paint-sea.webp', ratio: 900 / 507, spot: { x: 0.76, y: 0.2 }, size: 0.11, line: 'The sea calms down under it.' },
+	{ id: 'sea', title: 'Night sea', img: 'paint-sea.webp', ratio: 900 / 507, spot: { x: 0.64, y: 0.6 }, size: 0.11, line: 'The sea stands up to look at it. The moon rides the swell.' },
 	{ id: 'roof', title: 'Rooftops', img: 'paint-roof.webp', ratio: 900 / 874, spot: { x: 0.62, y: 0.22 }, size: 0.14, line: 'Somebody on those roofs has been waiting for this.' },
 	{ id: 'saturn', title: 'Saturn', img: 'paint-saturn.webp', ratio: 532 / 428, spot: { x: 0.5, y: 0.5 }, size: 0.09, line: 'It found itself a new orbit.' },
+	{ id: 'snow', title: 'Snow forest', ratio: 900 / 700, spot: { x: 0.72, y: 0.2 }, size: 0.1, line: 'Snow starts to fall and the pines light up like they were waiting.' },
+	{ id: 'dunes', title: 'Dunes', ratio: 900 / 560, spot: { x: 0.28, y: 0.24 }, size: 0.1, line: 'The sand starts to move and one dune is showing off.' },
+	{ id: 'city', title: 'Night city', ratio: 800 / 640, spot: { x: 0.7, y: 0.22 }, size: 0.12, line: 'Every window in the city wakes up, one by one.' },
+	{ id: 'aquarium', title: 'Aquarium', ratio: 800 / 600, spot: { x: 0.5, y: 0.2 }, size: 0.12, line: 'Every fish in the tank swims over to look.' },
 ];
-const FINDS: Find[] = ['sea', 'roof', 'saturn', 'egg'];
+const FINDS: Find[] = ['sea', 'roof', 'saturn', 'snow', 'dunes', 'city', 'aquarium', 'egg'];
+const SEA_SRC = `${BASE}/paint-sea.webp`;
+const ART = { snow: SnowArt, dunes: DunesArt, city: CityArt, aquarium: AquariumArt } as const;
+const WORLD_LABEL: Record<PlaceId, string> = {
+	sea: 'the sea painting: waves rise and the moon rides them',
+	roof: 'the rooftops painting',
+	saturn: 'the Saturn painting',
+	snow: 'the snow forest: snow falls and the pines glow',
+	dunes: 'the dunes: sand drifts and a dune shimmers',
+	city: 'the night city: the windows light up one by one',
+	aquarium: 'the aquarium: the fish swim to the moon and bubbles rise',
+};
 const THEME = 'Some things are more beautiful when they don’t belong to us.';
 const START_LINE = 'A guard walks this room with a torch. Take the moon while he is away, and keep it out of his light.';
 const ESCAPE_LINES = [
@@ -175,7 +194,7 @@ function makeRound(level: number, rest?: number): Leg[] {
 export default function StealTheMoon() {
 	const sceneRef = useRef<HTMLDivElement>(null);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
-	const slotRefs = useRef<Record<PlaceId, HTMLDivElement | null>>({ sea: null, roof: null, saturn: null });
+	const slotRefs = useRef<Record<PlaceId, HTMLDivElement | null>>({ sea: null, roof: null, saturn: null, snow: null, dunes: null, city: null, aquarium: null });
 	const manRef = useRef<HTMLDivElement>(null);
 	const beamRef = useRef<HTMLDivElement>(null);
 	const nightRef = useRef<HTMLDivElement>(null);
@@ -203,6 +222,7 @@ export default function StealTheMoon() {
 	const [announce, setAnnounce] = useState('');
 	const [sound, setSoundState] = useState(true);
 	const reduced = useRef(false);
+	const [reducedMo, setReducedMo] = useState(false);
 	const drag = useRef<{ id: number; dx: number; dy: number; from: Mode } | null>(null);
 	const lastPointer = useRef<Pt>({ x: 0, y: 0 });
 	const rippleAt = useRef(0);
@@ -259,6 +279,9 @@ export default function StealTheMoon() {
 	const away = mode !== 'home' && mode !== 'pull'; // the garden has lost its moon, and the lights are out
 	const posRef = useRef(centre);
 	posRef.current = centre;
+	// the painting the moon hangs in, if that painting changes the whole page
+	const activeWorld: WorldId | null = mode === 'placed' && placed && (WORLDS as string[]).includes(placed) ? (placed as WorldId) : null;
+	const worldReach = activeWorld && slots[activeWorld] ? slots[activeWorld]!.w * 0.95 : 0; // the painting glows as a whole
 
 	// ---- measure the scene and the paintings (page coordinates) -------------------------------------
 	const measure = useCallback(() => {
@@ -276,7 +299,14 @@ export default function StealTheMoon() {
 	}, []);
 	useLayoutEffect(() => {
 		setMounted(true);
-		reduced.current = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const mq = matchMedia('(prefers-reduced-motion: reduce)');
+		reduced.current = mq.matches;
+		setReducedMo(mq.matches);
+		const onMq = () => {
+			reduced.current = mq.matches;
+			setReducedMo(mq.matches);
+		};
+		mq.addEventListener('change', onMq);
 		setSoundState(sfx.loadSoundPref());
 		measure();
 		const ro = new ResizeObserver(measure);
@@ -288,12 +318,26 @@ export default function StealTheMoon() {
 		const wake = () => sfx.unlock();
 		window.addEventListener('pointerdown', wake);
 		window.addEventListener('keydown', wake);
+		// a hidden tab pauses every animation of the paintings and the page weather, and quiets the painting's sound
+		const root = document.documentElement;
+		const vis = () => {
+			root.classList.toggle('stm-tab-hidden', document.hidden);
+			if (document.hidden) sfx.stopWorld();
+		};
+		document.addEventListener('visibilitychange', vis);
+		const leave = () => sfx.stopWorld();
+		window.addEventListener('pagehide', leave);
 		return () => {
 			ro.disconnect();
 			window.removeEventListener('resize', measure);
 			window.removeEventListener('load', measure);
 			window.removeEventListener('pointerdown', wake);
 			window.removeEventListener('keydown', wake);
+			mq.removeEventListener('change', onMq);
+			document.removeEventListener('visibilitychange', vis);
+			window.removeEventListener('pagehide', leave);
+			root.classList.remove('stm-tab-hidden');
+			sfx.stopWorld();
 		};
 	}, [measure]);
 
@@ -510,7 +554,7 @@ export default function StealTheMoon() {
 				vy = m.y - window.scrollY;
 			root.style.setProperty('--moon-vx', `${vx.toFixed(1)}px`);
 			root.style.setProperty('--moon-vy', `${vy.toFixed(1)}px`);
-			root.style.setProperty('--moon-r', `${Math.max(190, dNow * 6).toFixed(0)}px`);
+			root.style.setProperty('--moon-r', `${Math.max(190, dNow * 6, worldReach).toFixed(0)}px`);
 			root.style.setProperty('--moon-glow', away && mode !== 'hatching' ? '0.16' : '0');
 			for (const el of lit) {
 				const r = el.getBoundingClientRect();
@@ -534,12 +578,18 @@ export default function StealTheMoon() {
 			window.removeEventListener('scroll', queue);
 			window.removeEventListener('resize', queue);
 		};
-	}, [mode, pos, orbit, away, dNow, scene.x, scene.y, scene.w, scene.h]); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [mode, pos, orbit, away, dNow, worldReach, scene.x, scene.y, scene.w, scene.h]); // eslint-disable-line react-hooks/exhaustive-deps
 
 	useEffect(() => {
 		document.documentElement.classList.toggle('moon-stolen', away);
 		return () => document.documentElement.classList.remove('moon-stolen');
 	}, [away]);
+
+	// each painting has its own small sound; it starts with the moon and fades the moment the moon leaves
+	useEffect(() => {
+		if (activeWorld) sfx.world(activeWorld);
+		else sfx.stopWorld();
+	}, [activeWorld]);
 
 	// ---- small things -------------------------------------------------------------------------------
 	const addFind = useCallback((f: Find) => setFound((x) => (x.includes(f) ? x : [...x, f])), []);
@@ -824,20 +874,25 @@ export default function StealTheMoon() {
 	const angle = (Math.atan2(pullV.y, pullV.x) * 180) / Math.PI;
 	const showMoon = mode !== 'home' && !(hatch && hatch.phase !== 'after');
 	const canPutBack = away && mode !== 'gliding' && mode !== 'hatching';
+	// the moon rides the swell in the sea and floats in the tank; reduced motion keeps it still (also in CSS)
+	const bobbing = !reducedMo && (activeWorld === 'sea' || activeWorld === 'aquarium');
 
 	const moon = mounted
 		? createPortal(
 				<div className="stm-layer">
-					<div ref={nightRef} className={`stm-night${away ? ' is-on' : ''}${alarmOn ? ' is-alarm' : ''}`} aria-hidden="true" />
+					<div ref={nightRef} className={`stm-night${away ? ' is-on' : ''}${alarmOn ? ' is-alarm' : ''}`} data-world={activeWorld ?? undefined} aria-hidden="true" />
+					<PageFX active={activeWorld} />
 					<button
 						type="button"
-						className={`stm-moon${mode === 'drag' || mode === 'pull' ? ' is-dragging' : ''}${away ? ' is-gone' : ''}${settling ? ' is-settling' : ''}`}
+						className={`stm-moon${mode === 'drag' || mode === 'pull' ? ' is-dragging' : ''}${away ? ' is-gone' : ''}${settling ? ' is-settling' : ''}${bobbing ? ' is-bobbing' : ''}`}
+						data-world={activeWorld ?? undefined}
 						style={{
 							left: centre.x - dNow / 2,
 							top: centre.y - dNow / 2,
 							width: dNow,
 							height: dNow,
 							opacity: showMoon ? (placed === 'saturn' ? 0.75 + 0.25 * Math.sin(orbit) : 1) : 0,
+							...(bobbing ? ({ '--bob': `${(dNow * (activeWorld === 'sea' ? 0.34 : 0.16)).toFixed(1)}px`, '--bob-t': activeWorld === 'sea' ? '2.7s' : '3.6s' } as React.CSSProperties) : null),
 						}}
 						aria-label="The moon, in a painting in a museum at night. A guard with a torch walks the room. Drag the moon out of the painting and out of the room, or press an arrow key. Enter or Escape puts it back."
 						onPointerDown={startDrag}
@@ -965,32 +1020,45 @@ export default function StealTheMoon() {
 
 			<div className="stm-wall">
 				<p className="stm-wall__label">Elsewhere in the gallery</p>
-				<div className="stm-wall__row">
-					{PLACES.map((p) => (
-						<figure key={p.id} className={`stm-painting stm-painting--${p.id}${placed === p.id ? ' is-lit' : ''}`}>
-							<div className="stm-painting__frame">
-								<div
-									ref={(el) => {
-										slotRefs.current[p.id] = el;
-									}}
-									className="stm-painting__canvas"
-									style={{ aspectRatio: `${p.ratio}` }}
-								>
-									<img src={`${BASE}/${p.img}`} alt={p.title} draggable={false} />
-									{p.id === 'sea' && <span className="stm-painting__shimmer" aria-hidden="true" />}
-									{p.id === 'roof' && <span className="stm-painting__windows" aria-hidden="true" />}
-								</div>
-							</div>
-							<figcaption>{found.includes(p.id) ? p.title : ' '}</figcaption>
-						</figure>
-					))}
-				</div>
+				{[PLACES.slice(0, 3), PLACES.slice(3)].map((row, ri) => (
+					<div key={ri} className={`stm-wall__row${ri ? ' stm-wall__row--b' : ''}`}>
+						{row.map((p) => {
+							const Art = p.id in ART ? ART[p.id as keyof typeof ART] : null;
+							return (
+								<figure key={p.id} className={`stm-painting stm-painting--${p.id}${placed === p.id && mode === 'placed' ? ' is-lit' : ''}`}>
+									<div className="stm-painting__frame">
+										<div
+											ref={(el) => {
+												slotRefs.current[p.id] = el;
+											}}
+											className="stm-painting__canvas"
+											style={{ aspectRatio: `${p.ratio}` }}
+										>
+											{Art ? (
+												<Art />
+											) : (
+												<img src={`${BASE}/${p.img}`} alt={p.title} draggable={false} />
+											)}
+											{p.id === 'sea' && <SeaSwell src={SEA_SRC} />}
+											{p.id === 'sea' && <span className="stm-painting__shimmer" aria-hidden="true" />}
+											{p.id === 'roof' && <span className="stm-painting__windows" aria-hidden="true" />}
+										</div>
+									</div>
+									<figcaption>{found.includes(p.id) ? p.title : ' '}</figcaption>
+									<span className="sr-only">Hang the moon here: {WORLD_LABEL[p.id]}.</span>
+								</figure>
+							);
+						})}
+					</div>
+				))}
 				<p className="stm-found">
-					<span className="sr-only">Found {found.length} of 4. </span>
+					<span className="sr-only">
+						Found {found.length} of {FINDS.length}.{' '}
+					</span>
 					{FINDS.map((f) => (
 						<span key={f} className={`stm-found__dot${found.includes(f) ? ' is-found' : ''}`} aria-hidden="true" />
 					))}
-					<span aria-hidden="true">{found.length === 4 ? 'All four. He is impressed.' : `${found.length} of 4 found`}</span>
+					<span aria-hidden="true">{found.length === FINDS.length ? 'All eight. He is impressed.' : `${found.length} of ${FINDS.length} found`}</span>
 				</p>
 			</div>
 
