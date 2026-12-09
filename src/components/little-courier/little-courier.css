@@ -311,6 +311,9 @@
 	.lc-search { flex: 1; }
 	.lc-search input { width: 100%; }
 	.lc-search kbd { display: none; }
+}
+/* the toast sits centred and can reach the corner light on narrower screens: lift it above */
+@media (max-width: 800px) {
 	.lc-toastzone.is-raised { bottom: 3.75rem; }
 }
 @media (prefers-reduced-motion: reduce) {

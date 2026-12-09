@@ -79,6 +79,7 @@ export class Desk {
 	private act = 0; // every new action bumps this; an older one stops where it is
 	private running = 0; // the act that owns him right now (0: free, negative: cannot be interrupted)
 	private raf = 0;
+	private abort: (() => void) | null = null; // tidy-up for the frame loop that is running
 	private timers = new Set<number>();
 	private waits = new Map<number, (ok: boolean) => void>();
 	private hidden = false;
@@ -100,8 +101,8 @@ export class Desk {
 	}
 
 	destroy() {
+		this.stopCurrent();
 		this.act++;
-		cancelAnimationFrame(this.raf);
 		clearInterval(this.idle);
 		this.clearTimers();
 	}
@@ -184,7 +185,11 @@ export class Desk {
 			requestAnimationFrame(() => el.remove());
 			this.nod();
 		};
-		a.oncancel = () => el.remove();
+		// cut short: the letter still counts as delivered, so the tray count stays right
+		a.oncancel = () => {
+			el.remove();
+			onLanded();
+		};
 	}
 
 	// The same thing was copied again: the top letter shuffles and he nods. No new letter.
@@ -209,9 +214,13 @@ export class Desk {
 			[{ transform: 'translateY(0)' }, { transform: 'translateY(-6%)', offset: 0.3, easing: 'ease-in' }, { transform: 'translateY(0)', offset: 0.55 }, { transform: 'translateY(0)' }],
 			{ duration: 950, easing: 'ease-out' }
 		);
-		this.wait(950, my).then((ok) => {
+		this.wait(950, my).then(async (ok) => {
 			if (!ok) return;
 			this.setPose('stand');
+			this.els.courier.classList.remove('is-busy');
+			// caught out on a stroll: back to his spot, facing the tray
+			if (Math.abs(this.x) > 2 && !(await this.walk(0, my))) return;
+			if (!(await this.turnTo(1, my))) return;
 			this.end(my);
 		});
 	}
@@ -220,6 +229,8 @@ export class Desk {
 	async hide(instant = false) {
 		const my = this.begin(true);
 		this.wake(true);
+		this.setPose('stand'); // he may have been holding a letter up
+		this.applyBody();
 		const g = geometry(this.els.desk);
 		const target = g.tx - g.home;
 		if (instant || this.reduced) {
@@ -241,6 +252,7 @@ export class Desk {
 	// Visible mode: he springs out of the tray and lands on his spot.
 	async show(instant = false) {
 		const my = this.begin(true);
+		this.setPose('stand');
 		const g = geometry(this.els.desk);
 		const from = g.tx - g.home;
 		if (instant || this.reduced || !this.hidden) {
@@ -382,12 +394,12 @@ export class Desk {
 		return new Promise((resolve) => {
 			const t0 = performance.now();
 			let shown = 0;
+			this.onAbort(() => {
+				this.stopWalking();
+				resolve(false);
+			});
 			const frame = (now: number) => {
-				if (this.act !== my) {
-					this.stopWalking();
-					resolve(false);
-					return;
-				}
+				if (this.act !== my) return resolve(false);
 				const e = now - t0;
 				let j = 0;
 				while (j + 1 < keys.length && keys[j + 1].t <= e) j++;
@@ -406,6 +418,7 @@ export class Desk {
 				this.applyX();
 				this.applyBody(dir * LEAN * ramp, sy);
 				if (e >= end) {
+					this.abort = null;
 					this.x = to;
 					this.applyX();
 					this.stopWalking();
@@ -414,7 +427,6 @@ export class Desk {
 				}
 				this.raf = requestAnimationFrame(frame);
 			};
-			cancelAnimationFrame(this.raf);
 			this.raf = requestAnimationFrame(frame);
 		});
 	}
@@ -458,18 +470,20 @@ export class Desk {
 		const from = this.face;
 		return new Promise((resolve) => {
 			const t0 = performance.now();
+			// cut short: he finishes the turn at once, so he never stays squeezed edge-on
+			this.onAbort(() => {
+				this.face = f;
+				this.applyBody();
+				resolve(false);
+			});
 			const frame = (now: number) => {
-				if (this.act !== my) {
-					this.face = f;
-					this.applyBody();
-					resolve(false);
-					return;
-				}
+				if (this.act !== my) return resolve(false);
 				const u = clamp((now - t0) / 170, 0, 1);
 				let sx = from * Math.cos(Math.PI * smooth(u));
 				if (Math.abs(sx) < 0.06) sx = 0.06 * (u < 0.5 ? from : f);
 				this.applyBody(0, 1, sx);
 				if (u >= 1) {
+					this.abort = null;
 					this.face = f;
 					this.applyBody();
 					resolve(true);
@@ -477,7 +491,6 @@ export class Desk {
 				}
 				this.raf = requestAnimationFrame(frame);
 			};
-			cancelAnimationFrame(this.raf);
 			this.raf = requestAnimationFrame(frame);
 		});
 	}
@@ -500,12 +513,16 @@ export class Desk {
 		c.classList.add('is-busy');
 		return new Promise((resolve) => {
 			const t0 = performance.now();
+			// cut short in mid-air (the mode was switched again): he is set back on his spot
+			this.onAbort(() => {
+				c.classList.remove('is-busy', 'in-tray');
+				dive.style.transform = '';
+				this.x = 0;
+				this.applyX();
+				resolve(false);
+			});
 			const frame = (now: number) => {
-				if (this.act !== my) {
-					c.classList.remove('is-busy');
-					resolve(false);
-					return;
-				}
+				if (this.act !== my) return resolve(false);
 				const p = clamp((now - t0) / HOP_MS, 0, 1);
 				// u runs along the path from the floor end (0) to the tray end (1); coming out plays it backwards
 				const u = out ? 1 - p : p;
@@ -527,6 +544,7 @@ export class Desk {
 				if (!out && -y >= rim) c.classList.add('in-tray');
 				if (out && -y >= rim) c.classList.remove('in-tray');
 				if (p >= 1) {
+					this.abort = null;
 					c.classList.remove('is-busy');
 					if (out) c.classList.remove('in-tray');
 					resolve(true);
@@ -534,15 +552,29 @@ export class Desk {
 				}
 				this.raf = requestAnimationFrame(frame);
 			};
-			cancelAnimationFrame(this.raf);
 			this.raf = requestAnimationFrame(frame);
 		});
 	}
 
 	// ---- plumbing ---------------------------------------------------------------------------
 
+	// The frame loop that is running now (walk, turn or hop) leaves its tidy-up here, so whatever
+	// starts next can stop it cleanly first.
+	private onAbort(fn: () => void) {
+		this.abort = fn;
+	}
+
+	// Stop the current frame loop and tidy up after it: pose, lean, classes, and its promise.
+	private stopCurrent() {
+		cancelAnimationFrame(this.raf);
+		const fn = this.abort;
+		this.abort = null;
+		fn?.();
+	}
+
 	// Start an action. `exclusive` actions (hide/show) cannot be interrupted by idle life.
 	private begin(exclusive = false) {
+		this.stopCurrent();
 		const my = ++this.act;
 		this.running = exclusive ? -my : my;
 		this.clearTimers();

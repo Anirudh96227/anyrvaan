@@ -34,7 +34,12 @@ const SAMPLES: { label: string; text: string; swatch?: string }[] = [
 	{ label: '#2C4FD1', text: '#2C4FD1', swatch: '#2c4fd1' },
 ];
 
-type Toast = { id: number; text: string; undo?: Letter[] };
+// What Undo puts back: only the letters that were removed, each with the place it had.
+type Removed = { letter: Letter; at: number }[];
+type Toast = { id: number; text: string; undo?: Removed };
+const sameContent = (a: Letter, b: Letter) => a.kind === b.kind && a.text === b.text && a.img === b.img;
+const removedFrom = (list: Letter[], gone: (l: Letter) => boolean): Removed =>
+	list.flatMap((letter, at) => (gone(letter) ? [{ letter, at }] : []));
 
 const editable = (t: EventTarget | null) =>
 	!!(t as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
@@ -116,7 +121,7 @@ export default function LittleCourier() {
 		setSay('');
 		requestAnimationFrame(() => setSay(text));
 	};
-	const notice = (text: string, undo?: Letter[]) => {
+	const notice = (text: string, undo?: Removed) => {
 		toastAt.current = Date.now();
 		setToast({ id: toastAt.current, text, undo });
 		after('toast', undo ? 7000 : 4500, () => setToast(null));
@@ -230,8 +235,9 @@ export default function LittleCourier() {
 	const copyBack = async (l: Letter) => {
 		try {
 			if (l.kind === 'image' && l.img) {
-				const png = await toPng(l.img);
-				await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+				// hand the clipboard a promise and write straight away: Safari drops the click's
+				// permission if the page waits for the PNG before it calls write()
+				await navigator.clipboard.write([new ClipboardItem({ 'image/png': toPng(l.img) })]);
 			} else await writeText(l.text ?? '');
 			setCopied(l.id);
 			after('copied', 1600, () => setCopied(null));
@@ -240,7 +246,7 @@ export default function LittleCourier() {
 		} catch {
 			notice(
 				l.kind === 'image'
-					? 'This browser would not copy the image. Right click it and copy it instead.'
+					? 'This browser would not copy the image. Right click it, or press and hold it, and copy it from there.'
 					: 'The browser blocked the clipboard. Select the text and copy it instead.'
 			);
 		}
@@ -252,7 +258,7 @@ export default function LittleCourier() {
 		const before = lettersRef.current;
 		const at = rowButtons().findIndex((b) => b.dataset.id === id);
 		commit(before.filter((l) => l.id !== id));
-		notice('Letter deleted.', before);
+		notice('Letter deleted.', removedFrom(before, (l) => l.id === id));
 		// keep the keyboard in the list: the next letter, or the one above, or the heading
 		requestAnimationFrame(() => {
 			const rows = rowButtons();
@@ -278,25 +284,40 @@ export default function LittleCourier() {
 		const n = before.length - keep.length;
 		if (!n) return;
 		commit(keep);
-		notice(keep.length ? `Cleared ${plural(n, 'letter', 'letters')}. Pinned ones stay.` : `Cleared ${plural(n, 'letter', 'letters')}.`, before);
+		notice(
+			keep.length ? `Cleared ${plural(n, 'letter', 'letters')}. Pinned ones stay.` : `Cleared ${plural(n, 'letter', 'letters')}.`,
+			removedFrom(before, (l) => !l.pinned)
+		);
 		trayTitle.current?.focus();
 	};
 
+	// Puts back only what was removed, at its old place. Anything that changed since stays as it
+	// is now, and a letter copied again in the meantime is not added twice.
 	const undo = () => {
-		const snap = toast?.undo;
-		if (!snap) return;
-		const ids = new Set(snap.map((l) => l.id));
-		const arrived = lettersRef.current.filter((l) => !ids.has(l.id)); // came in after the snapshot
-		commit(cap([...arrived, ...snap]));
-		notice('Back in the tray.');
+		const removed = toast?.undo;
+		if (!removed) return;
+		const list = [...lettersRef.current];
+		const back = removed.filter((r) => !list.some((l) => l.id === r.letter.id || sameContent(l, r.letter)));
+		// letters saved since then went in on top, so the old places shift down by that many
+		const newer = list.filter((l) => l.at > toast!.id).length;
+		for (const r of back) list.splice(Math.min(r.at + newer, list.length), 0, r.letter);
+		commit(cap(list));
+		notice(back.length ? 'Back in the tray.' : 'Already back in the tray.');
+		// the Undo button is gone now: keep the keyboard on the letter that came back, or the tray
+		requestAnimationFrame(() => {
+			const id = back[0]?.letter.id;
+			const row = rowButtons().find((b) => b.dataset.id === id);
+			(row ?? trayTitle.current)?.focus();
+		});
 	};
 
 	// ---- modes -------------------------------------------------------------------------------
-	const switchMode = (m: Mode) => {
+	// `remote`: another tab made the change and already stored it, so it is not written back
+	const switchMode = (m: Mode, remote = false) => {
 		if (m === modeRef.current) return;
 		modeRef.current = m;
 		setMode(m);
-		storeMode(m);
+		if (!remote) storeMode(m);
 		const d = desk.current;
 		const my = ++modeAct.current;
 		const animate = !reduced.current && barSeen.current && document.visibilityState === 'visible';
@@ -415,12 +436,15 @@ export default function LittleCourier() {
 			}
 		};
 		// another tab saved something, or switched modes
+		// (key null: the site's storage was cleared, so both go back to their defaults)
 		const onStorage = (e: StorageEvent) => {
-			if (e.key === STORAGE_KEYS.letters) {
+			if (e.storageArea !== localStorage) return;
+			if (e.key === STORAGE_KEYS.letters || e.key === null) {
 				const l = loadLetters();
 				lettersRef.current = l;
 				setLetters(l);
-			} else if (e.key === STORAGE_KEYS.mode) api.current.switchMode(loadMode());
+			}
+			if (e.key === STORAGE_KEYS.mode || e.key === null) api.current.switchMode(loadMode(), true);
 		};
 		const onVis = () => updateActive();
 		document.addEventListener('copy', onCopy);
