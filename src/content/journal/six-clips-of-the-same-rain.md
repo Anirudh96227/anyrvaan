@@ -56,4 +56,4 @@ That’s what we did. H3 ran on a GPU in India, nothing was stored anywhere else
 
 Wan with 4 steps for drafts and 20 for faces. LTX’s full model when the shot needs sound. And one number I care about more than the price of a clip: the cost of every second I actually use. A cheap clip I throw away still cost money.
 
-The public clips go up on YouTube, so this page stays light and costs nothing to run. Codex built the pieces on this page, and Antigravity checked every number in it against our notes.
+The four clips I can show live on YouTube, so this page stays light and costs nothing to run. Codex built the pieces on this page, and Antigravity checked every number in it against our notes.

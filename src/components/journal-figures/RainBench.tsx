@@ -307,7 +307,7 @@ function Lineup({ visible, reduced }: Playback) {
 
 	return (
 		<Card className="rb-lineup" label="Lineup of rain clips" visible={visible} reduced={reduced}
-			caption="Wan and LTX clips will play here once they are on YouTube.">
+			caption="Press play on the Wan and LTX clips. LTX has sound.">
 			<div className="rb-lineup-grid" data-reveal={reveal}>
 				{clips.map((clip, index) => (
 					<div className="rb-clip" key={clip.id} style={{ animationDelay: `${index * 90}ms` }}>

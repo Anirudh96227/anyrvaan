@@ -35,23 +35,23 @@ export const source = {
 export const clips: Clip[] = [
 	{
 		id: 'wan-4', model: 'Wan 2.2', steps: 4, stepsLabel: '4-step', gpu: 'L40S', seconds: 192, cost: 0.11,
-		story: 'all', sound: false, public: true, poster: '/journal/rain-bench/wan-4.webp', youtube: '',
+		story: 'all', sound: false, public: true, poster: '/journal/rain-bench/wan-4.webp', youtube: 'Y_XymBoVDao',
 		notes: ['Clean umbrella opening', 'Wide, flat camera', 'Feels like stock footage'],
 	},
 	{
 		id: 'wan-20', model: 'Wan 2.2', steps: 20, stepsLabel: '20-step', gpu: 'L40S', seconds: 1485, cost: 0.82,
-		story: 'all', sound: false, public: true, poster: '/journal/rain-bench/wan-20.webp', youtube: '',
+		story: 'all', sound: false, public: true, poster: '/journal/rain-bench/wan-20.webp', youtube: 'ypB7Q8rOaG8',
 		notes: ['Low push-in, feels candid', 'Face clear, no distortion', 'Umbrella crumples for a moment'],
 		mark: 'Clearest face',
 	},
 	{
 		id: 'ltx-8', model: 'LTX-2.5', steps: 8, stepsLabel: '8-step', gpu: 'L40S', seconds: 199, cost: 0.16,
-		story: 'loose', sound: true, public: true, poster: '/journal/rain-bench/ltx-8.webp', youtube: '',
+		story: 'loose', sound: true, public: true, poster: '/journal/rain-bench/ltx-8.webp', youtube: 'R8BkFJ0pFqg',
 		notes: ['Misshapen umbrella', 'Shiny, plastic-looking coat', 'Stiff face'],
 	},
 	{
 		id: 'ltx-30', model: 'LTX-2.5', steps: 30, stepsLabel: '30-step', gpu: 'L40S', seconds: 664, cost: 0.52,
-		story: 'most', sound: true, public: true, poster: '/journal/rain-bench/ltx-30.webp', youtube: '',
+		story: 'most', sound: true, public: true, poster: '/journal/rain-bench/ltx-30.webp', youtube: 'buhF6Rgid4M',
 		notes: ['Clean umbrella with ribs', 'Turns back with a warm smile', 'Clear face'],
 	},
 	{
