@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 
 import { createPortal } from 'react-dom';
 import poseMetrics from '../steal-the-moon/poses.json';
 import './journal-figures.css';
+import { rainFigures } from './RainBench';
 
 const assets = '/lab/steal-the-moon';
 const poses = ['watch', 'look-up', 'rise-reach', 'stop', 'deadpan', 'smile-camera', 'pat', 'half-turn'] as const;
@@ -371,6 +372,7 @@ function Plate({ visible, reduced }: Playback) {
 
 const figures = new Map<string, ComponentType<Playback>>([
 	['middleman', Middleman], ['cast', Cast], ['jobs', Jobs], ['relay', Relay], ['plate', Plate],
+	...rainFigures,
 ]);
 
 export default function JournalFigures() {

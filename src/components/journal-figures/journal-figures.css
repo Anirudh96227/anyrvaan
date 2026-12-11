@@ -9,6 +9,10 @@
 .jf-slot[data-fig='jobs'] { --jf-reserve: 24.5rem; }
 .jf-slot[data-fig='relay'] { --jf-reserve: 20.5rem; }
 .jf-slot[data-fig='plate'] { --jf-reserve: calc(8.5rem + (min(100vw, 48rem) - 5.375rem) * .5625); }
+.jf-slot[data-fig='rain-source'] { --jf-reserve: calc(6rem + (min(100vw, 48rem) - 5.375rem) * .5625); }
+.jf-slot[data-fig='rain-receipt'] { --jf-reserve: 30rem; }
+.jf-slot[data-fig='rain-steps'] { --jf-reserve: calc(13rem + (min(100vw, 48rem) - 5.375rem) * .5625); }
+.jf-slot[data-fig='rain-lineup'] { --jf-reserve: 60rem; }
 
 .jf-card {
 	--jf-border: #303030;
