@@ -5,7 +5,7 @@ date: 2026-12-11
 tags: [video, wan, ltx, hunyuan, minimax, modal]
 related: [claude-and-codex-film]
 figures: true
-draft: true
+draft: false
 ---
 
 I didn’t want another video subscription. The idea was to rent a GPU for a few minutes, run open models ourselves and pay only for the seconds we used.
