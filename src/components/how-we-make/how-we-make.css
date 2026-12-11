@@ -1,0 +1,359 @@
+.hwm-track {
+	position: relative;
+}
+
+.hwm-stage {
+	--hwm-padding: clamp(20px, 4vw, 56px);
+	position: sticky;
+	top: 0;
+	width: 100%;
+	height: 100svh;
+	overflow: clip;
+	isolation: isolate;
+	container-type: size;
+}
+
+.hwm-set {
+	--hwm-scale: min(100cqw / 1280px, 100cqh / 720px);
+	--hwm-box-top: calc(100cqh - 720px * var(--hwm-scale));
+	--hwm-floor-line: calc(var(--hwm-box-top) + 640px * var(--hwm-scale));
+	--hwm-stitch: color-mix(in srgb, var(--hwm-floor) 82%, black);
+	position: absolute;
+	inset: 0;
+	isolation: isolate;
+	background: var(--hwm-wall);
+}
+
+@container (width < 700px) {
+	.hwm-set {
+		--hwm-scale: calc(100cqw / 1280px * 1.35);
+		--hwm-box-top: calc(78cqh - 720px * var(--hwm-scale));
+	}
+}
+
+.hwm-stage[style] .hwm-set {
+	--hwm-scale: inherit;
+	--hwm-box-top: inherit;
+}
+
+.hwm-ground {
+	position: absolute;
+	inset: var(--hwm-floor-line) 0 0;
+	background: var(--hwm-floor);
+}
+
+.hwm-ground::before,
+.hwm-bank::before {
+	position: absolute;
+	inset: 0 0 auto;
+	height: 2px;
+	background: repeating-linear-gradient(90deg, var(--hwm-stitch) 0 10px, transparent 10px 17px);
+	content: '';
+}
+
+.hwm-ground[data-canyon='true'] {
+	background: transparent;
+}
+
+.hwm-ground[data-canyon='true']::before {
+	display: none;
+}
+
+.hwm-bank {
+	display: none;
+}
+
+.hwm-ground[data-canyon='true'] .hwm-bank {
+	position: absolute;
+	inset: 0 auto 0 0;
+	display: block;
+	width: calc(50% - 120px * var(--hwm-scale));
+	background: var(--hwm-floor);
+}
+
+.hwm-ground[data-canyon='true'] .hwm-bank:last-child {
+	inset: 0 0 0 auto;
+}
+
+.hwm-bank::after {
+	position: absolute;
+	inset: 0 0 auto auto;
+	width: 2px;
+	height: min(100%, 51px);
+	background: repeating-linear-gradient(var(--hwm-stitch) 0 10px, transparent 10px 17px);
+	content: '';
+}
+
+.hwm-bank:last-child::after {
+	inset: 0 auto auto 0;
+}
+
+.hwm-box {
+	position: absolute;
+	top: var(--hwm-box-top);
+	left: calc(50% - 640px * var(--hwm-scale));
+	width: 1280px;
+	height: 720px;
+	transform: scale(var(--hwm-scale));
+	transform-origin: top left;
+}
+
+.hwm-art,
+.hwm-slip,
+.hwm-jacket,
+.hwm-shadow {
+	position: absolute;
+}
+
+.hwm-art,
+.hwm-slip,
+.hwm-control img {
+	width: auto;
+	max-width: none;
+}
+
+.hwm-art,
+img.hwm-slip,
+.hwm-scenery,
+.hwm-control img,
+.hwm-boat {
+	pointer-events: none;
+}
+
+.hwm-art {
+	transform-origin: center bottom;
+}
+
+.hwm-shadow {
+	height: 12px;
+	transform: translate(-50%, -50%);
+	background: radial-gradient(ellipse closest-side, rgba(40, 30, 50, .22), transparent);
+}
+
+.hwm-felt,
+.hwm-cool {
+	position: absolute;
+	inset: 0;
+	mix-blend-mode: multiply;
+	pointer-events: none;
+}
+
+.hwm-felt {
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='felt'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23felt)'/%3E%3C/svg%3E");
+	opacity: .07;
+}
+
+.hwm-cool {
+	background: rgba(200, 225, 245, .28);
+}
+
+.hwm-thread {
+	position: absolute;
+	top: 0;
+	width: 1px;
+	background: #282033;
+}
+
+.hwm-seam {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.hwm-beam {
+	position: absolute;
+	left: 355px;
+	top: -20px;
+	width: 760px;
+	height: 760px;
+	background: radial-gradient(circle 380px, rgba(255, 214, 150, .30), transparent);
+	mix-blend-mode: screen;
+}
+
+.hwm-glow {
+	filter: drop-shadow(0 0 28px rgba(255, 196, 110, .9));
+}
+
+.hwm-stars {
+	position: absolute;
+	inset: 0 0 auto;
+	height: var(--hwm-floor-line);
+	pointer-events: none;
+}
+
+.hwm-star {
+	position: absolute;
+	width: 2px;
+	height: 2px;
+	border-radius: 50%;
+	background: #f4ecdf;
+}
+
+.hwm-control {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+}
+
+.hwm-control:focus-visible {
+	z-index: 3;
+	outline: 2px solid #c8365a;
+	outline-offset: 3px;
+}
+
+.hwm-box .hwm-control:focus-visible {
+	outline-width: calc(2px / var(--hwm-scale));
+	outline-offset: calc(3px / var(--hwm-scale));
+}
+
+.hwm-idea .hwm-slip img {
+	height: 100%;
+}
+
+button.hwm-slip[data-leaving='true'] {
+	transition: left 600ms ease-in;
+	pointer-events: none;
+}
+
+.hwm-slip[aria-disabled='true'],
+.hwm-boat {
+	z-index: 1;
+}
+
+.hwm-jacket {
+	display: grid;
+	height: 300px;
+	grid-template: 100% / 100%;
+	justify-items: center;
+	transform-origin: center bottom;
+}
+
+.hwm-jacket img {
+	height: 100%;
+	grid-area: 1 / 1;
+	transform: scaleX(0);
+	transition: transform 150ms ease-in;
+}
+
+.hwm-jacket[aria-pressed='false'] .hwm-jacket-out,
+.hwm-jacket[aria-pressed='true'] .hwm-jacket-in {
+	transform: scaleX(1);
+	transition: transform 150ms ease-out 150ms;
+}
+
+.hwm-whistle {
+	position: absolute;
+	right: var(--hwm-padding);
+	bottom: var(--hwm-padding);
+	z-index: 1;
+	display: grid;
+	width: 56px;
+	height: 56px;
+	place-items: center;
+	border-radius: 50%;
+	background: white;
+	color: #282033;
+}
+
+.hwm-text {
+	position: absolute;
+	top: var(--hwm-padding);
+	left: var(--hwm-padding);
+	z-index: 4;
+	max-width: min(34rem, 80vw);
+	color: #282033;
+	pointer-events: none;
+}
+
+.hwm-text[data-night='true'] {
+	color: #f4ecdf;
+}
+
+.hwm-label,
+.hwm-hint {
+	white-space: pre-wrap;
+	font-size: var(--text-small, .875rem);
+	line-height: 1.5;
+	opacity: .6;
+}
+
+.hwm-label {
+	margin-bottom: .5rem;
+	text-transform: uppercase;
+	letter-spacing: .08em;
+}
+
+.hwm-hint {
+	margin-top: .5rem;
+}
+
+.hwm-sentence {
+	font-size: calc(clamp(1.75rem, 3.8vw, 3.1rem) * var(--hwm-text-scale, 1));
+	font-weight: 500;
+	line-height: 1.1;
+}
+
+.hwm-key {
+	border-bottom: 2px dashed #c8365a;
+	color: #c8365a;
+	font-weight: 700;
+}
+
+.hwm-strike {
+	position: relative;
+}
+
+.hwm-strike::after {
+	position: absolute;
+	inset: 50% 0 auto;
+	height: 3px;
+	background: #c8365a;
+	transform: scaleX(var(--hwm-strike));
+	transform-origin: left;
+	content: '';
+}
+
+.hwm-caret {
+	display: inline-block;
+	width: 2px;
+	height: .87em;
+	margin-left: 2px;
+	background: currentColor;
+	vertical-align: -.03em;
+	animation: hwm-blink 420ms step-end 2 both;
+}
+
+@keyframes hwm-blink {
+	0% { opacity: 1; }
+	50%, 100% { opacity: 0; }
+}
+
+.hwm-sr-only {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	button.hwm-slip[data-leaving='true'],
+	.hwm-jacket[aria-pressed] img {
+		transition: none;
+	}
+
+	.hwm-caret {
+		display: none;
+	}
+}
+
+/* Wit pass: on "ok twelve" the crayon scribbles over the sentence itself. */
+.hwm-scrawl {
+	position: absolute; left: 0; top: 1.4rem;
+	width: min(22rem, 70vw); height: 7rem; pointer-events: none; overflow: visible;
+}
+.hwm-scrawl path { fill: none; stroke-width: 7; stroke-linecap: round; opacity: .85; }
