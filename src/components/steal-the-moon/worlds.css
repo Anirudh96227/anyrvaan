@@ -216,7 +216,7 @@
 .stm-painting.is-lit .stm-swell {
 	opacity: 1;
 	visibility: visible;
-	transition: opacity 0.9s ease;
+	transition: opacity 160ms ease;
 }
 .stm-swell__stage {
 	position: absolute;
@@ -239,12 +239,12 @@
 	will-change: transform;
 }
 .stm-painting.is-lit .stm-swell__row img {
-	animation: stm-roll 2.7s ease-in-out infinite alternate;
-	animation-delay: calc(var(--i) * -0.19s);
+	animation: stm-roll 1.45s ease-in-out both;
+	animation-delay: calc(var(--i) * 0.033s);
 }
 @keyframes stm-roll {
-	from { transform: translate3d(calc(var(--a) * -1), calc(var(--v) * 0.5), 0); }
-	to { transform: translate3d(var(--a), calc(var(--v) * -0.5), 0); }
+	46% { transform: translate3d(calc(var(--a) * -1), calc(var(--v) * -1), 0) scaleX(1.035); }
+	72% { transform: translate3d(var(--a), calc(var(--v) * 0.5), 0) scaleX(1.018); }
 }
 /* long pale swells sliding down the water toward the viewer */
 .stm-swell__light {
@@ -257,14 +257,40 @@
 	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
 	mask-image: linear-gradient(to bottom, transparent, #000 35%);
 	mix-blend-mode: screen;
-	animation: stm-swell-light 2.7s ease-in-out infinite;
+	opacity: 0;
 }
+.stm-painting.is-lit .stm-swell__light { animation: stm-swell-light 2.1s ease-out; }
 @keyframes stm-swell-light {
-	from { transform: translateY(-46px); }
-	to { transform: translateY(0); }
+	from { transform: translateY(-35px); opacity: 0; }
+	38% { opacity: 1; }
+	to { transform: translateY(14px); opacity: 0; }
 }
 .stm-painting--sea.is-lit .stm-painting__shimmer {
-	animation: stm-shimmer 1.35s ease-in-out infinite alternate;
+	animation: stm-sea-reflection 2.15s ease-out;
+}
+@keyframes stm-sea-reflection {
+	16% { transform: translateX(9%) skewX(-15deg) scaleX(0.85); }
+	42% { transform: translateX(-12%) skewX(12deg) scaleX(1.24); }
+	70% { transform: translateX(4%) skewX(-7deg) scaleX(0.97); }
+}
+.stm-swell__rings {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: rgb(218 223 246 / 0.75);
+	stroke-width: 2px;
+}
+.stm-swell__rings ellipse {
+	transform-origin: 64% 60%;
+	opacity: 0;
+}
+.stm-painting.is-lit .stm-swell__rings ellipse { animation: stm-sea-ring 1.65s ease-out both; }
+@keyframes stm-sea-ring {
+	from { transform: scale(0.52); opacity: 0; }
+	33% { transform: translateY(-7px) scale(1.36); opacity: 0.7; }
+	to { transform: translateY(5px) scale(2.9); opacity: 0; }
 }
 .stm-moon.is-bobbing {
 	animation: stm-bob var(--bob-t, 2.7s) ease-in-out infinite alternate;
@@ -277,6 +303,31 @@
 /* an empty moon-hollow: only its rim shows, so it reads as a place to hang the moon */
 .stm-socket {
 	opacity: 0.9;
+}
+
+.colour-blush {
+	opacity: 0;
+	transition: opacity 1.8s ease;
+}
+.stm-painting.is-lit .colour-blush { opacity: 0.93; }
+.train-crossing { transform: translateX(var(--train-x, 0px)); }
+.train-lamp { opacity: 0; }
+.train-windows { opacity: 0.27; }
+.stm-painting.is-lit .train-lamp,
+.stm-painting.is-lit .train-windows { opacity: 1; }
+.blank-grid { transition: opacity 2.7s ease; }
+.stm-painting.is-lit .blank-grid { opacity: 0.19; }
+.blank-stroke {
+	stroke-dasharray: 1;
+	stroke-dashoffset: 1;
+	opacity: 0;
+}
+.stm-painting.is-lit .blank-stroke {
+	stroke-dashoffset: 0;
+	opacity: 1;
+	transition-property: stroke-dashoffset, opacity;
+	transition-duration: 800ms, 160ms;
+	transition-timing-function: ease-out;
 }
 
 /* a hidden tab pauses everything that moves */

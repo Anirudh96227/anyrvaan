@@ -695,6 +695,175 @@ export function SeaSwell({ src }: { src: string }) {
 				))}
 				<span className="stm-swell__light" />
 			</div>
+			<svg className="stm-swell__rings" viewBox="0 0 900 507" preserveAspectRatio="none">
+				{[0, 1, 2].map((i) => (
+					<ellipse key={i} cx="576" cy="304" rx="65" ry="12" style={{ animationDelay: `${i * 0.24}s` }} />
+				))}
+			</svg>
+		</div>
+	);
+}
+
+// ---- colour field, still life, railway, stairs and a canvas in progress ----
+export function ColourArt() {
+	return (
+		<div className="stm-art" aria-hidden="true">
+			<svg className="stm-art__base" viewBox="0 0 400 300">
+				<Defs id="colour" w={400} h={300} wob={11} />
+				<rect width="400" height="300" fill="#a28570" />
+				<g filter="url(#colour-wob)">
+					<path d="M13 24Q150 9 383 21L387 153Q220 169 14 153Z" fill="#80758e" />
+					<path d="M14 174Q204 156 382 176L387 282Q105 292 16 280Z" fill="#4f5357" />
+					<path className="colour-blush" d="M13 24Q150 9 383 21L387 153Q220 169 14 153Z" fill="#c87873" />
+				</g>
+				<Finish id="colour" w={400} h={300} grain={0.2} streak={0.22} />
+			</svg>
+		</div>
+	);
+}
+
+export function FruitArt() {
+	return (
+		<div className="stm-art" aria-hidden="true">
+			<svg className="stm-art__base" viewBox="0 0 400 300">
+				<Defs id="fruit" w={400} h={300} />
+				<defs>
+					<linearGradient id="fruit-wall" x2="0" y2="1">
+						<stop stopColor="#35282c" />
+						<stop offset="1" stopColor="#765544" />
+					</linearGradient>
+					<linearGradient id="fruit-bowl" x2="0" y2="1">
+						<stop stopColor="#9d9794" />
+						<stop offset="1" stopColor="#494f55" />
+					</linearGradient>
+					<radialGradient id="fruit-pear" cx="33%" cy="27%" r="77%">
+						<stop stopColor="#c2a854" />
+						<stop offset="1" stopColor="#5d633d" />
+					</radialGradient>
+					<radialGradient id="fruit-plum" cx="32%" cy="28%" r="76%">
+						<stop stopColor="#b37268" />
+						<stop offset="1" stopColor="#572c38" />
+					</radialGradient>
+				</defs>
+				<rect width="400" height="300" fill="url(#fruit-wall)" />
+				<g filter="url(#fruit-wob)">
+					<path d="M0 209L400 194V300H0Z" fill="#805945" />
+					<path d="M14 251Q112 219 226 239L400 254V300H19Z" fill="#a38475" opacity=".53" />
+					<ellipse cx="197" cy="254" rx="147" ry="19" fill="#3b2928" opacity=".62" />
+					<ellipse cx="195" cy="203" rx="119" ry="27" fill="#383637" stroke="#aa9b89" strokeWidth="5" />
+					<path d="M107 188c0-22 14-27 22-42c5-13 8-22 19-19c12 3 11 15 15 28c6 17 22 29 15 43c-9 21-63 13-71-10Z" fill="url(#fruit-pear)" />
+					<path d="M145 132q-1-10 7-18" fill="none" stroke="#47382b" strokeWidth="4" />
+					<path d="M252 180c4-21 28-29 46-19c20 12 16 40-5 51c-25 8-46-4-41-32Z" fill="url(#fruit-plum)" />
+					<path d="M278 164q-1-11-9-15" fill="none" stroke="#4e3732" strokeWidth="4" />
+					<circle cx="132" cy="201" r="20" fill="url(#fruit-plum)" />
+					<path d="M77 202Q193 238 315 202Q280 263 196 264Q106 259 77 202Z" fill="url(#fruit-bowl)" />
+					<path d="M104 228Q189 261 285 226" fill="none" stroke="#c4b2a0" strokeWidth="3" opacity=".5" />
+				</g>
+				<Finish id="fruit" w={400} h={300} grain={0.17} streak={0.2} />
+			</svg>
+		</div>
+	);
+}
+
+export function TrainArt() {
+	return (
+		<div className="stm-art" aria-hidden="true">
+			<svg className="stm-art__base" viewBox="0 0 500 300">
+				<Defs id="train" w={500} h={300} />
+				<rect width="500" height="300" fill="#232c45" />
+				<g filter="url(#train-wob)">
+					<path d="M0 153Q62 112 127 133T243 148T399 126L500 119V300H0Z" fill="#394353" />
+					<path d="M0 167Q118 139 173 181T352 154T500 148V300H0Z" fill="#25343d" />
+					<path d="M0 230Q124 205 272 239T500 220V300H0Z" fill="#4c5a63" />
+					<path d="M0 189H500V205H0Z" fill="#564b4b" />
+					<path d="M22 195V276M170 195V276M326 195V276M477 195V276M22 260Q96 148 170 260Q248 148 326 260Q401 148 477 260" fill="none" stroke="#423c41" strokeWidth="12" />
+					<path d="M0 188H500" stroke="#9c8170" strokeWidth="3" />
+				</g>
+				<Finish id="train" w={500} h={300} grain={0.16} streak={0.18} />
+			</svg>
+			<svg className="stm-art__react" viewBox="0 0 500 300">
+				<defs>
+					<linearGradient id="train-lamp">
+						<stop stopColor="#ffeac4" stopOpacity=".46" />
+						<stop offset="1" stopColor="#ffeac4" stopOpacity="0" />
+					</linearGradient>
+				</defs>
+				<g className="train-crossing">
+					<g id="train-carriages">
+						<path d="M140 171L229 153V190Z" fill="url(#train-lamp)" className="train-lamp" />
+						<path d="M16 182V165H58V182ZM62 182V163H100V182ZM103 182V158H119V166H137V159H142V182Z" fill="#23222b" stroke="#6d6262" strokeWidth="2" />
+						<path d="M24 170h6m6 0h6m6 0h5m15-2h7m5 0h7m5 0h4m11-4h6" stroke="#b49163" strokeWidth="3" className="train-windows" />
+						<path d="M13 183H143" stroke="#342c31" strokeWidth="4" />
+						{[23, 52, 70, 94, 110, 132].map((x) => <circle key={x} cx={x} cy="185" r="3" fill="#292730" />)}
+					</g>
+					<use href="#train-carriages" x="-560" />
+				</g>
+			</svg>
+		</div>
+	);
+}
+
+export const STAIR_STEPS = 7;
+export function StairsArt() {
+	return (
+		<div className="stm-art" aria-hidden="true">
+			<svg className="stm-art__base" viewBox="0 0 400 300">
+				<Defs id="stairs" w={400} h={300} />
+				<rect width="400" height="300" fill="#50505e" />
+				<g filter="url(#stairs-wob)">
+					<path d="M0 47L400 2V106L0 162Z" fill="#6d6877" />
+					<path d="M66 94V44q0-54 53-46h18V94Z" fill="#373745" />
+					<path d="M285 300V121q0-63 72-67h43V300Z" fill="#353746" />
+					<path d="M0 88L64 50V67L0 108Z" fill="#898393" opacity=".5" />
+					{Array.from({ length: STAIR_STEPS + 1 }, (_, i) => {
+						const x = 48 + i * 40;
+						const y = 94 + i * 27;
+						return (
+							<g key={i}>
+								<path d={`M${x - 58} ${y + 23}l58-23h40l-58 23Z`} fill={i % 2 ? '#a49288' : '#aa988c'} />
+								<path d={`M${x - 58} ${y + 23}h40v32h-40Z`} fill="#63595f" />
+								<path d={`M${x - 18} ${y + 23}l58-23v27l-58 23Z`} fill="#7c6d70" />
+								<path d={`M${x} ${y}h40`} stroke="#cfb8a0" strokeWidth="2" opacity=".48" />
+							</g>
+						);
+					})}
+				</g>
+				<Finish id="stairs" w={400} h={300} grain={0.17} streak={0.21} />
+			</svg>
+		</div>
+	);
+}
+
+const LANDSCAPE_STROKES = [
+	{ d: 'M31 162Q85 153 123 117T211 123T298 144T370 113', color: '#9c9c89', width: 14 },
+	{ d: 'M13 191Q104 146 168 180T282 182T397 158', color: '#66796e', width: 25 },
+	{ d: 'M8 215Q83 185 157 212T279 208T400 188', color: '#829283', width: 26 },
+	{ d: 'M147 217Q220 209 270 220T383 216', color: '#adbcac', width: 13 },
+	{ d: 'M33 268Q82 244 169 262T302 259T403 235', color: '#899783', width: 37 },
+	{ d: 'M45 126Q91 115 128 124M217 102Q285 89 342 102', color: '#c3aa94', width: 5 },
+	{ d: 'M61 246l10-14m-2 14 13-7m240 14 13-14m-4 12 14-6', color: '#54675d', width: 3 },
+];
+export function BlankArt() {
+	return (
+		<div className="stm-art" aria-hidden="true">
+			<svg className="stm-art__base" viewBox="0 0 400 300">
+				<Defs id="blank" w={400} h={300} wob={4} />
+				<defs>
+					<pattern id="blank-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+						<path d="M32 0H0V32" fill="none" stroke="#604e42" strokeWidth=".7" opacity=".3" />
+					</pattern>
+				</defs>
+				<rect width="400" height="300" fill="#c5b9a1" />
+				<rect x="20" y="12" width="360" height="276" fill="url(#blank-grid)" className="blank-grid" />
+				<Finish id="blank" w={400} h={300} grain={0.25} streak={0.12} />
+			</svg>
+			<svg className="stm-art__react" viewBox="0 0 400 300">
+				<g fill="none" strokeLinecap="round" opacity=".84">
+					{LANDSCAPE_STROKES.map(({ d, color, width }, i) => (
+						<path key={d} className="blank-stroke" d={d} pathLength="1" stroke={color} strokeWidth={width} style={{ transitionDelay: `${i * 0.36}s` }} />
+					))}
+				</g>
+			</svg>
 		</div>
 	);
 }

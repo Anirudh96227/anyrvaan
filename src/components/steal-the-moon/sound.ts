@@ -172,12 +172,38 @@ export function alarm() {
 }
 
 // hung in a painting: a soft chord that fits the room
-export type Kind = 'sea' | 'roof' | 'saturn' | 'snow' | 'dunes' | 'city' | 'aquarium';
+export type Kind = 'sea' | 'roof' | 'saturn' | 'snow' | 'dunes' | 'city' | 'aquarium' | 'colour' | 'fruit' | 'train' | 'stairs' | 'blank' | 'shiva';
 export function chime(kind: Kind) {
 	const c = ready();
 	if (!c) return;
 	const t = c.currentTime;
-	const chords: Record<Kind, number[]> = {
+	switch (kind) {
+		case 'colour':
+			tone('sine', 392, 415, t, 0.8, 0.055);
+			tone('sine', 523, 523, t + 0.22, 0.75, 0.035);
+			return;
+		case 'fruit':
+			tone('sine', 318, 158, t, 0.19, 0.085);
+			tone('triangle', 235, 210, t + 0.14, 0.17, 0.021);
+			return;
+		case 'train':
+			tone('sine', 348, 327, t + 0.12, 0.64, 0.046);
+			tone('sine', 433, 409, t + 0.16, 0.54, 0.023);
+			hiss(t, 0.8, 0.04, 290, 1.4);
+			return;
+		case 'stairs':
+			[587, 494, 440, 349].forEach((f, i) => tone('sine', f, f * 0.97, t + 0.14 * i, 0.22, 0.05 - i * 0.006));
+			return;
+		case 'blank':
+			[0, 0.32, 0.69].forEach((d, i) => hiss(t + d, 0.25, 0.03, 850 + 260 * i, 1.1));
+			tone('sine', 466, 466, t + 0.58, 0.78, 0.034);
+			return;
+		case 'shiva':
+			tone('sine', 147, 147, t, 1.9, 0.043);
+			tone('sine', 294, 294, t + 0.35, 1.5, 0.026);
+			return;
+	}
+	const chords = {
 		sea: [392, 494, 587],
 		roof: [440, 554, 659],
 		saturn: [349, 523, 698],
