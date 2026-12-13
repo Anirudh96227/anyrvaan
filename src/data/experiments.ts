@@ -29,8 +29,7 @@ export interface Experiment {
 
 // Experiments 17–24 are rebuilt from the "A Field Guide to App Animations" atlas
 // (src/content/work/ui-animation-atlas.md) — iconic, self-contained UI animations
-// turned into live playgrounds. Their `source` links back to that case study.
-const ATLAS = { label: 'A Field Guide to App Animations', href: '/work/ui-animation-atlas/' };
+// turned into live playgrounds. That page is a draft now, so nothing links to it.
 
 export const experiments: Experiment[] = [
 	{
@@ -256,7 +255,6 @@ export const experiments: Experiment[] = [
 		playground:
 			'A Solari departure board. Type any message and every cell riffles through the whole alphabet before landing, the row settling left-to-right with a clatter you can almost hear. Leave it be and it re-spells itself.',
 		tags: ['Canvas', 'Mechanical'],
-		source: ATLAS,
 	},
 	{
 		slug: 'heart-burst',
@@ -270,7 +268,6 @@ export const experiments: Experiment[] = [
 		playground:
 			'The like animation, rebuilt. Click anywhere and a ring blooms and shatters into particles while the heart pops in with an overshoot, the grammar of a tap-to-like, down to the timing. Tune the burst size.',
 		tags: ['Canvas', 'Particles'],
-		source: ATLAS,
 	},
 	{
 		slug: 'odometer',
@@ -284,7 +281,6 @@ export const experiments: Experiment[] = [
 		playground:
 			'Mechanical number wheels. Drag up or down to spin the count, or click to add one; each wheel rolls, and a high wheel only turns at the moment the wheel below it carries. Set the digit count and the auto-drift.',
 		tags: ['Canvas', 'Mechanical'],
-		source: ATLAS,
 	},
 	{
 		slug: 'gauge',
@@ -298,7 +294,6 @@ export const experiments: Experiment[] = [
 		playground:
 			'A physical gauge. Drag across the dial to set a target and the needle overshoots it by a few degrees, then settles in one damped swing: weight and inertia, not an easing curve. Tune the stiffness and damping.',
 		tags: ['Canvas', 'Spring'],
-		source: ATLAS,
 	},
 	{
 		slug: 'phosphor',
@@ -312,7 +307,6 @@ export const experiments: Experiment[] = [
 		playground:
 			'A green-screen terminal. Type a command and it prints at cursor speed, each character glowing overbright for a frame and trailing a dim ghost, over scanlines and a soft vignette, with a blinking block cursor. Set the type speed.',
 		tags: ['Canvas', 'CRT'],
-		source: ATLAS,
 	},
 	{
 		slug: 'knob',
@@ -326,7 +320,6 @@ export const experiments: Experiment[] = [
 		playground:
 			'A detented rotary knob. Drag around it to turn through fixed detents: it clicks from notch to notch instead of gliding, and each tick lights as it passes. Set how many detents the ring has.',
 		tags: ['Canvas', 'Pointer'],
-		source: ATLAS,
 	},
 	{
 		slug: 'stamp',
@@ -341,7 +334,6 @@ export const experiments: Experiment[] = [
 			'A rubber stamp on paper. Click anywhere to slam an impression: it overshoots, holds, and lifts to leave rough, dropout-flecked ink pressed slightly off-square. Impressions pile up. Or switch to one at a time.',
 		tags: ['Canvas', 'Print'],
 		theme: 'light',
-		source: ATLAS,
 	},
 	{
 		slug: 'pull-refresh',
@@ -355,6 +347,5 @@ export const experiments: Experiment[] = [
 		playground:
 			'The pull-to-refresh gesture. Drag the list down past its top and it stretches with rubber-band resistance; a spinner arms as you pass the line, and releasing snaps it back and drops a fresh row in. Tune the arm distance.',
 		tags: ['Canvas', 'Gesture'],
-		source: ATLAS,
 	},
 ];
