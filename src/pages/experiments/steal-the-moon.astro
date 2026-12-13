@@ -36,8 +36,9 @@ const stars = [
 				)}
 				<h1 class="reveal mt-6 text-h1 text-neutral-50">Steal the Moon</h1>
 				<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-300">
-					A museum after hours. One painting, one moon, and a guard with a torch. From Moon Heist, a
-					short film about a man who is a little too curious. Sound on, if you can.
+					You're in a museum after closing time, and nobody's watching the moon. Well, there's a guard with a
+					torch, but he's slow. Take it and see what happens. Put your sound on if you can, you'll want to hear
+					him coming.
 				</p>
 			</header>
 
@@ -51,14 +52,17 @@ const stars = [
 						<p class="text-eyebrow uppercase text-neutral-400">How it plays</p>
 						<h2 class="moon-warm mt-6 text-h2" data-moonlit="320">Keep it out of the light</h2>
 						<p class="mt-6 text-body text-neutral-400">
-							Listen for footsteps. When the room goes quiet, pull the moon off the painted sky and get it
-							out of the room before the torch finds it. The moment it comes off, every light on this site
-							goes out and the moon is all you have to see by. Each time you get away with it, the guard
-						walks faster. Hang it in another painting, or read this page by it. Every painting does something of its own.
+							Listen for his footsteps. When it goes quiet, pull the moon off the painting and get it out of the
+							room before his torch finds you. All the lights on this page will go out, so you'll be carrying your
+							own lamp. He walks a bit faster every time you get away with it.
 						</p>
 						<p class="mt-4 text-body text-neutral-400">
-							On a keyboard: Tab to the moon and press an arrow key to take it. Enter over a painting
-							hangs it there. Escape sends it home and turns the lights back on.
+							Then try hanging it in the other paintings. They all do something different with it. Start with the
+							sea if you can't choose, and leave the big one at the end for last.
+						</p>
+						<p class="mt-4 text-body text-neutral-400">
+							No mouse? Tab to the moon and press an arrow key to take it. Enter hangs it in a painting, and
+							Escape sends it home and puts the lights back on.
 						</p>
 					</div>
 					<div class="relative min-h-[220px]">
@@ -84,7 +88,7 @@ const stars = [
 							{stars.map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="rgb(235 238 255)" />)}
 						</svg>
 						<p class="moon-secret absolute bottom-0 left-0 max-w-xs text-small" data-moonlit="300">
-							Some things only show up when the moon is out of place.
+							You'd never have seen this with the lights on.
 						</p>
 					</div>
 				</div>
@@ -94,13 +98,22 @@ const stars = [
 				<div class="mx-auto max-w-5xl px-6">
 					<p class="text-eyebrow uppercase text-neutral-400">Behind it</p>
 					<p class="mt-6 max-w-2xl text-body text-neutral-400">
-						The wall, the paintings and the man come from the new Moon Heist frames. The dark version
-						of the painting is the same image with the moon painted out, so nothing shifts when it goes.
-						The moon is a real sphere, drawn pixel by pixel from a lunar surface map, so it turns like a
-						ball rather than a flat disc.
+						This comes out of Moon Heist, a short film we're making about a man who's a little too curious. It
+						started with one painting. Then I asked for more paintings, all along the wall, with things hidden
+						in them.
+					</p>
+					<p class="mt-4 max-w-2xl text-body text-neutral-400">
+						The sea had to be done again. My note was "better water waves", and now the swell carries the moon
+						about. The moon itself is a proper ball with NASA's map of the real one wrapped round it, so it
+						rolls when you drag it.
+					</p>
+					<p class="mt-4 max-w-2xl text-body text-neutral-400">
+						I asked for Shiva to be the last painting, and the biggest. When the moon reaches him it
+						becomes the crescent in his hair, and it stays there. You can still carry a moon away, but it's
+						only a copy. His is his.
 					</p>
 					<p class="moon-secret mt-6 max-w-2xl text-body" data-moonlit="360">
-						Moon Heist is still in the making.
+						We still haven't finished the film. Don't tell the guard.
 					</p>
 					<p class="mt-10 text-small text-neutral-500">
 						Lunar surface map: NASA's Scientific Visualization Studio, CGI Moon Kit (public domain).
