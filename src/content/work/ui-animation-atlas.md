@@ -6,7 +6,7 @@ group: technology
 order: 10
 tags: ["Research", "Animation", "Reference"]
 thesis: "Half of what everyone 'knows' about famous app moments turns out to be slightly wrong."
-draft: false
+draft: true
 ---
 
 This is a list of a hundred small animations you see in apps every single day and mostly never think about: the little bounce when you pull a feed to refresh, the heart that bursts when you like a photo, the way a menu slides open, the way a loading placeholder shimmers. All hundred are written down, each with two things attached: where it actually came from, and how it really works underneath.
