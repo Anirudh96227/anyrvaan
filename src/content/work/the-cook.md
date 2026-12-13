@@ -1,6 +1,6 @@
 ---
 title: "The Cook"
-summary: "A 50-second noir about a nervous man alone in a dark kitchen, with a knife to wipe, a table to scrub, and someone about to walk in. Nothing was filmed."
+summary: "He's alone in a dark kitchen with a knife to wipe and a table to scrub, and someone's about to walk in. A 50-second noir we made without filming anything."
 year: "2026"
 group: films
 order: 1.2
@@ -8,57 +8,63 @@ tags: ["Short Film", "Noir", "AI Filmmaking", "Made with Code"]
 coverVideo: "/videos/the-cook/the-cook-hero"
 cover: "../../assets/work/the-cook.jpg"
 coverAlt: "A man's wide, frightened eyes reflected in the blade of a kitchen knife on a dark wet counter"
-thesis: "We wanted you to make up your mind about him in the first five seconds."
+thesis: "Go on, look at this man and think the worst of him."
 video: "https://youtu.be/rsXJtDdcAZQ"
 poster: "/videos/the-cook/poster.jpg"
 gallery:
   - src: "../../assets/work/the-cook/01-listening.jpg"
     alt: "A thin man with his hands flat on a red-smeared counter, looking over his shoulder at a dark doorway"
     caption: "He hears something"
-    note: "He scrubs, stops dead, and listens. Nothing in this shot tells you what the red is. All you get is how guilty he looks."
+    note: "He's scrubbing, then he freezes and listens. We don't tell you what the red stuff is. We just let him look guilty."
   - src: "../../assets/work/the-cook/02-blade.jpg"
     alt: "A man's worried eyes reflected in a clean kitchen knife, looking to one side"
     caption: "Eyes in the blade"
-    note: "The knife never moves. Only the reflection does: his eyes slide across the room behind us, then stop on us. It's the shot we'd keep if we could only keep one."
+    note: "The knife stays still and only his eyes move in it. They slide across the room, then stop on you. If we could keep just one shot, it'd be this one."
   - src: "../../assets/work/the-cook/03-creep.jpg"
     alt: "A wide view of a dark, wet kitchen with a man half crouched under a single bulb"
     caption: "The room gets bigger"
-    note: "Every other shot sits close to him. This one backs off and leaves him alone in the dark, which is why it's the quietest one."
+    note: "We stay close to him nearly all the way through. Here we back off and leave him on his own in the dark."
   - src: "../../assets/work/the-cook/04-pot.jpg"
     alt: "The same man grinning with his eyes closed, holding a spoon beside a steaming pot of tomato soup"
     caption: "It was soup"
-    note: "Same man, same plaster, same bulb. We made this shot twice. In the first take a ladle floated up to his mouth with no hand holding it."
+    note: "Look how pleased he is with himself. We made this one twice, because the first time a ladle floated up to his mouth all on its own."
   - src: "../../assets/work/the-cook/05-door.jpg"
     alt: "An elderly woman in a wet raincoat smiling over a bowl of soup while her son watches"
     caption: "The person he was so afraid of."
-    note: "His mother tastes it, and she likes it."
+    note: "It's his mum. She tastes it, and she likes it."
 draft: false
 ---
 
 ### Watch it first
 
-This page gives the ending away, so please watch the film before you read on.
+I'm about to spoil the ending, so please go and watch it. It's less than a minute.
 
-Right. It's tomato soup. He isn't hiding a body, he's hiding a mess, and the person he's dreading is his mother, coming in from the rain to taste it.
+Okay. It's tomato soup. He hasn't killed anyone. He's made a terrible mess of the kitchen, and the person he's so scared of is his mother, who comes in from the rain and tastes it.
 
-The joke only works if the first 35 seconds never wink at you. So we treated them as a straight noir: one bare bulb, rain on the glass, a cramped kitchen, and a man who looks guilty of everything.
+The joke only works if we keep a straight face until the soup turns up. So there's one bare bulb, rain on the window and a man who looks guilty of everything.
 
-### Eight shots, eight still images
+### He used to be a cartoon
 
-Nothing was filmed. Each of the eight shots began as one AI-made still. Google Flow (Veo 3.1 Lite) turned that still into a moving shot, and we cut the shots together in code with Remotion.
+The first version was a cartoon. Then I changed my mind and asked for every frame again, photorealistic this time, and a bit more zoomed out so we'd have room to crop.
 
-The sound is each shot's own. The rain, the squeak of the cloth and the slurp all came with the picture, and we only evened out the levels.
+So nothing here was filmed. We made eight still pictures, Google Flow (Veo 3.1 Lite) turned each one into a moving shot, and we cut them together in code with Remotion. The rain, the squeak of the cloth and the slurp came with the shots. We only evened out the levels.
 
-Between some of the shots, a photo flashes up for less than half a second and tears itself apart. Those are his nerves. They're stills with a glitch written in code.
+The photos that flash up and tear apart are there because I asked for something "weird and creepy". I think of them as his nerves.
 
-### The plaster
+### The shots that fought back
 
-He has a small plaster on his forehead. It's the easiest way to tell he's the same man from shot to shot, so it became the thing we checked most. If it jumped to the other side, or vanished, the film would quietly turn into eight different men.
+The opening took three goes. I wanted lightning outside the window, and it kept going off inside the room. My note was "fix the weird lighting that appears inside the room". In the end we stopped asking for lightning at all.
 
-Lightning was the other fight. Every time we asked for a flash in the window, we got a bolt going off inside the room. In the end we stopped asking.
+One AI tool refused to make the knife shot, twice. We also wanted him hiding the knife and smiling at the doorway, and that got turned down too. So in the film he just smiles, with no knife.
 
-### What's still not right
+And then there was the floating ladle. In the first take of the soup shot it rose up to his mouth with nobody holding it. We made that one again with a spoon, and the spoon stays in his hand.
 
-**The knife doesn't get very clean.** In the opening shot he wipes it twice and there's still red on the steel.
+### The little plaster
 
-**The plaster changes size.** It stays on the same side, but it looks a little bigger in the second shot. Once you've seen it, you can't stop seeing it.
+He has a small plaster on his forehead, and we ended up checking it in every single shot. It's the quickest way to tell he's still the same man. If it had swapped sides, you'd have been watching his twin.
+
+### What still bugs me
+
+**The knife doesn't get very clean.** He wipes it twice in the opening shot and there's still red on it.
+
+**The plaster grows a little.** It stays on the right side of his head, but it's a bit bigger in the second shot. Sorry, you'll see it every time now.
