@@ -57,7 +57,7 @@ The second monkey was my idea too. One monkey stealing a biscuit is nice. Anothe
 
 I said that as well, after watching one of the cuts. The shots followed each other, but nothing was pulling you from one to the next.
 
-So we cut it again, this time to a song. It's [Tu Mera Ujala](https://www.youtube.com/watch?v=VwzhrD6E_ZE), from my music channel, Kshyv. The cuts follow its beat, and the zip, the paper and the fire sit quietly underneath.
+So we cut it again, this time to a song. It's [Tu Mera Ujala](https://www.youtube.com/watch?v=VwzhrD6E_ZE), from my channel, Kshyv Music. The cuts follow its beat, and the zip, the paper and the fire sit quietly underneath.
 
 I also had a caption taken out, "He packed me at midnight", because it was breaking the story. And the film used to end on a black card with some text. Now the picture closes into the teal of the suitcase. That zip was orange for a while, then black and grey, before we settled on teal.
 
