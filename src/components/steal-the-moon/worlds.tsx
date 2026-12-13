@@ -664,42 +664,26 @@ export function AquariumArt() {
 }
 
 // =====================================================================================================
-// THE SEA: the existing painting, cut into rows that roll against each other
+// THE ROOFTOPS: somebody is home. The painted windows burn up and down like lamps (the painting's own pixels,
+// through a small soft mask on each window) and a thread of smoke leaves the chimney.
 // =====================================================================================================
-const SEA_ROWS = 18;
-const SEA_TOP = 0.13;
-export function SeaSwell({ src }: { src: string }) {
-	const rows = Array.from({ length: SEA_ROWS }, (_, i) => {
-		const step = (1 - SEA_TOP) / SEA_ROWS;
-		const t = SEA_TOP + i * step;
-		const h = step + 0.008;
-		const depth = i / (SEA_ROWS - 1);
-		return { i, t, h, depth };
-	});
+const LAMPS = [
+	{ x: 55.9, y: 95.9, rx: 3.6, ry: 5, t: 5.2, d: 0.9 },
+	{ x: 4, y: 87.6, rx: 2, ry: 2.6, t: 7.4, d: 1.8 },
+	{ x: 81.9, y: 88.8, rx: 1.6, ry: 2.1, t: 6.1, d: 2.6 },
+	{ x: 30.9, y: 81, rx: 1.1, ry: 1.2, t: 8.3, d: 3.3 },
+];
+const PUFFS = Array.from({ length: 26 }, (_, i) => ({ i, d: -(i * 12) / 26, s: Math.sin(i * 1.9) })); // enough to melt into one thread
+export function RoofLife({ src }: { src: string }) {
 	return (
-		<div className="stm-swell" aria-hidden="true">
-			<div className="stm-swell__stage">
-				{rows.map((r) => (
-					<div key={r.i} className="stm-swell__row" style={{ top: `${(r.t * 100).toFixed(3)}%`, height: `${(r.h * 100).toFixed(3)}%` }}>
-						<img
-							src={src}
-							alt=""
-							draggable={false}
-							style={{
-								height: `${(100 / r.h).toFixed(3)}%`,
-								top: `${(-(r.t / r.h) * 100).toFixed(3)}%`,
-								...v({ '--i': r.i, '--a': `${(0.5 + r.depth * 1.5).toFixed(2)}%`, '--v': `${(0.4 + r.depth * 0.9).toFixed(2)}%` }),
-							}}
-						/>
-					</div>
-				))}
-				<span className="stm-swell__light" />
-			</div>
-			<svg className="stm-swell__rings" viewBox="0 0 900 507" preserveAspectRatio="none">
-				{[0, 1, 2].map((i) => (
-					<ellipse key={i} cx="576" cy="304" rx="65" ry="12" style={{ animationDelay: `${i * 0.24}s` }} />
-				))}
-			</svg>
+		<div className="stm-roof" aria-hidden="true">
+			{PUFFS.map((p) => (
+				<span key={p.i} className="stm-roof__puff" style={v({ '--d': `${p.d.toFixed(2)}s`, '--s': p.s.toFixed(2) })} />
+			))}
+			{LAMPS.map((l) => {
+				const hole = `radial-gradient(ellipse ${l.rx}% ${l.ry}% at ${l.x}% ${l.y}%, #000 52%, transparent)`;
+				return <img key={l.x} className="stm-roof__lamp" src={src} alt="" draggable={false} style={{ WebkitMaskImage: hole, maskImage: hole, ...v({ '--t': `${l.t}s`, '--d': `${l.d}s` }) }} />;
+			})}
 		</div>
 	);
 }
@@ -860,7 +844,7 @@ export function BlankArt() {
 			<svg className="stm-art__react" viewBox="0 0 400 300">
 				<g fill="none" strokeLinecap="round" opacity=".84">
 					{LANDSCAPE_STROKES.map(({ d, color, width }, i) => (
-						<path key={d} className="blank-stroke" d={d} pathLength="1" stroke={color} strokeWidth={width} style={{ transitionDelay: `${i * 0.36}s` }} />
+						<path key={d} className="blank-stroke" d={d} pathLength="1" stroke={color} strokeWidth={width} style={{ transitionDelay: `${i * 0.36}s`, ...v({ '--i': i }) }} />
 					))}
 				</g>
 			</svg>

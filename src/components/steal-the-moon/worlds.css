@@ -151,6 +151,15 @@
 	52% { opacity: 0.6; }
 	54% { opacity: 1; }
 }
+/* once the city is awake people keep switching lamps off and on, one window at a time */
+.stm-painting.is-lit .city-win:nth-child(8n + 3) {
+	animation: city-life 17s steps(1, end) calc(6s + var(--i) * 0.31s) infinite;
+}
+@keyframes city-life {
+	0%, 34% { opacity: 1; }
+	35%, 58% { opacity: 0; }
+	59%, 100% { opacity: 1; }
+}
 
 /* ---- aquarium: the fish come over and the bubbles rise ---- */
 .aqua-fish {
@@ -203,95 +212,17 @@
 	100% { transform: translate(var(--sx), -500px); opacity: 0; }
 }
 
-/* ---- sea: the painted waves roll and swell, and the moon rides them ---- */
-.stm-swell {
-	position: absolute;
-	inset: 0;
-	overflow: hidden;
-	opacity: 0;
-	visibility: hidden;
-	pointer-events: none;
-	transition: opacity 0.9s ease, visibility 0s linear 0.9s;
-}
-.stm-painting.is-lit .stm-swell {
-	opacity: 1;
-	visibility: visible;
-	transition: opacity 160ms ease;
-}
-.stm-swell__stage {
-	position: absolute;
-	inset: 0;
-}
-.stm-swell__row {
-	position: absolute;
-	left: 0;
-	width: 100%;
-	overflow: hidden;
-}
-.stm-painting .stm-swell__row img {
-	position: absolute;
-	left: 0;
-	width: 100%;
-	max-width: none;
-	object-fit: fill;
-	filter: brightness(1.08) saturate(1.05);
-	transition: none;
-	will-change: transform;
-}
-.stm-painting.is-lit .stm-swell__row img {
-	animation: stm-roll 1.45s ease-in-out both;
-	animation-delay: calc(var(--i) * 0.033s);
-}
-@keyframes stm-roll {
-	46% { transform: translate3d(calc(var(--a) * -1), calc(var(--v) * -1), 0) scaleX(1.035); }
-	72% { transform: translate3d(var(--a), calc(var(--v) * 0.5), 0) scaleX(1.018); }
-}
-/* long pale swells sliding down the water toward the viewer */
-.stm-swell__light {
-	position: absolute;
-	left: 0;
-	right: 0;
-	top: 48%;
-	bottom: -40px;
-	background: repeating-linear-gradient(to bottom, transparent 0 26px, rgb(206 196 255 / 0.16) 34px, transparent 46px);
-	-webkit-mask-image: linear-gradient(to bottom, transparent, #000 35%);
-	mask-image: linear-gradient(to bottom, transparent, #000 35%);
-	mix-blend-mode: screen;
-	opacity: 0;
-}
-.stm-painting.is-lit .stm-swell__light { animation: stm-swell-light 2.1s ease-out; }
-@keyframes stm-swell-light {
-	from { transform: translateY(-35px); opacity: 0; }
-	38% { opacity: 1; }
-	to { transform: translateY(14px); opacity: 0; }
-}
-.stm-painting--sea.is-lit .stm-painting__shimmer {
-	animation: stm-sea-reflection 2.15s ease-out;
-}
-@keyframes stm-sea-reflection {
-	16% { transform: translateX(9%) skewX(-15deg) scaleX(0.85); }
-	42% { transform: translateX(-12%) skewX(12deg) scaleX(1.24); }
-	70% { transform: translateX(4%) skewX(-7deg) scaleX(0.97); }
-}
-.stm-swell__rings {
+/* ---- sea: real water (SeaWater.tsx). The canvas lies exactly on the painting and shows only while the moon is there ---- */
+.stm-sea {
 	position: absolute;
 	inset: 0;
 	width: 100%;
 	height: 100%;
-	fill: none;
-	stroke: rgb(218 223 246 / 0.75);
-	stroke-width: 2px;
-}
-.stm-swell__rings ellipse {
-	transform-origin: 64% 60%;
 	opacity: 0;
+	pointer-events: none;
+	transition: opacity 0.9s ease;
 }
-.stm-painting.is-lit .stm-swell__rings ellipse { animation: stm-sea-ring 1.65s ease-out both; }
-@keyframes stm-sea-ring {
-	from { transform: scale(0.52); opacity: 0; }
-	33% { transform: translateY(-7px) scale(1.36); opacity: 0.7; }
-	to { transform: translateY(5px) scale(2.9); opacity: 0; }
-}
+.stm-painting.is-lit .stm-sea[data-on] { opacity: 1; transition-duration: 0.35s; }
 .stm-moon.is-bobbing {
 	animation: stm-bob var(--bob-t, 2.7s) ease-in-out infinite alternate;
 }
@@ -305,11 +236,69 @@
 	opacity: 0.9;
 }
 
+/* ---- rooftops: lamps that breathe, and smoke from the chimney ---- */
+.stm-roof {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	opacity: 0;
+	transition: opacity 1.4s ease 0.3s;
+}
+.stm-painting.is-lit .stm-roof { opacity: 1; }
+.stm-painting__canvas img.stm-roof__lamp,
+.stm-painting.is-lit .stm-painting__canvas img.stm-roof__lamp {
+	position: absolute;
+	inset: 0;
+	filter: brightness(2.1) saturate(1.25);
+	opacity: 0.15;
+	transition: none;
+}
+.stm-painting.is-lit .stm-painting__canvas img.stm-roof__lamp {
+	animation: roof-lamp var(--t) ease-in-out var(--d) infinite;
+}
+@keyframes roof-lamp {
+	0%, 100% { opacity: 0.15; }
+	22% { opacity: 0.85; }
+	41% { opacity: 0.5; }
+	58% { opacity: 1; }
+	79% { opacity: 0.4; }
+}
+.stm-roof__puff {
+	position: absolute;
+	left: 60.1%;
+	top: 70.4%;
+	width: 5%;
+	aspect-ratio: 1;
+	translate: -50% -50%;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, rgb(203 190 222 / 0.2), rgb(203 190 222 / 0.08) 50%, transparent);
+	opacity: 0;
+}
+.stm-painting.is-lit .stm-roof__puff {
+	animation: roof-smoke 12s linear var(--d) infinite;
+}
+@keyframes roof-smoke {
+	0% { transform: translate(0, 0) scale(0.3); opacity: 0; }
+	5% { opacity: 1; }
+	30% { transform: translate(calc(-34% + var(--s) * 8%), -150%) scale(0.85); opacity: 0.8; }
+	62% { transform: translate(calc(-150% + var(--s) * 34%), -290%) scale(1.9); opacity: 0.42; }
+	100% { transform: translate(calc(-390% + var(--s) * 80%), -380%) scale(3.4); opacity: 0; }
+}
+
 .colour-blush {
 	opacity: 0;
 	transition: opacity 1.8s ease;
 }
-.stm-painting.is-lit .colour-blush { opacity: 0.93; }
+.stm-painting.is-lit .colour-blush {
+	opacity: 0.93;
+	animation: colour-blush 9s ease-in-out 2.4s infinite;
+}
+/* it blushes, pretends it didn't, and blushes again */
+@keyframes colour-blush {
+	0%, 18% { opacity: 0.93; }
+	52%, 62% { opacity: 0.3; }
+	100% { opacity: 0.93; }
+}
 .train-crossing { transform: translateX(var(--train-x, 0px)); }
 .train-lamp { opacity: 0; }
 .train-windows { opacity: 0.27; }
@@ -328,24 +317,35 @@
 	transition-property: stroke-dashoffset, opacity;
 	transition-duration: 800ms, 160ms;
 	transition-timing-function: ease-out;
+	animation: blank-again 17.5s ease-in-out calc(4.5s + var(--i) * 2.5s) infinite;
+}
+/* it is never quite happy with a line: one at a time is wiped and painted again */
+@keyframes blank-again {
+	0% { stroke-dashoffset: 0; opacity: 1; }
+	5.9% { stroke-dashoffset: -1; opacity: 1; }
+	6% { stroke-dashoffset: -1; opacity: 0; }
+	6.1% { stroke-dashoffset: 1; opacity: 0; }
+	6.3% { stroke-dashoffset: 1; opacity: 1; }
+	14%, 100% { stroke-dashoffset: 0; opacity: 1; }
 }
 
 /* a hidden tab pauses everything that moves */
 .stm-tab-hidden .stm-art *,
-.stm-tab-hidden .stm-swell *,
-.stm-tab-hidden .stm-fx,
-.stm-tab-hidden .stm-fx *,
-.stm-tab-hidden .stm-moon {
+.stm-tab-hidden .stm-roof *,
+.stm-tab-hidden .stm-moon,
+.stm-tab-hidden .stm-moon * {
 	animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.stm-art *,
-	.stm-swell *,
+	.stm-roof *,
 	.stm-moon.is-bobbing {
 		animation: none !important;
 		transition: none !important;
 	}
+	/* the lamps are simply lit, and there is no smoke */
+	.stm-painting.is-lit .stm-painting__canvas img.stm-roof__lamp { opacity: 0.7; }
 	.stm-moon.is-bobbing {
 		translate: none;
 		rotate: none;
@@ -374,9 +374,6 @@
 	}
 	.stm-painting.is-lit .aqua-bubble:nth-child(3n) {
 		transform: translateY(-330px);
-	}
-	.stm-painting.is-lit .stm-swell__row img {
-		transform: none;
 	}
 	.stm-painting.is-lit .dune-shimmer > rect {
 		transform: translateX(540px) skewX(-18deg);

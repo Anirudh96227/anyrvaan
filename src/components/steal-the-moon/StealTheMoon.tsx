@@ -1,8 +1,9 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as sfx from './sound';
-import PageFX from './PageFX';
-import { AquariumArt, BlankArt, CityArt, ColourArt, DunesArt, FruitArt, SeaSwell, SnowArt, StairsArt, TrainArt, STAIR_STEPS } from './worlds';
+import { AquariumArt, BlankArt, CityArt, ColourArt, DunesArt, FruitArt, RoofLife, SnowArt, StairsArt, TrainArt, STAIR_STEPS } from './worlds';
+import SeaWater from './SeaWater';
+import GodRays from './GodRays';
 import './steal-the-moon.css';
 
 // Steal the Moon v3. The museum after hours. A guard walks the room with a torch; the only other light is the
@@ -34,15 +35,19 @@ const TORCH = { rx: 0.1, ry: 0.19, hit: 0.62 };
 const BEAM_FROM = { x: 1.14, y: 0.8 }; // the guard stands just out of shot, on the right
 
 type PlaceId = sfx.Kind;
-// measured on shiva-closed/open (1024x1536): crescent rests on the hair, third eye centre
-const SHIVA_CRESCENT = { x: 0.44, y: 0.17 };
+// measured on shiva-closed/open (1024x1536): the painted crescent in his hair (its full circle), third eye centre
+const SHIVA_CRESCENT = { x: 0.4304, y: 0.177, d: 0.0892 };
 const SHIVA_EYE = { x: 0.493, y: 0.234 };
 const SHIVA_BASE = '/lab/steal-the-moon/v5';
+const SHIVA_PATCHES = '/lab/steal-the-moon/v6'; // painted details, laid exactly on the painting: the crescent, three lid positions
+const SHIVA_LIDS = ['slit', 'half', 'open'] as const;
+const LID_MS = 125; // every painted lid position is held, then cut to the next: stop motion
 const SHIVA_IMAGES = ['closed', 'open'] as const;
+const SEA_MOON = { x: 0.64, y: 0.645, r: 0.055 }; // where the water cuts the moon
 type ShivaImage = (typeof SHIVA_IMAGES)[number];
 const TRAIN_LOOP = 1.12;
 type Find = PlaceId | 'egg';
-type WorldId = 'sea' | 'snow' | 'dunes' | 'city' | 'aquarium'; // paintings that change the whole page
+type WorldId = 'sea' | 'snow' | 'dunes' | 'city' | 'aquarium'; // paintings with a small sound of their own
 const WORLDS: WorldId[] = ['sea', 'snow', 'dunes', 'city', 'aquarium'];
 const PLACES: {
 	id: PlaceId;
@@ -232,7 +237,11 @@ export default function StealTheMoon() {
 	const [settling, setSettling] = useState(false);
 	const [orbit, setOrbit] = useState(0);
 	const [motion, setMotion] = useState(0);
-	const [shivaPhase, setShivaPhase] = useState<'rest' | 'crown' | 'eye' | 'wash'>('rest');
+	const [shivaPhase, setShivaPhase] = useState<'rest' | 'crown' | 'eye'>('rest');
+	const [worn, setWorn] = useState(false); // once the moon has reached Shiva the crescent stays in his hair; what leaves is a duplicate
+	const [lid, setLid] = useState(0); // 0 closed, 1..3 = SHIVA_LIDS
+	const [rayPulse, setRayPulse] = useState(0);
+	const [born, setBorn] = useState(false); // the duplicate growing out of the crescent
 	const [shivaAssets, setShivaAssets] = useState<Partial<Record<ShivaImage, number>>>({});
 	const [mousePhase, setMousePhase] = useState<'in' | 'inside' | 'out'>('in');
 	const [wink, setWink] = useState(false);
@@ -259,6 +268,7 @@ export default function StealTheMoon() {
 	const signatureTimer = useRef(0);
 	const eggTimer = useRef(0);
 	const settleTimer = useRef(0);
+	const bornTimer = useRef(0);
 	const rippleAt = useRef(0);
 	const rippleId = useRef(0);
 	const manX = useRef(MAN.homeX);
@@ -278,6 +288,8 @@ export default function StealTheMoon() {
 	});
 	modeRef.current = mode;
 	stealsRef.current = steals;
+	const wornRef = useRef(false);
+	wornRef.current = worn;
 
 	// ---- geometry ---------------------------------------------------------------------------------------
 	const d = Math.max(30, scene.w * MOON_D);
@@ -292,8 +304,7 @@ export default function StealTheMoon() {
 		const r = slots[id];
 		const p = PLACES.find((q) => q.id === id)!;
 		if (!r) return null;
-		const crown = id === 'shiva' && (shivaPhase !== 'rest' || reducedMo);
-		const spot = crown ? SHIVA_CRESCENT : p.spot;
+		const spot = id === 'shiva' ? SHIVA_CRESCENT : p.spot;
 		const c = { x: r.x + r.w * spot.x, y: r.y + r.h * spot.y };
 		if (id === 'saturn') {
 			// an ellipse around the planet; smaller and dimmer on the far side
@@ -310,7 +321,7 @@ export default function StealTheMoon() {
 			c.x += r.w * descent * 0.1;
 			c.y += r.h * (descent * 0.09 - Math.sin(hop * Math.PI) * 0.065);
 		}
-		return { c, d: r.w * (crown ? 0.064 : p.size) };
+		return { c, d: r.w * (id === 'shiva' ? SHIVA_CRESCENT.d : p.size) };
 	};
 	let centre: Pt = home;
 	let dNow = d;
@@ -326,11 +337,25 @@ export default function StealTheMoon() {
 	const away = mode !== 'home' && mode !== 'pull'; // the garden has lost its moon, and the lights are out
 	const posRef = useRef(centre);
 	posRef.current = centre;
-	// the painting the moon hangs in, if that painting changes the whole page
+	// the painting the moon hangs in, if that painting has a sound. What a painting does stays inside its frame:
+	// outside it nothing changes except the darkness and the moon's own light.
 	const activeWorld: WorldId | null = mode === 'placed' && placed && (WORLDS as string[]).includes(placed) ? (placed as WorldId) : null;
+	// Hung in a painting, the moon lights that painting as a whole, leaning a little towards itself. Where it travels
+	// and starts over (train, stairs) the light stays put, so nothing outside the frame ever jumps.
 	const litSlot = mode === 'placed' && placed ? slots[placed] : null;
-	// Keep tall canvases visible when the moon is close to their upper edge.
-	const worldReach = litSlot ? (placed === 'shiva' ? litSlot.h * 1.5 : Math.max(litSlot.w, litSlot.h) * 0.95) : 0;
+	const lamp = useRef<{ x: number; y: number; rx: number; ry: number } | null>(null);
+	if (litSlot) {
+		const lean = placed === 'train' || placed === 'stairs' ? 0 : 0.25;
+		const mid = { x: litSlot.x + litSlot.w / 2, y: litSlot.y + litSlot.h / 2 };
+		const spill = Math.max(litSlot.w, litSlot.h) * 0.5 + 20; // how far it runs on past the canvas
+		lamp.current = {
+			x: mid.x + (centre.x - mid.x) * lean,
+			y: mid.y + (centre.y - mid.y) * lean,
+			rx: litSlot.w / 2 + spill,
+			ry: litSlot.h / 2 + spill,
+		};
+	}
+	const lampOn = useRef(0); // 0 = the moon lights a circle around itself, 1 = the painting is the lamp
 
 	// ---- measure the scene and the paintings (page coordinates) -------------------------------------
 	const measure = useCallback(() => {
@@ -377,7 +402,7 @@ export default function StealTheMoon() {
 		const wake = () => sfx.unlock();
 		window.addEventListener('pointerdown', wake);
 		window.addEventListener('keydown', wake);
-		// a hidden tab pauses every animation of the paintings and the page weather, and quiets the painting's sound
+		// a hidden tab pauses every animation of the paintings, and quiets the painting's sound
 		const root = document.documentElement;
 		const vis = () => {
 			root.classList.toggle('stm-tab-hidden', document.hidden);
@@ -479,14 +504,53 @@ export default function StealTheMoon() {
 	}, [mode, placed, reducedMo]);
 
 	useEffect(() => {
-		if (mode !== 'placed' || placed !== 'shiva' || reducedMo) return;
-		const timers = [
-			window.setTimeout(() => setShivaPhase('crown'), 420),
-			window.setTimeout(() => setShivaPhase('eye'), 2420),
-			window.setTimeout(() => setShivaPhase('wash'), 3620),
-		];
-		return () => timers.forEach(clearTimeout);
+		if (mode !== 'placed' || placed !== 'shiva') return;
+		if (reducedMo) {
+			setWorn(true);
+			return;
+		}
+		const first = !wornRef.current;
+		const timers: number[] = [];
+		const at = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
+		const lids = (ms: number, seq: number[]) => seq.forEach((n, i) => at(ms + i * LID_MS, () => setLid(n)));
+		// the moon glides up into his hair and becomes the crescent
+		at(1450, () => {
+			setShivaPhase('crown');
+			setWorn(true);
+			setRayPulse((n) => n + 1);
+		});
+		if (first) {
+			// a short stillness, his eyes open, one blink, the third eye, and back into meditation
+			lids(2700, [1, 2, 3]);
+			lids(5300, [2, 1, 0, 0, 1, 2, 3]);
+			at(7300, () => setShivaPhase('eye'));
+			lids(10200, [2, 1, 0]);
+		} else {
+			lids(2300, [1, 2, 3]);
+			at(3100, () => setShivaPhase('eye'));
+			lids(4800, [2, 1, 0]);
+		}
+		return () => {
+			timers.forEach(clearTimeout);
+			setLid(0);
+		};
 	}, [mode, placed, reducedMo]);
+
+	// in the dark he looks up now and then, softly, as long as he wears the moon
+	useEffect(() => {
+		if (!worn || !away || reducedMo) return;
+		let timer = 0;
+		const steps: [number, number][] = [[1, LID_MS], [2, LID_MS], [3, 1900], [2, LID_MS], [1, LID_MS], [0, 0]];
+		const look = (i: number) => {
+			setLid(steps[i][0]);
+			timer = i < steps.length - 1 ? window.setTimeout(() => look(i + 1), steps[i][1]) : window.setTimeout(() => look(0), rand(8000, 12000));
+		};
+		timer = window.setTimeout(() => look(0), placed === 'shiva' ? 20000 : rand(6000, 9000));
+		return () => {
+			clearTimeout(timer);
+			setLid(0);
+		};
+	}, [worn, away, reducedMo, placed]);
 
 	useEffect(() => {
 		if (mode !== 'drag') return;
@@ -667,19 +731,37 @@ export default function StealTheMoon() {
 	// ---- moonlight on the page (same contract as v1: --moon-vx/vy/glow, [data-moonlit] → --lit) ------
 	useEffect(() => {
 		const root = document.documentElement;
-		let raf = 0;
-		const followingCrescent = mode === 'placed' && placed === 'shiva' && shivaPhase === 'crown' && !reducedMo;
+		let raf = 0,
+			last = 0;
+		const gliding = (settling || (placed === 'shiva' && shivaPhase === 'rest')) && mode === 'placed' && !reducedMo;
+		const lampGoal = lamp.current && mode === 'placed' ? 1 : 0;
 		const lit = Array.from(document.querySelectorAll<HTMLElement>('[data-moonlit]'));
-		const paint = () => {
+		const his = worn && away ? slots.shiva : undefined; // his own crescent keeps his painting softly lit
+		const paint = (now: number) => {
 			raf = 0;
+			root.style.setProperty('--his-vx', his ? `${(his.x + his.w / 2 - window.scrollX).toFixed(1)}px` : '-9999px');
+			root.style.setProperty('--his-vy', his ? `${(his.y + his.h * 0.36 - window.scrollY).toFixed(1)}px` : '-9999px');
+			root.style.setProperty('--his-rx', `${his ? (his.w * 0.78).toFixed(0) : 1}px`);
+			root.style.setProperty('--his-ry', `${his ? (his.h * 0.78).toFixed(0) : 1}px`);
+			const dt = last ? Math.min(64, now - last) : 16;
+			last = now;
+			const step = reduced.current ? 1 : dt / 420;
+			lampOn.current = clamp(lampOn.current + clamp(lampGoal - lampOn.current, -step, step), 0, 1);
+			const k = lampOn.current * lampOn.current * (3 - 2 * lampOn.current);
 			const m = posRef.current;
-			const animated = followingCrescent ? moonRef.current?.getBoundingClientRect() : null;
-			const vx = animated ? animated.left + animated.width / 2 : m.x - window.scrollX;
-			const vy = animated ? animated.top + animated.height / 2 : m.y - window.scrollY;
+			// while CSS is still sliding the moon into place, the light stays with what you see
+			const seen = gliding ? moonRef.current?.getBoundingClientRect() : null;
+			const mx = seen ? seen.left + seen.width / 2 : m.x - window.scrollX;
+			const my = seen ? seen.top + seen.height / 2 : m.y - window.scrollY;
+			const to = lamp.current ?? { x: m.x, y: m.y, rx: 0, ry: 0 };
+			const vx = mx + (to.x - window.scrollX - mx) * k;
+			const vy = my + (to.y - window.scrollY - my) * k;
+			const own = Math.max(190, dNow * 6);
 			root.style.setProperty('--moon-vx', `${vx.toFixed(1)}px`);
 			root.style.setProperty('--moon-vy', `${vy.toFixed(1)}px`);
-			root.style.setProperty('--moon-r', `${Math.max(190, dNow * 6, worldReach).toFixed(0)}px`);
-			root.style.setProperty('--moon-glow', away && mode !== 'hatching' ? '0.16' : '0');
+			root.style.setProperty('--moon-rx', `${(own + (to.rx - own) * k).toFixed(0)}px`);
+			root.style.setProperty('--moon-ry', `${(own + (to.ry - own) * k).toFixed(0)}px`);
+			root.style.setProperty('--moon-glow', away && mode !== 'hatching' ? (0.16 * (1 - k)).toFixed(3) : '0');
 			for (const el of lit) {
 				const r = el.getBoundingClientRect();
 				const lx = vx - r.left,
@@ -690,7 +772,8 @@ export default function StealTheMoon() {
 				el.style.setProperty('--ly', `${ly.toFixed(0)}px`);
 				el.style.setProperty('--lit', (away ? clamp(1 - dist / reach, 0, 1) : 0).toFixed(3));
 			}
-			if (followingCrescent) queue();
+			if (gliding || lampOn.current !== lampGoal) queue();
+			else last = 0;
 		};
 		const queue = () => {
 			if (!raf) raf = requestAnimationFrame(paint);
@@ -703,7 +786,7 @@ export default function StealTheMoon() {
 			window.removeEventListener('scroll', queue);
 			window.removeEventListener('resize', queue);
 		};
-	}, [mode, placed, shivaPhase, reducedMo, away, centre.x, centre.y, dNow, worldReach]);
+	}, [mode, placed, settling, shivaPhase, worn, reducedMo, away, centre.x, centre.y, dNow, slots]);
 
 	useEffect(() => {
 		document.documentElement.classList.toggle('moon-stolen', away);
@@ -724,6 +807,23 @@ export default function StealTheMoon() {
 		const id = ++rippleId.current;
 		setRipples((r) => [...r.slice(-5), { id, x: p.x - window.scrollX - s.left, y: p.y - window.scrollY - s.top, big }]);
 		window.setTimeout(() => setRipples((r) => r.filter((q) => q.id !== id)), 1400);
+	}, []);
+
+	// taken from Shiva: a full moon grows out of the crescent, and the crescent stays where it is
+	const leaveShiva = () => {
+		if (mode !== 'placed' || placed !== 'shiva' || !wornRef.current) return;
+		setLine('He keeps his. This one is yours.');
+		setAnnounce('Shiva keeps the crescent in his hair. A second moon comes with you.');
+		clearTimeout(bornTimer.current);
+		setBorn(true);
+		bornTimer.current = window.setTimeout(() => setBorn(false), 280);
+	};
+	const rideSea = useCallback((ride: { y: number; tilt: number } | null) => {
+		const el = moonRef.current;
+		if (!el) return;
+		const h = slotRefs.current.sea?.clientHeight ?? 0;
+		el.style.translate = ride ? `0 ${(ride.y * h).toFixed(2)}px` : '';
+		el.style.rotate = ride ? `${ride.tilt.toFixed(2)}deg` : '';
 	}, []);
 
 	// ---- moving the moon ----------------------------------------------------------------------------
@@ -753,6 +853,7 @@ export default function StealTheMoon() {
 			return;
 		}
 		const from = { ...posRef.current };
+		leaveShiva();
 		setPlaced(null);
 		const arrive = () => {
 			setMode('home');
@@ -924,6 +1025,7 @@ export default function StealTheMoon() {
 		clearTimeout(signatureTimer.current);
 		clearTimeout(eggTimer.current);
 		clearTimeout(settleTimer.current);
+		clearTimeout(bornTimer.current);
 	}, []);
 
 	const pop = () => {
@@ -956,6 +1058,7 @@ export default function StealTheMoon() {
 			setPos({ x: posRef.current.x, y: posRef.current.y - d });
 			setMode('free');
 		} else {
+			leaveShiva();
 			setPlaced(null);
 			setMode('pocket');
 		}
@@ -991,6 +1094,7 @@ export default function StealTheMoon() {
 			setMode('pull');
 			setLine('It is stuck to the sky. Pull harder.');
 		} else {
+			leaveShiva();
 			setPos(c);
 			setPlaced(null);
 			setMode('drag');
@@ -1065,6 +1169,7 @@ export default function StealTheMoon() {
 			clearTimeout(eggTimer.current);
 			const c0 = posRef.current;
 			if (mode === 'home') pop();
+			leaveShiva();
 			setPlaced(null);
 			const c = {
 				x: clamp(c0.x + dirs[e.key][0], d / 2, document.documentElement.scrollWidth - d / 2),
@@ -1121,20 +1226,19 @@ export default function StealTheMoon() {
 	const hung = mode === 'placed' ? placed : null;
 	const bobbing = !reducedMo && activeWorld === 'aquarium';
 	const crowned = hung === 'shiva' && (shivaPhase !== 'rest' || reducedMo);
-	const eyeOpen = hung === 'shiva' && (shivaPhase === 'eye' || shivaPhase === 'wash' || reducedMo);
+	const eyeOpen = hung === 'shiva' && (shivaPhase === 'eye' || reducedMo);
+	const rays = !worn || !away ? 0 : hung === 'shiva' ? (eyeOpen ? 1 : 0.6) : 0.34;
 	const trainOffstage = hung === 'train' && !inRect(centre, slots.train ?? { x: 0, y: 0, w: 0, h: 0 });
 
 	const moon = mounted
 		? createPortal(
 				<div className="stm-layer">
-					<div ref={nightRef} className={`stm-night${away ? ' is-on' : ''}${alarmOn ? ' is-alarm' : ''}`} data-world={activeWorld ?? undefined} aria-hidden="true" />
-					<PageFX active={activeWorld} />
-					{hung === 'shiva' && shivaPhase === 'wash' && !reducedMo && <div className="stm-shiva-wash" aria-hidden="true" />}
+					<div ref={nightRef} className={`stm-night${away ? ' is-on' : ''}${alarmOn ? ' is-alarm' : ''}`} aria-hidden="true" />
+					{worn && slots.shiva && slots.shiva.w > 0 && <GodRays slot={slots.shiva} level={rays} pulse={rayPulse} reduced={reducedMo} />}
 					<button
 						ref={moonRef}
 						type="button"
-						className={`stm-moon${mode === 'drag' || mode === 'pull' ? ' is-dragging' : ''}${away ? ' is-gone' : ''}${settling ? ' is-settling' : ''}${bobbing ? ' is-bobbing' : ''}${crowned ? ' is-crowned' : ''}${mode === 'mouse' ? ` is-mouse-${mousePhase}` : ''}`}
-						data-world={activeWorld ?? undefined}
+						className={`stm-moon${mode === 'drag' || mode === 'pull' ? ' is-dragging' : ''}${away ? ' is-gone' : ''}${settling ? ' is-settling' : ''}${bobbing ? ' is-bobbing' : ''}${hung === 'shiva' && !crowned ? ' is-to-shiva' : ''}${crowned ? ' is-crowned' : ''}${born ? ' is-born' : ''}${mode === 'mouse' ? ` is-mouse-${mousePhase}` : ''}`}
 						data-place={hung ?? undefined}
 						style={{
 							left: centre.x - dNow / 2,
@@ -1163,15 +1267,6 @@ export default function StealTheMoon() {
 							style={{ transform: `rotate(${angle}deg) scaleX(${stretch}) scaleY(${1 / Math.sqrt(stretch)}) rotate(${-angle}deg)` }}
 						/>
 						<span className="stm-moon__orange" aria-hidden="true" />
-						{crowned && (
-							<svg className="stm-moon__crescent" viewBox="0 0 100 100" aria-hidden="true">
-								<mask id="stm-crescent-cut">
-									<circle cx="50" cy="50" r="47" fill="white" />
-									<circle className="stm-crescent-cut" cx="50" cy="50" r="46" fill="black" />
-								</mask>
-								<circle cx="50" cy="50" r="47" fill="#fff3cc" mask="url(#stm-crescent-cut)" />
-							</svg>
-						)}
 					</button>
 					{hatch && (
 						<div className="stm-hatch" aria-hidden="true">
@@ -1309,7 +1404,7 @@ export default function StealTheMoon() {
 						{row.map((p) => {
 							const Art = p.id in ART ? ART[p.id as keyof typeof ART] : null;
 							return (
-								<figure key={p.id} className={`stm-painting stm-painting--${p.id}${hung === p.id ? ' is-lit' : ''}${p.id === 'colour' && wink ? ' is-winking' : ''}`}>
+								<figure key={p.id} className={`stm-painting stm-painting--${p.id}${hung === p.id ? ' is-lit' : ''}${p.id === 'colour' && wink ? ' is-winking' : ''}${p.id === 'shiva' && worn ? ' is-worn' : ''}`}>
 									<div className="stm-painting__frame">
 										<div
 											ref={(el) => {
@@ -1332,6 +1427,10 @@ export default function StealTheMoon() {
 															onLoad={(e) => measureShiva(state, e.currentTarget)}
 														/>
 													))}
+													<img className={`stm-shiva-patch stm-shiva-patch--crescent${worn ? ' is-visible' : ''}`} src={`${SHIVA_PATCHES}/shiva-crescent.webp`} alt="" draggable={false} />
+													{SHIVA_LIDS.map((l, i) => (
+														<img key={l} className={`stm-shiva-patch stm-shiva-patch--eyes${lid === i + 1 ? ' is-visible' : ''}`} src={`${SHIVA_PATCHES}/shiva-eyes-${l}.webp`} alt="" draggable={false} />
+													))}
 													<span className={`stm-shiva-eye${eyeOpen ? ' is-visible' : ''}`} style={{ left: `${SHIVA_EYE.x * 100}%`, top: `${SHIVA_EYE.y * 100}%` }} aria-hidden="true" />
 												</>
 											) : Art ? (
@@ -1339,9 +1438,9 @@ export default function StealTheMoon() {
 											) : (
 												<img src={`${BASE}/${p.img}`} alt={p.title} draggable={false} />
 											)}
-											{p.id === 'sea' && <SeaSwell src={SEA_SRC} />}
-											{p.id === 'sea' && <span className="stm-painting__shimmer" aria-hidden="true" />}
+											{p.id === 'sea' && mounted && <SeaWater src={SEA_SRC} active={hung === 'sea'} reduced={reducedMo} moon={SEA_MOON} onRide={rideSea} />}
 											{p.id === 'roof' && <span className="stm-painting__windows" aria-hidden="true" />}
+											{p.id === 'roof' && <RoofLife src={`${BASE}/${p.img}`} />}
 											{p.id === 'colour' && (
 												<span className="stm-signature" onPointerEnter={waitForWink} onPointerLeave={stopWink}>Anyrvaan</span>
 											)}
