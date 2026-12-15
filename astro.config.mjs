@@ -12,12 +12,9 @@ const SITE_URL = 'https://anyrvaan.com';
 // https://astro.build/config
 export default defineConfig({
   site: SITE_URL,
-  // /studio was folded into /contact — one page now covers who I am and how
-  // to reach me. Kept as a redirect so old links and anything already indexed
-  // still land somewhere real.
+  // Keep both legacy URLs, with Contact going straight to the enquiry section.
   redirects: {
-    // V3: Contact became About, and the Blog became the Journal.
-    '/studio': '/about#contact',
+    '/studio': '/about',
     '/contact': '/about#contact',
     '/blog': '/journal',
   },

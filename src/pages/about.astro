@@ -4,20 +4,20 @@ import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Footer from '../components/Footer.astro';
+import ProjectContact from '../components/ProjectContact.astro';
 import reelPoster from '../assets/work/reel-content-poster.webp';
 
-const email = 'anyrvaan@gmail.com';
 const link = 'underline decoration-white/30 underline-offset-4 transition-colors hover:text-neutral-50';
 
 // The tagline, one word at a time: what each part means in practice.
 const principles = [
 	{
 		word: 'Design',
-		text: 'One clear idea per piece, and anything that doesn’t serve it gets cut. There’s an old idea for this, neti-neti, “not this, not this”: you find the thing by removing everything it isn’t.',
+		text: 'One clear idea per piece. The old principle of neti-neti guides the edit. Strip away everything that gets in the way of that idea.',
 	},
 	{
 		word: 'Motion',
-		text: 'Things move for a reason. A cursor draws a koi, a page wakes up when you come near it, a tool shows you what it’s doing. Movement should explain something, not decorate.',
+		text: 'Things move for a reason. A cursor draws a koi, a page wakes up when you come near it, a tool shows you what it’s doing. Movement should explain something.',
 	},
 	{
 		word: 'Stillness',
@@ -27,82 +27,22 @@ const principles = [
 ---
 
 <Layout
-	title="About · Anyrvaan"
-	description="Anyrvaan is a small studio making films, interfaces, music and small software tools, built on three ideas: design, motion and stillness."
+	title="Studio · Anyrvaan"
+	description="Anyrvaan is an independent creative studio working across film, motion design and interactive websites. Watch the showreel or send a brief."
 >
 	<div class="page-shell min-h-screen bg-neutral-950 text-neutral-50">
 		<Nav />
 		<main>
 			<PageHeader
-				eyebrow="About"
-				title="Anyrvaan is a small studio."
-				intro="It makes films, interfaces, music and small software tools, built on three ideas: design, motion and stillness."
+				eyebrow="The studio"
+				title="Anyrvaan"
+				intro="An independent creative studio working across film, motion design and the web. Our favourite starting point is an ordinary thing doing something impossible."
 			/>
-
-			<section class="px-6 pb-24">
-				<div class="mx-auto flex max-w-4xl flex-col gap-6">
-					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						The films usually start with something ordinary and let it do one thing it shouldn’t. A
-						text cursor walks off a laptop screen and draws a fish (<a
-							href="/work/fish-cursor/"
-							class={link}>Fish Cursor</a
-						>). A crowded Delhi Metro coach looks completely normal, except for one small thing
-						that has no business being there (<a href="/work/metro/" class={link}>Metro Monster</a
-						>).
-					</p>
-					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						Most of it is made with AI. Claude and Codex write a lot of the code, video models make
-						many of the shots, and everything is put together in Remotion. The ideas and the final
-						say are still human. If you want to see what that looks like on a normal day, read the <a
-							href="/journal/"
-							class={link}>Journal</a
-						>.
-					</p>
-					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						Some jobs come up so often that they turn into tools. That’s how the small apps on the <a
-							href="/microtools/"
-							class={link}>Tools</a
-						> page started, and how <a href="/work/effects-library/" class={link}
-							>three hundred devotional songs</a
-						> got their visuals without animating each one by hand.
-					</p>
-					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						The music lives on <a href="/kshyv-aum" class={link}>Kshyv × Aum</a>, a page of
-						devotional songs where the sound draws the patterns you see.
-					</p>
-					<p class="reveal max-w-2xl text-body-lg text-neutral-300">
-						Some of this is still being built. Those pieces are marked Work in progress and keep
-						changing. The experiments that didn’t work out stay on the site too.
-					</p>
-				</div>
-			</section>
-
-			<section id="contact" class="scroll-mt-24 border-t border-white/5 px-6 py-24 sm:py-32">
-				<div class="mx-auto max-w-4xl">
-					<p class="reveal text-eyebrow uppercase text-neutral-400">Get in touch</p>
-					<a
-						href={`mailto:${email}`}
-						data-email={email}
-						class="email-link reveal group mt-8 block w-fit text-h2 text-neutral-50 transition-colors [overflow-wrap:anywhere] hover:text-neutral-300 sm:text-h1"
-					>
-						<span class="email-link__label">{email}</span>
-						<span
-							aria-hidden="true"
-							class="ml-2 inline-block transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
-							>&nearr;</span
-						>
-					</a>
-					<p class="reveal mt-8 max-w-md text-body text-neutral-400">
-						Projects, questions, or something you made with an idea from here. Email is the best way
-						to reach the studio.
-					</p>
-				</div>
-			</section>
 
 			<!-- The reel shows the imagery from its own published YouTube thumbnail,
 			     cropped to remove promotional text. The player loads only on click. -->
-			<section class="border-t border-white/5 px-6 py-14 sm:py-20">
-				<div class="mx-auto max-w-3xl">
+			<section id="reel" class="scroll-mt-6 px-6 pb-24">
+				<div class="mx-auto max-w-4xl">
 					<p class="reveal text-eyebrow uppercase text-neutral-400">The Reel</p>
 					<div class="reveal mt-5">
 						<div class="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-neutral-950">
@@ -116,7 +56,7 @@ const principles = [
 									src={reelPoster}
 									alt=""
 									widths={[480, 768, 960]}
-									sizes="(max-width: 767px) calc(100vw - 48px), 768px"
+									sizes="(max-width: 943px) calc(100vw - 48px), 896px"
 									class="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.015]"
 								/>
 								<span aria-hidden="true" class="absolute inset-0 bg-black/5 transition-colors group-hover:bg-black/15"></span>
@@ -138,6 +78,35 @@ const principles = [
 
 			<section class="border-t border-white/5 px-6 py-24 sm:py-32">
 				<div class="mx-auto max-w-4xl">
+					<h2 class="reveal text-eyebrow uppercase text-neutral-400">How we work</h2>
+					<div class="mt-10 flex max-w-2xl flex-col gap-6 text-body-lg text-neutral-300">
+						<p class="reveal">
+							<strong class="font-medium text-neutral-50">Find one rule.</strong> For <a href="/work/fish-cursor/" class={link}>Fish Cursor</a>, we treated a blinking
+							cursor as a lamp. When it walked off the screen, the shadows on the desk had to follow.
+							That one decision shaped the lighting for the entire film.
+						</p>
+						<p class="reveal">
+							<strong class="font-medium text-neutral-50">Test it in context.</strong> An early version of
+							<a href="/work/kshyv-aum/" class={link}>Kshyv × Aum</a> cut into the faces on the devotional covers.
+							We changed how the artwork moves so each cover stays whole.
+							<a href="/kshyv-aum/" class={link}>Try it as you scroll.</a>
+						</p>
+						<p class="reveal">
+							<strong class="font-medium text-neutral-50">Build for the whole series.</strong> To give <a href="/work/effects-library/" class={link}>300 devotional songs</a>
+							their own visuals, we built a library of animations in code. Change the way an effect
+							moves and every film that uses it can be updated.
+						</p>
+						<p class="reveal">
+							We use generative AI for footage and code alongside 3D animation and editing.
+							The studio directs each piece, from the first sketch to the final cut.
+							The <a href="/journal/" class={link}>Journal</a> shows the process, including what went wrong.
+						</p>
+					</div>
+				</div>
+			</section>
+
+			<section class="border-t border-white/5 px-6 py-24 sm:py-32">
+				<div class="mx-auto max-w-4xl">
 					<p class="reveal text-eyebrow uppercase text-neutral-400">Design × Motion × Stillness</p>
 					<ul class="mt-10 flex flex-col gap-8">
 						{
@@ -150,63 +119,13 @@ const principles = [
 					</ul>
 				</div>
 			</section>
+			<ProjectContact />
 		</main>
 		<Footer />
 	</div>
 </Layout>
 
-<style>
-	/* Rubber-band snap on the email when copied. */
-	@keyframes email-rebound {
-		0% { transform: translateX(0); }
-		30% { transform: translateX(10px); }
-		55% { transform: translateX(-5px); }
-		78% { transform: translateX(2px); }
-		100% { transform: translateX(0); }
-	}
-	.email-link.is-copied .email-link__label {
-		display: inline-block;
-		animation: email-rebound 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.email-link.is-copied .email-link__label { animation: none; }
-	}
-</style>
-
 <script>
-	// Click the email: copy it, snap the address, and say "copied" for a moment.
-	// Falls back to the mailto: link if the clipboard API is unavailable.
-	function initEmailCopy() {
-		const link = document.querySelector<HTMLAnchorElement>('.email-link:not([data-copy-init])');
-		if (!link) return;
-		link.dataset.copyInit = 'true';
-		const label = link.querySelector<HTMLElement>('.email-link__label');
-		const email = link.dataset.email ?? '';
-		if (!label) return;
-		const original = label.textContent;
-		link.addEventListener('click', (e) => {
-			if (!navigator.clipboard) return;
-			e.preventDefault();
-			navigator.clipboard
-				.writeText(email)
-				.then(() => {
-					label.textContent = 'copied to clipboard';
-					link.classList.remove('is-copied');
-					void link.offsetWidth;
-					link.classList.add('is-copied');
-					window.setTimeout(() => {
-						label.textContent = original;
-						link.classList.remove('is-copied');
-					}, 1600);
-				})
-				.catch(() => {
-					window.location.href = `mailto:${email}`;
-				});
-		});
-	}
-	document.addEventListener('astro:page-load', initEmailCopy);
-	initEmailCopy();
-
 	// Click-to-play: swap the poster for the real YouTube player only on demand.
 	function initReel() {
 		const btn = document.querySelector<HTMLButtonElement>('.reel-facade:not([data-reel-init])');

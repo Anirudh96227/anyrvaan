@@ -25,6 +25,7 @@ export async function getNavLinks(): Promise<NavLink[]> {
 		{ href: '/experiments', label: 'Lab' },
 		...(live.tools.length ? [{ href: '/microtools', label: 'Tools' }] : []),
 		...(live.journal.length ? [{ href: '/journal', label: 'Journal' }] : []),
-		{ href: '/about', label: 'About' },
+		{ href: '/about', label: 'Studio' },
+		{ href: '/about#contact', label: 'Contact' },
 	];
 }

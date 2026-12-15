@@ -1,0 +1,48 @@
+---
+const email = 'anyrvaan@gmail.com';
+---
+
+<section id="contact" class="scroll-mt-24 border-t border-white/5 px-6 py-24 sm:py-32">
+	<div class="mx-auto max-w-4xl">
+		<h2 class="reveal text-eyebrow uppercase text-neutral-400">Start a project</h2>
+		<a
+			href={`mailto:${email}`}
+			class="reveal group mt-8 inline-flex items-center gap-2 text-[clamp(1rem,6vw,3.5rem)] tracking-tight text-neutral-50 transition-colors hover:text-neutral-300"
+		>
+			{email}
+			<span aria-hidden="true" class="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">&nearr;</span>
+		</a>
+		<p class="reveal mt-6 max-w-xl text-body text-neutral-400">
+			A rough idea is enough. Tell us what you’re making, who it’s for and where it will
+			live. If you have a deadline or budget range, include it too.
+		</p>
+		<p class="reveal mt-4 max-w-xl text-body text-neutral-400">
+			The first conversation covers scope, budget and timing, including when you’d like
+			to review a first cut or try a working prototype.
+		</p>
+		<button type="button" hidden data-copy-email={email} class="mt-5 cursor-pointer text-small text-neutral-400 underline decoration-white/30 underline-offset-4 hover:text-neutral-100">
+			Copy email address
+		</button>
+		<span role="status" class="ml-3 text-small text-neutral-300"></span>
+	</div>
+</section>
+
+<script>
+	function initCopy() {
+		const button = document.querySelector<HTMLButtonElement>('[data-copy-email][hidden]');
+		if (!button || !navigator.clipboard) return;
+		button.hidden = false;
+		button.addEventListener('click', async () => {
+			const status = button.nextElementSibling;
+			if (!status) return;
+			try {
+				await navigator.clipboard.writeText(button.dataset.copyEmail!);
+				status.textContent = 'Copied';
+			} catch {
+				status.textContent = 'Select the address above to copy it.';
+			}
+		});
+	}
+	document.addEventListener('astro:page-load', initCopy);
+	initCopy();
+</script>
