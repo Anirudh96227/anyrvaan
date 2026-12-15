@@ -327,10 +327,8 @@ video[poster="/videos/unchosen/unchosen-hero.jpg"] {
 	display: block;
 	height: 100%;
 	width: 0;
-	background: linear-gradient(90deg, #4ade80, #38bdf8 55%, #60a5fa);
-	box-shadow:
-		0 0 12px rgba(96, 165, 250, 0.9),
-		0 0 4px rgba(96, 165, 250, 1);
+	background: var(--spectrum);
+	box-shadow: 0 0 9px #ba9aff7d;
 }
 
 /* Sheet → Dashboard demo (React island). Two equal, 3D-tilted panels facing
@@ -747,29 +745,6 @@ video[poster="/videos/unchosen/unchosen-hero.jpg"] {
 	}
 }
 
-/* Breathing post title — the headline gently varies its weight (370↔440),
-   the same living-at-rest move as the hero wordmark. Requires a variable
-   font (Space Grotesk is one). Still + solid for reduced-motion visitors. */
-@media (prefers-reduced-motion: no-preference) {
-	.post-title {
-		/* Animate font-weight directly (not font-variation-settings): text-h1
-		   already sets a font-weight, and animating the same property overrides
-		   it cleanly across browsers. Space Grotesk is variable, so any value
-		   between 300–700 renders. */
-		animation: title-breathe 6s ease-in-out infinite;
-		will-change: font-weight;
-	}
-}
-@keyframes title-breathe {
-	0%,
-	100% {
-		font-weight: 320;
-	}
-	50% {
-		font-weight: 560;
-	}
-}
-
 /* Interactive diagnostic — an in-post tool that replaces a static table.
    Pick a symptom, get its diagnosis and the question that fixes it. Progressive:
    without JS every panel is simply shown (it reads as a full list); initDiagnostics
@@ -943,107 +918,6 @@ video[poster="/videos/unchosen/unchosen-hero.jpg"] {
 	.prose .checklist .tick svg path {
 		stroke-dashoffset: 0;
 		transition: none;
-	}
-}
-
-/* Blue light-sweep on subheadings — never the post's main h1, which lives
-   outside .prose. A single blue band crosses each subhead once as it scrolls
-   into view (see initHeadingSweep in Layout.astro), then rests. At rest the
-   heading is its normal solid color; the sweep only engages via .swept.
-   Explicit base colors (not currentColor) so the transparent-fill trick during
-   the sweep doesn't wipe the base color out. */
-.prose h2 {
-	--sweep-base: #fafafa; /* matches neutral-50 */
-}
-.prose h3 {
-	--sweep-base: #f5f5f5; /* matches neutral-100 */
-}
-.prose h2,
-.prose h3 {
-	/* Wide, soft band with a bright near-white-blue core, so the pass reads as
-	   a beam of light rather than a hard color stripe. */
-	background-image: linear-gradient(
-		100deg,
-		var(--sweep-base) 0%,
-		var(--sweep-base) 36%,
-		#60a5fa 46%,
-		#dbeafe 50%,
-		#60a5fa 54%,
-		var(--sweep-base) 64%,
-		var(--sweep-base) 100%
-	);
-	background-size: 200% auto;
-	background-position: 200% center;
-	-webkit-background-clip: text;
-	background-clip: text;
-}
-.prose h2.swept,
-.prose h3.swept {
-	color: transparent;
-	-webkit-text-fill-color: transparent;
-	/* Slow, eased pass + a blue glow that blooms and fades with it. */
-	animation:
-		heading-sweep 3.4s cubic-bezier(0.45, 0, 0.2, 1) forwards,
-		heading-glow 3.4s ease-in-out forwards;
-}
-@keyframes heading-sweep {
-	from {
-		background-position: 200% center;
-	}
-	to {
-		background-position: -100% center;
-	}
-}
-@keyframes heading-glow {
-	0% {
-		filter: drop-shadow(0 0 0 rgba(96, 165, 250, 0));
-	}
-	45% {
-		filter: drop-shadow(0 0 18px rgba(96, 165, 250, 0.65));
-	}
-	60% {
-		filter: drop-shadow(0 0 22px rgba(147, 197, 253, 0.55));
-	}
-	100% {
-		filter: drop-shadow(0 0 0 rgba(96, 165, 250, 0));
-	}
-}
-
-/* Case-study thesis pull-quote: the single line naming a project's connecting
-   idea, set large right under the header. Reuses the sweep look from prose
-   subheadings, but triggers off the shared .reveal/.is-visible mechanism
-   (see initReveal in Layout.astro) instead of its own IntersectionObserver —
-   one fewer moving part for a one-off element. */
-.thesis-sweep {
-	background-image: linear-gradient(
-		100deg,
-		#fafafa 0%,
-		#fafafa 36%,
-		#60a5fa 46%,
-		#dbeafe 50%,
-		#60a5fa 54%,
-		#fafafa 64%,
-		#fafafa 100%
-	);
-	background-size: 200% auto;
-	background-position: 200% center;
-	-webkit-background-clip: text;
-	background-clip: text;
-}
-@media (prefers-reduced-motion: no-preference) {
-	.reveal-init .thesis-sweep.is-visible {
-		color: transparent;
-		-webkit-text-fill-color: transparent;
-		animation:
-			heading-sweep 3.4s cubic-bezier(0.45, 0, 0.2, 1) 0.3s forwards,
-			heading-glow 3.4s ease-in-out 0.3s forwards;
-	}
-}
-@media (prefers-reduced-motion: reduce) {
-	.thesis-sweep {
-		background: none;
-		-webkit-text-fill-color: currentColor;
-		color: var(--color-neutral-50);
 	}
 }
 

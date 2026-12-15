@@ -29,13 +29,12 @@ interface Props {
 	heading?: string;
 	intro?: string;
 }
-const { films, eyebrow, heading, intro } = Astro.props;
+const { films, heading, intro } = Astro.props;
 ---
 
 <section class="filmstrip border-t border-white/5 pt-24 sm:pt-32" style={`--n:${films.length}`}>
 	<div class="mx-auto max-w-5xl px-6">
-		<p class="reveal text-eyebrow uppercase text-neutral-400">{eyebrow ?? 'The Set'}</p>
-		<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{heading ?? 'One after another.'}</h2>
+		<h2 class="reveal max-w-3xl text-h2 text-neutral-100">{heading ?? 'One after another.'}</h2>
 		{intro && <p class="reveal mt-6 max-w-2xl text-body text-neutral-400">{intro}</p>}
 	</div>
 
@@ -70,10 +69,10 @@ const { films, eyebrow, heading, intro } = Astro.props;
 			<!-- The copy for whichever film is centred. One block, rewritten as
 			     the strip travels, rather than twenty-three stacked paragraphs. -->
 			<div class="filmstrip__meta" data-strip-meta>
+				<h3 class="filmstrip__title" data-strip-title>{films[0]?.title}</h3>
 				<p class="filmstrip__count">
 					<span data-strip-num>01</span><span class="filmstrip__count-total"> / {films.length}</span>
 				</p>
-				<h3 class="filmstrip__title" data-strip-title>{films[0]?.title}</h3>
 				<p class="filmstrip__body" data-strip-body>{films[0]?.body}</p>
 			</div>
 		</div>

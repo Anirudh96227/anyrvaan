@@ -79,8 +79,8 @@ const world = WORLDS[post.id];
 			{film ? (
 				<header class="story-header">
 					<div>
+						<h1><span class="title-lines">{post.data.title}</span></h1>
 						<p class="story-kind"><a href="/journal/">Journal</a> · {formatDate(post.data.date)} · {readMinutes} min read</p>
-						<h1>{post.data.title}</h1>
 						<p class="deck">{post.data.description}</p>
 						<div class="story-links">
 							<a href="#brief">Try the shot brief ↓</a>
@@ -108,10 +108,10 @@ const world = WORLDS[post.id];
 						)
 					)
 				}
-				<p class="reveal text-eyebrow uppercase text-neutral-400">
+				<h1 class="post-title reveal text-h1 text-neutral-50"><span class="title-lines">{post.data.title}</span></h1>
+				<p class="reveal mt-4 text-small text-neutral-400">
 					{formatDate(post.data.date)}
 				</p>
-				<h1 class="post-title reveal mt-6 text-h1 text-neutral-50">{post.data.title}</h1>
 				<p class="reveal mt-8 max-w-2xl text-body-lg text-neutral-300">{post.data.description}</p>
 				{
 					post.data.tags.length > 0 && (

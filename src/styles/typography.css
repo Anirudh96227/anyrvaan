@@ -1,0 +1,162 @@
+:root {
+	--lavender: #d6bfff;
+	--teal: #71f1d7;
+	--sky: #87baff;
+	--label: #c4b3e3;
+	--paper: #f7f5ff;
+	--light: var(--lavender);
+	--spectrum: linear-gradient(100deg, var(--teal), var(--lavender) 26% 74%, var(--sky));
+}
+
+/* Only the halo breathes. White light passes above both wordmark colours. */
+@keyframes title-breathe {
+	0%,100% {text-shadow:0 0 .34em rgb(var(--halo) / 12%),0 0 .74em rgb(var(--halo) / 5%)}
+	50% {text-shadow:0 0 .46em rgb(var(--halo) / 27%),0 0 .96em rgb(var(--halo) / 13%)}
+}
+@keyframes wordmark-sheen {
+	from {background-position:200% center, left top, right bottom}
+	to {background-position:-200% center, left top, right bottom}
+}
+:is(main.page-shell, .page-shell main, .policy-page) :is(h1,h2,h3):not(.text-eyebrow, .music-title, .pg-stage--light *, .moon-warm, :has(.title-fx,.title-lines), .jf-card *),
+:is(.title-lines, .title-fx__text, a.group > span.text-body-lg),
+#contact a[href^="mailto:"] {
+	--halo: 183 138 255;
+	color: var(--lavender);
+	width: fit-content;
+	&.title-lines { -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+	@supports (background-clip:text) or (-webkit-background-clip:text) {
+		background-color:var(--lavender);
+		background-image:
+			var(--sheen,none),
+			radial-gradient(ellipse 100% 100% at left top, var(--teal) 16%, transparent),
+			radial-gradient(ellipse 100% 100% at right bottom, var(--sky) 16%, transparent);
+		background-repeat:no-repeat;
+		background-position:200% center, left top, right bottom;
+		background-size:200% 100%, 0% 0%, 0% 0%;
+		-webkit-background-clip:text;
+		background-clip:text;
+		-webkit-text-fill-color:transparent;
+		text-shadow:0 0 .4em rgb(var(--halo) / 17%);
+		&:is(:hover, h1:hover *, a:hover *, :focus-visible, a:focus-visible *) {
+			--halo: 99 214 245;
+			background-color:#77def0;
+			background-size:
+				200% 100%,
+				calc(92% - 14% * var(--pointer,0)) 210%,
+				calc(92% + 14% * var(--pointer,0)) 210%;
+		}
+	}
+	@media (prefers-reduced-motion:no-preference) {
+		/* Let the corners reach the letters before filling the centre. */
+		transition:
+			opacity .9s ease, transform .9s cubic-bezier(.16,1,.3,1),
+			background-size .62s cubic-bezier(.35,0,.18,1), background-color .36s ease;
+		&:is(:hover, h1:hover *, a:hover *, :focus-visible, a:focus-visible *) {
+			transition-delay:0s,0s,0s,.16s;
+		}
+		&:is([data-lit], [data-lit] > .title-lines, [data-lit] .title-fx__text) {
+			animation:title-breathe 5.8s ease-in-out infinite;
+		}
+		&:is(h2,h3) {animation-delay:-2.6s}
+		&.hero-wordmark[data-lit] {
+			--sheen:linear-gradient(100deg,transparent 38%,white 50%,transparent 62%);
+			animation:title-breathe 6.8s ease-in-out infinite, wordmark-sheen 6s linear infinite;
+		}
+	}
+	@media (forced-colors:active), print {
+		background:none;
+		color:CanvasText;
+		-webkit-text-fill-color:currentColor;
+		text-shadow:none;
+		animation:none !important;
+	}
+}
+
+/* Short labels and the tagline share a single lilac tone so the larger
+   titles carry the two-colour highlights. White is reserved for reading. */
+:is(main.page-shell, .page-shell main) :is(.story-kind, p.text-eyebrow, h2.text-eyebrow),
+#hero .hero-tagline, #contact h2.text-eyebrow {color:var(--label)}
+:is(main.page-shell, .page-shell main) :is(.thesis-sweep, .prose strong, .text-body-lg strong),
+body[data-section="about"] main li.text-body-lg > span {color:var(--paper)}
+:is(main.page-shell, .page-shell main) :is(.text-body-lg.text-neutral-300, .deck),
+.studio-stories a>p:last-child {color:#e5e3eb}
+.page-shell :is(.text-small.text-neutral-400, #contact p.text-body) {color:#bcbac7}
+::selection {background:#614692;color:white;-webkit-text-fill-color:white}
+
+#contact a[href^="mailto:"] span {color:var(--sky);-webkit-text-fill-color:currentColor}
+.page-shell .text-eyebrow, .story-kind {text-transform:none;letter-spacing:.04em;font-size:.93rem}
+body[data-section="about"] main :is(li.text-body-lg>span,.text-body-lg strong) {color:#e2d2ff}
+.page-shell #contact h2 {letter-spacing:0;font-size:1.16rem;font-weight:400}
+#hero .hero-tagline {color:#ebe3fa}
+.studio-stories .story-arrow {color:var(--lavender)}
+screening-room .selection button[aria-pressed=true] span:nth-child(2) {color:var(--lavender)}
+screening-room .selection button:is(:hover,:focus-visible) span:nth-child(2) {color:var(--teal);text-shadow:0 0 14px #63e7ef55}
+@media (prefers-reduced-motion:no-preference) {
+	screening-room .selection button span:nth-child(2) {transition:translate .32s ease, text-shadow .32s ease,color .32s ease}
+	screening-room .selection button:is(:hover,:focus-visible) span:nth-child(2) {translate:4px 0}
+}
+
+/* The navigation underline opens from its centre. */
+.site-nav a, #footer nav a, .hero-actions a {
+	position:relative;
+	color:#d0ccda;
+	transition:color .22s ease;
+}
+.site-nav a[aria-current], #mobile-nav-panel a[aria-current] {color:var(--lavender)}
+.site-nav a::after, #footer nav a::after {
+	content:"";
+	pointer-events:none;
+	position:absolute;
+	inset:auto 0 -.38rem;
+	height:1px;
+	background:var(--spectrum);
+	transform:scaleX(0);
+}
+.site-nav a[aria-current]::after {transform:scaleX(.55)}
+.site-nav a:is(:hover,:focus-visible), #footer nav a:is(:hover,:focus-visible),
+.hero-actions a:is(:hover,:focus-visible), .story-links a:is(:hover,:focus-visible) {color:white}
+.site-nav a:is(:hover,:focus-visible)::after, #footer nav a:is(:hover,:focus-visible)::after {
+	transform:scaleX(1);
+}
+.hero-actions a {color:var(--paper)}
+.hero-actions span {display:inline-block;color:var(--lavender)}
+.hero-actions a:first-child span {color:var(--teal)}
+.hero-actions a:last-child span {color:var(--sky)}
+:is(main.page-shell, .page-shell main) :is(.prose a, .text-body-lg a, [data-copy-email]) {
+	color:#e9dfff;
+	text-decoration-color:#bd9aff80;
+}
+:is(main.page-shell, .page-shell main) :is(.prose a, .text-body-lg a, [data-copy-email]):is(:hover,:focus-visible) {
+	color:white;
+	text-decoration-color:var(--sky);
+}
+.page-shell :focus-visible {outline-color:var(--lavender)}
+@media (prefers-reduced-motion:no-preference) {
+	.site-nav a::after, #footer nav a::after {
+		transition:transform .36s cubic-bezier(.22,1,.36,1);
+	}
+	/* The work arrow drops into the gallery. The contact arrow turns
+	   towards the address. Neither gesture changes the line's width. */
+	.hero-actions a:first-child:is(:hover,:focus-visible) span {animation:descend .62s ease}
+	.hero-actions a:last-child:is(:hover,:focus-visible) span {transform:rotate(-42deg) translateY(2px)}
+	.hero-actions span, .story-arrow, .story-links a, :is(main.page-shell, .page-shell main) :is(.prose a, .text-body-lg a, [data-copy-email]) {
+		transition:transform .4s cubic-bezier(.2,.85,.25,1.35), text-underline-offset .3s, text-decoration-color .3s, color .3s;
+	}
+	:is(main.page-shell, .page-shell main) :is(.prose a, .text-body-lg a, [data-copy-email]):is(:hover,:focus-visible){text-underline-offset:6px}
+	.story-links a:is(:hover,:focus-visible){transform:translateY(-2px);border-color:var(--sky)}
+	.studio-stories a:is(:hover,:focus-visible) .story-arrow {transform:translate(3px,-3px);color:var(--sky)}
+	.studio-stories #lab:is(:hover,:focus-visible) .story-arrow {transform:rotate(45deg);color:var(--teal)}
+	.page-shell a[href^="/work/"]:is(:hover,:focus-visible) h3 {translate:3px 0}
+	.page-shell a[href^="/work/"] h3 {transition-property:opacity,translate,background-size,background-color;transition-duration:.9s,.36s,.58s,.36s}
+	#contact a[href^="mailto:"]:is(:hover,:focus-visible) span {animation:send-arrow .56s ease}
+}
+@keyframes descend {
+	0%,100% {transform:translateY(0)}
+	38% {transform:translateY(4px)}
+	72% {transform:translateY(-2px)}
+}
+@keyframes send-arrow {
+	40% {transform:translate(4px,-4px);opacity:0}
+	41% {transform:translate(-4px,4px);opacity:0}
+	100% {transform:translate(0);opacity:1}
+}

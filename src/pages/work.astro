@@ -52,7 +52,6 @@ const sections = [
 		<Nav />
 		<main>
 			<PageHeader
-				eyebrow="Selected Work"
 				title="Work"
 				intro="Explore the films, commercial concepts and interactive projects. Each project opens with the work and takes you inside the decisions behind it."
 			/>
@@ -60,7 +59,7 @@ const sections = [
 			<!-- Tier 1: every project with a face, grouped, two across, in authored order. -->
 			{sections.map((s, i) => (
 			<section class:list={["mx-auto max-w-5xl px-6", i > 0 && "pt-24"]}>
-				<p class="reveal mb-10 text-eyebrow uppercase text-neutral-400">{s.label}</p>
+				<h2 class="reveal mb-10 text-h3">{s.label}</h2>
 				<div class="grid gap-x-10 gap-y-16 sm:grid-cols-2">
 					{
 						s.items.map((p) => (
@@ -113,7 +112,7 @@ const sections = [
 			{
 				references.length > 0 && (
 					<section class="mx-auto max-w-5xl px-6 pb-32 pt-24">
-						<p class="reveal text-eyebrow uppercase text-neutral-400">Field Guides &amp; References</p>
+						<h2 class="reveal text-h3">Field Guides &amp; References</h2>
 						<ul class="mt-8 flex flex-col divide-y divide-white/5 border-y border-white/5">
 							{references.map((p) => (
 								<li class="reveal">

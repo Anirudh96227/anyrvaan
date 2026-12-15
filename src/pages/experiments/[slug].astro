@@ -37,8 +37,8 @@ const { experiment } = Astro.props as { experiment: Experiment };
 					</a>
 					<div class="pg-top__main">
 						<div class="pg-top__id">
-							<p class="pg-eyebrow">{experiment.classification}</p>
 							<h1 class="pg-title">{experiment.codename}</h1>
+							<p class="pg-eyebrow">{experiment.classification}</p>
 						</div>
 						<div class="pg-top__meta">
 							<p class="pg-desc">{experiment.playground}</p>
@@ -148,8 +148,8 @@ const { experiment } = Astro.props as { experiment: Experiment };
 	}
 	.pg-eyebrow {
 		font-size: 0.72rem;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		letter-spacing: 0.04em;
+		margin-top: .5rem;
 		color: rgb(148 163 184);
 	}
 	.pg-title {

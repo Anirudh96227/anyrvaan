@@ -21,7 +21,6 @@ const { lab } = await getLive();
 		<Nav />
 		<main>
 			<PageHeader
-				eyebrow="Interaction Lab"
 				title="Interaction Lab"
 				intro="Small experiences you take part in. Each one is built around a single idea and made to be played with."
 			/>
@@ -31,12 +30,11 @@ const { lab } = await getLive();
 						<p class="text-body text-neutral-500">The first experience is being built.</p>
 					) : (
 						<ul class="flex flex-col gap-20">
-							{lab.map((e, i) => (
+							{lab.map((e) => (
 								<li>
 									<a href={`/experiments/${e.id}/`} class="group block">
 											<EntryCover id={e.id} />
-											<p class="mt-8 text-eyebrow uppercase text-neutral-500">{String(i + 1).padStart(3, '0')}</p>
-										<div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+										<div class="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2">
 											<h2 class="text-h2 text-neutral-100 transition-colors group-hover:text-neutral-50">
 												{e.data.title}
 											</h2>

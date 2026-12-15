@@ -26,7 +26,6 @@ const description = 'Music and images made from Sanskrit hymns. Selected release
 						<div class="music-hero">
 							<div class="music-identity">
 								<span class="music-mark" data-mark aria-hidden="true"></span>
-								<span>Kshyv × Aum</span>
 							</div>
 							<h1 id="music-title" class="music-title">
 								<span class="sr-only">Kshyv × Aum. From stillness. Into sound.</span>
@@ -66,7 +65,6 @@ const description = 'Music and images made from Sanskrit hymns. Selected release
 						<div class="music-library-inner">
 							<header class="music-library-header">
 								<div>
-									<p class="music-kicker">Kshyv × Aum / Selected releases</p>
 									<h2 id="library-title" tabindex="-1">Start with a song.</h2>
 									<p class="music-library-note">Open a cover to take a closer look.</p>
 								</div>
@@ -91,8 +89,8 @@ const description = 'Music and images made from Sanskrit hymns. Selected release
 													</svg>
 												</a>
 											</div>
-										<p class="music-song-meta">{channels[song.channel].name}</p>
-											<h3 data-song-title>{song.label ?? song.title}</h3>
+										<h3 data-song-title>{song.label ?? song.title}</h3>
+											<p class="music-song-meta">{channels[song.channel].name}</p>
 										{song.subtitle && <p class="music-song-subtitle">{song.subtitle}</p>}
 										</li>
 								))}
@@ -121,8 +119,8 @@ const description = 'Music and images made from Sanskrit hymns. Selected release
 							<button class="music-close" type="button" data-close autofocus aria-label="Close song details">×</button>
 							<img class="music-detail" data-detail-image alt="" width="1024" height="1024" loading="lazy" decoding="async" />
 							<div class="music-detail-copy">
-								<p class="music-kicker" data-detail-meta></p>
 								<h2 id="song-dialog-title" class="text-h1" data-detail-title></h2>
+								<p class="music-kicker" data-detail-meta></p>
 								<p class="music-detail-subtitle" data-detail-subtitle></p>
 								<a class="music-listen" data-listen target="_blank" rel="noopener">Listen on YouTube</a>
 							</div>

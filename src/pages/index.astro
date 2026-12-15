@@ -50,7 +50,7 @@ const latestPost = live.journal[0];
 				<p class="mt-10 max-w-lg text-balance text-body-lg text-neutral-300">
 					An independent creative studio making brand films, motion design and interactive websites.
 				</p>
-				<div class="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-small">
+				<div class="hero-actions mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-small">
 					<a href="#work" class="py-3 transition-colors hover:text-white">
 						View work <span aria-hidden="true">&darr;</span>
 					</a>
@@ -77,8 +77,7 @@ const latestPost = live.journal[0];
 		<!-- Selected Work: six covers, one from each side of the practice. -->
 		<section id="work" class="border-t border-white/5 px-6 py-24 sm:py-32">
 			<div class="mx-auto max-w-5xl">
-				<p class="reveal text-eyebrow uppercase text-neutral-400">Selected Work</p>
-				<h2 class="reveal mt-8 max-w-3xl text-balance text-h2 text-neutral-100">Films &amp; motion design</h2>
+				<h2 class="reveal max-w-3xl text-balance text-h2 text-neutral-100">Films &amp; motion design</h2>
 				<div class="mt-14 grid gap-x-10 gap-y-14 sm:grid-cols-2">
 					{
 						featuredWork.map((p) => (
@@ -138,16 +137,14 @@ const latestPost = live.journal[0];
 			{moon && (
 				<a id="lab" class="group" href={`/experiments/${moon.id}/`}>
 					<EntryCover id={moon.id} leap={latestPost?.id === 'claude-and-codex-film'} />
-					<p class="story-kind">Interaction Lab <span aria-hidden="true">↗</span></p>
-					<h2>{moon.data.title}</h2>
+					<div class="story-title"><h2>{moon.data.title}</h2><span class="story-arrow" aria-hidden="true">↗</span></div>
 					<p>{moon.data.summary}</p>
 				</a>
 			)}
 			{latestPost && (
 				<a id="journal" href={`/journal/${latestPost.id}/`}>
 					{latestPost.id === 'claude-and-codex-film' && <JournalArtwork />}
-					<p class="story-kind">From the Journal <span aria-hidden="true">↗</span></p>
-					<h2>{latestPost.data.title}</h2>
+					<div class="story-title"><h2>{latestPost.data.title}</h2><span class="story-arrow" aria-hidden="true">↗</span></div>
 					<p>{latestPost.data.description}</p>
 				</a>
 			)}
@@ -160,11 +157,6 @@ const latestPost = live.journal[0];
 </Layout>
 
 <style>
-	/* Bespoke hero wordmark — intentionally NOT part of the reusable type scale.
-	   Sized in viewport-width units so it feels monumental on every screen and
-	   fills most of the width without clipping on phones.
-	   Baseline (below) is what reduced-motion users see: a still, bright,
-	   perfectly legible wordmark. All motion + light live in the media query. */
 	.hero-wordmark {
 		/* Leave room for the studio introduction on shorter screens. */
 		font-size: clamp(3rem, min(14vw, 9vh), 6rem);
@@ -174,8 +166,7 @@ const latestPost = live.journal[0];
 		   only paints the gradient within the box, so without this the tail gets
 		   clipped. The bottom padding extends the paint area under the descenders. */
 		padding-bottom: 0.22em;
-		font-variation-settings: "wght" 400;
-		color: #fafafa; /* neutral-50 */
+		font-variation-settings: "wght" 440;
 	}
 
 	/* Tagline sized from the wordmark. Measured in Space Grotesk: the wordmark is 4.283em wide,
@@ -192,52 +183,6 @@ const latestPost = live.journal[0];
 		font-weight: 300; /* the thinnest Space Grotesk goes */
 		font-variation-settings: "wght" 300;
 		white-space: nowrap;
-	}
-
-	/* Subtle "breathing" of the variable weight axis — the surface feels alive. */
-	@keyframes wordmark-breathe {
-		0%,
-		100% {
-			font-variation-settings: "wght" 370;
-		}
-		50% {
-			font-variation-settings: "wght" 440;
-		}
-	}
-
-	/* Raking light — a single bright band travels diagonally across the glyphs,
-	   then rests off-screen. Monochrome; light revealing form, not neon.
-	   The gradient is clipped to the letter shapes via background-clip: text. */
-	@keyframes wordmark-sheen {
-		from {
-			background-position: 200% center;
-		}
-		to {
-			background-position: -200% center;
-		}
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.hero-wordmark {
-			/* Dim base (letters in shadow) + one bright highlight band. */
-			background: linear-gradient(
-				100deg,
-				#a3a3a3 0%,
-				#a3a3a3 38%,
-				#ffffff 50%,
-				#a3a3a3 62%,
-				#a3a3a3 100%
-			);
-			background-size: 200% auto;
-			-webkit-background-clip: text;
-			background-clip: text;
-			-webkit-text-fill-color: transparent;
-			color: transparent;
-			/* Light sweep (6s, with a rest between passes) + slow breathing (8s). */
-			animation:
-				wordmark-sheen 6s linear infinite,
-				wordmark-breathe 8s ease-in-out infinite;
-		}
 	}
 
 	@keyframes hero-line-settle-1 {

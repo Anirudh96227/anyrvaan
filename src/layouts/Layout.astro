@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/studio.css';
+import '../styles/typography.css';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -136,35 +137,54 @@ const ogImageURL = new URL(image, Astro.site);
 	document.addEventListener('astro:page-load', initTicks);
 	initTicks();
 
-	// Blue light-sweep across each prose subheading (h2/h3) once, as it scrolls
-	// into view — the raking-light idea from the hero wordmark, applied to
-	// section heads. One pass, then rest. The post's main h1 lives outside
-	// .prose, so it's never touched. Honors reduced motion (no sweep at all).
-	function initHeadingSweep() {
-		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (reduce || !('IntersectionObserver' in window)) return;
-		const heads = document.querySelectorAll<HTMLElement>(
-			'.prose h2:not([data-sweep-init]), .prose h3:not([data-sweep-init])'
-		);
-		if (!heads.length) return;
-		const io = new IntersectionObserver(
-			(entries, obs) => {
-				for (const e of entries) {
-					if (e.isIntersecting) {
-						e.target.classList.add('swept');
-						obs.unobserve(e.target);
-					}
-				}
-			},
-			{ threshold: 0.6 }
-		);
-		heads.forEach((h) => {
-			h.dataset.sweepInit = 'true';
-			io.observe(h);
+	// No gradient animation work for titles outside the viewport.
+	let titleObserver: IntersectionObserver | undefined;
+	function observeTitles() {
+		titleObserver?.disconnect();
+		if (!('IntersectionObserver' in window)) return;
+		titleObserver = new IntersectionObserver(entries => {
+			for (const { target, isIntersecting } of entries) {
+				target.toggleAttribute('data-lit',isIntersecting);
+			}
 		});
+		for (const el of document.querySelectorAll('main :is(h1,h2,h3), #contact a[href^="mailto:"], a.group > span.text-body-lg')) {
+			titleObserver.observe(el);
+		}
 	}
-	document.addEventListener('astro:page-load', initHeadingSweep);
-	initHeadingSweep();
+	document.addEventListener('astro:page-load', observeTitles);
+	observeTitles();
+
+	// Follow the pointer across the letters. Card artwork and its heading
+	// share a hit area so moving over a preview also lights its title.
+	const finePointer = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+	let litTitle: HTMLElement | null = null;
+	let pointerFrame = 0;
+	let pointerX = 0;
+	function releaseTitle() {
+		litTitle?.style.removeProperty('--pointer');
+		litTitle = null;
+	}
+	document.addEventListener('pointermove', event => {
+		if (!finePointer.matches || event.pointerType === 'touch' || !(event.target instanceof Element)) return;
+		const link = event.target.closest<HTMLElement>('main a');
+		const target = event.target.closest<HTMLElement>('h1,h2,h3,a[href^="mailto:"]')
+			?? link?.querySelector<HTMLElement>('h2,h3') ?? null;
+		if (litTitle !== target) releaseTitle();
+		if (!target) return;
+		litTitle = target;
+		pointerX = event.clientX;
+		if (pointerFrame) return;
+		pointerFrame = requestAnimationFrame(() => {
+			pointerFrame = 0;
+			if (!litTitle) return;
+			const bounds = litTitle.getBoundingClientRect();
+			const x = 2 * (pointerX - bounds.left) / Math.max(1,bounds.width) - 1;
+			litTitle.style.setProperty('--pointer', String(Math.min(1, Math.max(-1,x))));
+		});
+	}, { passive:true });
+	document.addEventListener('pointerleave', releaseTitle);
+	document.addEventListener('astro:before-swap', releaseTitle);
+	finePointer.addEventListener('change', releaseTitle);
 
 	// Reading-progress beam: fill the top hairline in proportion to how far the
 	// page has been scrolled. Only present on long-form pages (blog posts).

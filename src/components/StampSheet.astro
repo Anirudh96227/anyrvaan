@@ -23,7 +23,7 @@ interface Props {
 	heading?: string;
 	intro?: string;
 }
-const { projectId, eyebrow, heading, intro } = Astro.props;
+const { projectId, heading, intro } = Astro.props;
 
 const studies = (await getCollection('studies', (s) => s.data.project === projectId && !s.data.draft)).sort(
 	(a, b) => a.data.number - b.data.number
@@ -46,8 +46,7 @@ const stamps = await Promise.all(
 
 <section class="stamp-sheet border-t border-white/5 px-6 py-24 sm:py-32">
 	<div class="mx-auto max-w-5xl">
-		<p class="reveal text-eyebrow uppercase text-neutral-400">{eyebrow ?? 'The Set'}</p>
-		<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{heading ?? 'Thirteen issues.'}</h2>
+		<h2 class="reveal max-w-3xl text-h2 text-neutral-100">{heading ?? 'Thirteen issues.'}</h2>
 		{intro && <p class="reveal mt-6 max-w-2xl text-body text-neutral-400">{intro}</p>}
 
 		<ol class="stamp-sheet__album mt-24">
