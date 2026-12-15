@@ -9,7 +9,7 @@ interface Props {
 const { films, edge } = Astro.props;
 const strip = films.filter((_, i) => i % 2 === (edge === 'top' ? 0 : 1));
 // Start the lower row half a panel behind the upper one.
-const phase = edge === 'top' ? 2 : 1.5;
+const phase = strip.length / 2 - (edge === 'top' ? 0 : .5);
 ---
 
 <mobile-films class={edge} aria-hidden="true">
@@ -55,11 +55,16 @@ const phase = edge === 'top' ? 2 : 1.5;
 	.plane {
 		position: absolute;
 		inset: var(--level) auto auto 50%;
-		width: min(77vw, 144cqh);
+		--original-width: min(77vw, 144cqh);
+		--scale: .73;
+		/* The old gap was 4% of the original panel width. Keep it
+		   independent of the new size when adding 72% more space. */
+		--pitch: calc(100% + 4% * 1.72 / var(--scale));
+		width: calc(var(--original-width) * var(--scale));
 		aspect-ratio: 16 / 9;
 		transform: translate(-50%, -50%) rotateX(var(--angle));
 	}
-	@media (max-height: 700px) { .plane { width: min(73vw, 136cqh); } }
+	@media (max-height: 700px) { .plane { --original-width: min(73vw, 136cqh); } }
 	.panel {
 		position: absolute;
 		inset: 0;
@@ -80,8 +85,8 @@ const phase = edge === 'top' ? 2 : 1.5;
 	video { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.14) brightness(1.06); }
 	/* A panel wraps only when it has cleared the outer edge of the screen. */
 	@keyframes pass {
-		from { transform: translateX(calc(var(--direction) * 208%)); }
-		to { transform: translateX(calc(var(--direction) * (2 - var(--count)) * 104%)); }
+		from { transform: translateX(calc(var(--direction) * var(--count) / 2 * var(--pitch))); }
+		to { transform: translateX(calc(var(--direction) * var(--count) / -2 * var(--pitch))); }
 	}
 	:global(#hero[data-paused]) .panel, :global(#hero[data-away]) .panel { animation-play-state: paused; }
 	@media (prefers-reduced-motion: reduce) { .panel { animation-play-state: paused; } }
