@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import '../styles/studio.css';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -78,7 +79,7 @@ const ogImageURL = new URL(image, Astro.site);
 		<meta name="twitter:image" content={ogImageURL} />
 		<ClientRouter />
 	</head>
-	<body>
+	<body data-section={Astro.url.pathname.split('/')[1] || 'home'}>
 		<slot />
 		<!-- Nav gather: on a link click, a scatter of particles converges on the
 		     tap point for about a second while the next page loads, then releases —

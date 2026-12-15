@@ -187,10 +187,11 @@ const world = WORLDS[project.id];
 >
 	<div class:list={['page-shell relative min-h-screen text-neutral-50', !world && 'bg-neutral-950']}>
 		{world && <WorldBackground client:visible theme={world} />}
+		{!world && ogImage && <div class="project-light" aria-hidden="true" style={{ backgroundImage: `url("${ogImage}")` }}></div>}
 		<div class="relative z-10">
 			<Nav />
 			<main>
-			<header class="mx-auto max-w-4xl px-6 pt-40 pb-16">
+			<header class="case-intro mx-auto max-w-5xl px-6">
 				<p class="reveal text-eyebrow uppercase text-neutral-400">Case Study · {project.data.year}</p>
 				<h1 class="post-title reveal mt-6 text-h1 text-neutral-50">{project.data.title}</h1>
 				<p class="reveal mt-8 max-w-2xl text-body-lg text-neutral-300">{project.data.summary}</p>
@@ -206,14 +207,6 @@ const world = WORLDS[project.id];
 					)
 				}
 			</header>
-
-			{
-				project.data.thesis && (
-					<div class="mx-auto max-w-4xl px-6 pb-20">
-						<p class="thesis-sweep reveal max-w-3xl text-h2 text-neutral-50">{project.data.thesis}</p>
-					</div>
-				)
-			}
 
 			{
 				project.data.behanceId && (
@@ -297,6 +290,14 @@ const world = WORLDS[project.id];
 							</div>
 						</div>
 					)
+				)
+			}
+
+			{
+				project.data.thesis && (
+					<div class="mx-auto max-w-4xl px-6 pb-20">
+						<p class="thesis-sweep reveal max-w-3xl text-h2 text-neutral-50">{project.data.thesis}</p>
+					</div>
 				)
 			}
 

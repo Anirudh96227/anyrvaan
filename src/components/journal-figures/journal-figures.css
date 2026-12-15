@@ -4,14 +4,14 @@
 	display: grid;
 }
 
-.jf-slot[data-fig='middleman'] { --jf-reserve: 23.5rem; }
+.jf-slot[data-fig='brief'] { --jf-reserve: 42rem; }
 .jf-slot[data-fig='cast'] { --jf-reserve: 20rem; }
 .jf-slot[data-fig='jobs'] { --jf-reserve: 24.5rem; }
 .jf-slot[data-fig='relay'] { --jf-reserve: 20.5rem; }
 .jf-slot[data-fig='plate'] { --jf-reserve: calc(8.5rem + (min(100vw, 48rem) - 5.375rem) * .5625); }
 
 .jf-card {
-	--jf-border: #303030;
+	--jf-border: #ffffff21;
 	--jf-ink: #f2f2f2;
 	--jf-muted: #aaa;
 	--jf-amber: #edbc82;
@@ -24,9 +24,9 @@
 	padding: clamp(.75rem, 2.5vw, 1.15rem);
 	border: 1px solid var(--jf-border);
 	border-radius: .85rem;
-	background: #101010;
+	background: linear-gradient(145deg,#1a1b23,#0e0e14 68%);
 	color: var(--jf-ink);
-	font: 400 .875rem/1.45 system-ui, sans-serif;
+	font-size: .95rem; line-height: 1.52;
 }
 
 .jf-card :where(div, span, label, img, input, button) { margin: 0; }
@@ -38,7 +38,7 @@
 	border-radius: .4rem;
 	background: #212121;
 	color: inherit;
-	font: 550 .8125rem/1.25 system-ui, sans-serif;
+	font-size: .88rem; line-height: 1.25;
 	cursor: pointer;
 }
 
@@ -93,69 +93,29 @@
 	padding: .7rem;
 	border: 1px solid var(--jf-border);
 	border-radius: .5rem;
-	background: #181818;
+	background: #08090e;
 }
 
-.jf-file, .jf-inbox { min-height: 3.4rem; }
-.jf-file {
-	display: flex;
-	align-items: center;
-	gap: .65rem;
-	width: 100%;
-	font: .75rem/1.3 var(--jf-mono);
-	overflow-wrap: anywhere;
-}
-
-.jf-file img {
-	flex: none;
-	width: 2.65rem;
-	height: 3.4rem;
-	padding: .2rem;
-	object-fit: contain;
-	background: #2c3032;
-	border-radius: .25rem;
-}
-
-.jf-inbox { display: flex; align-items: center; }
-.jf-check { color: #abd5b0; }
-
-.jf-timeline { display: grid; gap: .4rem; }
-.jf-frames {
-	display: grid;
-	grid-template-columns: repeat(8, minmax(0, 1fr));
-	gap: .22rem;
-}
-
-.jf-frames span {
-	display: grid;
-	place-items: center;
-	height: 2.15rem;
-	border: 1px solid var(--jf-border);
-	border-radius: .2rem;
-	background: #191919;
-}
-
-.jf-frames span:has(img) { background: #262f33; border-color: #48616c; }
-.jf-frames img { width: 100%; height: 1.85rem; object-fit: contain; }
-
-.jf-actions, .jf-modes {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: .4rem .65rem;
-}
-
-.jf-handoff-actions, .jf-plate-actions { justify-content: space-between; }
-.jf-handoff-actions { min-height: 2.5rem; }
-.jf-handoff-status { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .65rem; }
-.jf-card .jf-review {
-	padding: .15rem .5rem;
-	border: 1px solid var(--jf-border);
-	border-radius: .25rem;
-	color: #fff;
-	font: .75rem/1.35 var(--jf-mono);
-}
-.jf-sigh { min-height: 1.3rem; font-size: .8rem; }
+.jf-actions { display:flex;align-items:center;flex-wrap:wrap;gap:.5rem }
+.jf-builder {display:grid;gap:1rem;min-width:0}
+.jf-builder-head,.jf-destination,.jf-copy {display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.jf-builder-head {justify-content:space-between}
+.jf-scene {position:relative;overflow:hidden;aspect-ratio:2.25;background: url('/lab/steal-the-moon/garden.webp') center 95% / cover;border-radius:.65rem}
+.jf-scene img {position:absolute;left:45%;bottom:7%;width:auto;filter:drop-shadow(0 4px 6px #0005)}
+.jf-choices {display:grid;grid-template-columns:repeat(3,1fr);gap:.45rem}
+.jf-card .jf-choices button,.jf-card .jf-copy button {border-radius:2rem;padding-inline:.8rem}
+.jf-card .jf-choices button[aria-pressed=true],.jf-card .jf-copy button {background:#eddbbb;color:#151318;border-color:transparent}
+.jf-card .jf-copy button:hover {background:white}
+.jf-destination {font-size:.88rem;color:#ccc}
+.jf-destination input {flex:1; min-width:8rem; padding:.65rem .85rem; color:#fff; border-radius:.55rem; border:1px solid #ffffff30; background:#0c0d12}
+.jf-brief {padding:1.1rem; background:#090a0e; color:#d7d5dd; border-radius:.6rem; white-space:pre-line; overflow-wrap:anywhere; font: .83rem/1.75 var(--jf-mono);user-select:all}
+.jf-card .jf-copy span {color:var(--jf-amber);font-size:.86rem}
+.jf-slot {min-width:0;grid-template-columns:minmax(0,1fr)}
+.jf-card .jf-caption {font-size:.85rem}
+.jf-card .jf-credits {grid-template-columns:1fr 1fr; gap:1rem}
+.jf-card .jf-credit {align-content:start;text-align:left;gap:.4rem;border-top:1px solid var(--jf-border);padding:.85rem 0}
+.jf-card .jf-note {font-size:.88rem}
+.jf-credit .jf-credit-name {letter-spacing:-.03em}
 
 .jf-credits {
 	display: grid;
@@ -168,7 +128,7 @@
 }
 
 .jf-credit { display: grid; gap: .08rem; }
-.jf-credit-name { font: 500 1.3rem/1.2 Georgia, serif; }
+.jf-credit-name { font-size:1.35rem; line-height:1.3; }
 
 @media (prefers-reduced-motion: no-preference) {
 	.jf-credits[data-started='false'] .jf-credit { opacity: 0; }
@@ -266,7 +226,6 @@
 
 @media (max-width: 550px) {
 	.jf-pair { grid-template-columns: minmax(0, 1fr); }
-	.jf-slot[data-fig='middleman'] { --jf-reserve: 35rem; }
 	.jf-slot[data-fig='relay'] { --jf-reserve: 28.25rem; }
 	.jf-slot[data-fig='plate'] { --jf-reserve: calc(11.25rem + (100vw - 4.625rem) * .5625); }
 	.jf-plate-actions .jf-modes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }

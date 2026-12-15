@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import JournalArtwork from '../../components/JournalArtwork.astro';
 import Layout from '../../layouts/Layout.astro';
 import Nav from '../../components/Nav.astro';
 import Footer from '../../components/Footer.astro';
@@ -18,7 +19,10 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const chapters = headings.filter(({ depth }) => depth === 2);
+const film = post.id === 'claude-and-codex-film';
+const readMinutes = Math.max(1, Math.ceil((post.body ?? '').split(/\s+/).length / 200));
 
 const formatDate = (d: Date) =>
 	new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
@@ -39,7 +43,7 @@ const heroCaption = post.data.heroMotif ? heroCaptions[post.data.heroMotif] : nu
 
 // Share preview: film posts get the film's own thumbnail; the rest fall back
 // to the site-wide default OG image.
-const ogImage = postYoutubeId
+const ogImage = film ? '/lab/steal-the-moon/garden.webp' : postYoutubeId
 	? `https://i.ytimg.com/vi/${postYoutubeId}/maxresdefault.jpg`
 	: undefined;
 
@@ -67,13 +71,25 @@ const world = WORLDS[post.id];
 	<!-- Reading-progress beam: fills as the article scrolls past, in the
 	     green→blue tick language used elsewhere on the site. -->
 	<div class="read-progress" aria-hidden="true"><span class="read-progress__fill"></span></div>
-	<!-- Cursor spotlight: a soft blue light that tints the text it passes over. -->
-	<div class="spotlight" aria-hidden="true"></div>
 	<div class:list={['page-shell relative min-h-screen text-neutral-50', !world && 'bg-neutral-950']}>
 		{world && <WorldBackground client:visible theme={world} />}
 		<div class="relative z-10">
 			<Nav />
 			<main>
+			{film ? (
+				<header class="story-header">
+					<div>
+						<p class="story-kind"><a href="/journal/">Journal</a> · {formatDate(post.data.date)} · {readMinutes} min read</p>
+						<h1>{post.data.title}</h1>
+						<p class="deck">{post.data.description}</p>
+						<div class="story-links">
+							<a href="#brief">Try the shot brief ↓</a>
+							<a href="#the-garden">See the garden test ↓</a>
+						</div>
+					</div>
+					<JournalArtwork eager />
+				</header>
+			) : (
 			<header class="mx-auto max-w-3xl px-6 pt-40 pb-16">
 				{
 					post.data.hero ? (
@@ -109,6 +125,7 @@ const world = WORLDS[post.id];
 					)
 				}
 			</header>
+			)}
 			{
 				post.data.youtube && (
 					<div class="mx-auto max-w-4xl px-6 pb-16">
@@ -146,12 +163,19 @@ const world = WORLDS[post.id];
 					</div>
 				)
 			}
+			<div class:list={[film && 'reading-layout']}>
+			{film && <nav class="chapters" aria-label="In this article">
+				<p class="story-kind">In this article</p>
+				<a href="#brief">Build a shot brief</a>
+				{chapters.map(h => <a href={`#${h.slug}`}>{h.text}</a>)}
+			</nav>}
 			<article class="mx-auto max-w-3xl border-t border-white/5 px-6 py-16" data-journal-figures={post.data.figures ? '' : undefined}>
 				<div class="prose">
 					<Content />
 				</div>
 				{post.data.figures && <JournalFigures client:idle />}
 			</article>
+			</div>
 			<footer class="mx-auto max-w-3xl px-6 pb-32">
 				<a
 					href="/journal"
@@ -166,3 +190,25 @@ const world = WORLDS[post.id];
 	</div>
 	</div>
 </Layout>
+
+
+<script>
+	function markChapter() {
+		const nav = document.querySelector('.chapters');
+		if (!nav) return;
+		const links = [...nav.querySelectorAll('a')];
+		const targets = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
+		const update = () => {
+			let active = 0;
+			targets.forEach((el, i) => { if (el && el.getBoundingClientRect().top <= innerHeight * .35) active = i; });
+			links.forEach((link,i) => {
+				if (i === active) link.setAttribute('aria-current','location');
+				else link.removeAttribute('aria-current');
+			});
+		};
+		update();
+		window.addEventListener('scroll',update,{passive:true});
+		document.addEventListener('astro:before-swap',()=>window.removeEventListener('scroll',update),{once:true});
+	}
+	document.addEventListener('astro:page-load',markChapter);
+</script>

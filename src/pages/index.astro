@@ -4,7 +4,8 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import WipTag from '../components/WipTag.astro';
+import JournalArtwork from '../components/JournalArtwork.astro';
+import EntryCover from '../components/EntryCover.astro';
 import WorkCover from '../components/WorkCover.tsx';
 import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
@@ -134,50 +135,24 @@ const latestPost = live.journal[0];
 			</div>
 		</section>
 
-		{
-			moon && (
-				<section id="lab" class="border-t border-white/5 px-6 py-24 sm:py-32">
-					<div class="mx-auto max-w-5xl">
-						<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
-							<p class="text-eyebrow uppercase text-neutral-400">Interaction Lab</p>
-							{moon.data.inProgress && <WipTag />}
-						</div>
-						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{moon.data.title}</h2>
-						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{moon.data.summary}</p>
-						<p class="reveal mt-10">
-							<a
-								href={`/experiments/${moon.id}/`}
-								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-							>
-								Try it
-								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-							</a>
-						</p>
-					</div>
-				</section>
-			)
-		}
-
-		{
-			latestPost && (
-				<section id="journal" class="border-t border-white/5 px-6 py-24 sm:py-32">
-					<div class="mx-auto max-w-5xl">
-						<p class="reveal text-eyebrow uppercase text-neutral-400">From the Journal</p>
-						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{latestPost.data.title}</h2>
-						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{latestPost.data.description}</p>
-						<p class="reveal mt-10">
-							<a
-								href={`/journal/${latestPost.id}/`}
-								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-							>
-								Read it
-								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-							</a>
-						</p>
-					</div>
-				</section>
-			)
-		}
+		<section class="studio-stories" aria-label="Inside the studio">
+			{moon && (
+				<a id="lab" class="group" href={`/experiments/${moon.id}/`}>
+					<EntryCover id={moon.id} />
+					<p class="story-kind">Interaction Lab <span aria-hidden="true">↗</span></p>
+					<h2>{moon.data.title}</h2>
+					<p>{moon.data.summary}</p>
+				</a>
+			)}
+			{latestPost && (
+				<a id="journal" href={`/journal/${latestPost.id}/`}>
+					{latestPost.id === 'claude-and-codex-film' && <JournalArtwork />}
+					<p class="story-kind">From the Journal <span aria-hidden="true">↗</span></p>
+					<h2>{latestPost.data.title}</h2>
+					<p>{latestPost.data.description}</p>
+				</a>
+			)}
+		</section>
 
 		<ProjectContact />
 	</main>
