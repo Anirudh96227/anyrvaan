@@ -1,10 +1,13 @@
 ---
+import { getEntry } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import { channels, detailCover, songs } from '../data/kshyv-aum';
 import '../styles/kshyv-aum.css';
 
+const effects = await getEntry('work', 'effects-library');
+const films = effects?.data.facade?.libraries.slice(0, 2) ?? [];
 const words = ['sound', 'rhythm', 'feeling'];
 const letters = (word: string, start: number) => Array.from(word, (letter, index) => ({
 	letter, style: `--letter: ${start + index}`,
@@ -127,6 +130,34 @@ const description = 'Music and images made from Sanskrit hymns. Selected release
 					</div>
 				</dialog>
 			</kshyv-aum-page>
+
+			{films.length > 0 && (
+				<section id="animations" class="px-[var(--music-gutter)] pb-24 pt-8" aria-labelledby="animations-title">
+					<div class="mx-auto max-w-[88rem]">
+						<h2 id="animations-title" class="text-h2">Animating 300 songs</h2>
+						<p class="mt-5 max-w-2xl text-body-lg text-neutral-400">
+							We built a library of animations in code so each devotional song could have its own
+							rhythm and movement. These two films show the first 300 effects and how we refined them.
+						</p>
+						<div class="mt-10 grid gap-8 md:grid-cols-2">
+							{films.map((film, index) => (
+								<a class="group block" href={film.youtube} target="_blank" rel="noopener">
+									<div class="relative aspect-video bg-black">
+										<img src={film.poster} alt="" loading="lazy" decoding="async" class="h-full w-full object-contain" />
+										<span aria-hidden="true" class="absolute bottom-4 right-4 grid size-12 place-items-center rounded-full border border-white/60 bg-black/70 transition-colors group-hover:border-white">
+											<svg width="14" height="16" viewBox="0 0 14 16" fill="currentColor"><path d="M1 0 14 8 1 16Z"/></svg>
+										</span>
+									</div>
+									<div class="mt-4 flex flex-wrap items-baseline justify-between gap-2">
+										<span class="text-body-lg">{index === 0 ? 'Mandala 300' : 'Prana 300'}</span>
+										<span class="text-small text-neutral-400 group-hover:text-white">Watch on YouTube <span aria-hidden="true">&nearr;</span></span>
+									</div>
+								</a>
+							))}
+						</div>
+					</div>
+				</section>
+			)}
 		</main>
 		<Footer staticMark />
 	</div>
