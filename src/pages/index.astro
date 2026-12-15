@@ -36,9 +36,8 @@ const latestPost = live.journal[0];
 
 <Layout title="Anyrvaan · Independent creative studio for film, motion design and the web">
 	<Nav overlay />
-	<GalleryCorridor covers={Object.fromEntries(featuredWork.map(({ id, data }) => [id, data.cover]))} />
-	<!-- Full-page particle field: one continuous world behind every section.
-	     Fixed to the viewport, sits above the body background, below all content. -->
+	<GalleryCorridor projects={allWork} />
+	<!-- Keep the particle-only hero available for comparison at ?hero=original. -->
 	<canvas id="hero-particles" aria-hidden="true"></canvas>
 	<main class="page-shell relative z-10">
 		<!-- Hero: the "stillness" room -->
@@ -858,7 +857,7 @@ const latestPost = live.journal[0];
 
 	function boot() {
 		const el = document.getElementById('hero-particles') as HTMLCanvasElement | null;
-		if (el) {
+		if (el && new URLSearchParams(location.search).get('hero') === 'original') {
 			if (field) field.destroy();
 			field = initParticleField(el);
 			initHeroPulse(field);
