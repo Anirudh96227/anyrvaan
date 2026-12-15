@@ -166,9 +166,10 @@ const ogImageURL = new URL(image, Astro.site);
 	}
 	document.addEventListener('pointermove', event => {
 		if (!finePointer.matches || event.pointerType === 'touch' || !(event.target instanceof Element)) return;
-		const link = event.target.closest<HTMLElement>('main a');
-		const target = event.target.closest<HTMLElement>('h1,h2,h3,a[href^="mailto:"]')
-			?? link?.querySelector<HTMLElement>('h2,h3') ?? null;
+		const action = event.target.closest<HTMLElement>('a[href], button:enabled');
+		const target = action?.matches('#contact a[href^="mailto:"]')
+			? action
+			: action?.querySelector<HTMLElement>('h1,h2,h3,:scope.group > span.text-body-lg') ?? null;
 		if (litTitle !== target) releaseTitle();
 		if (!target) return;
 		litTitle = target;

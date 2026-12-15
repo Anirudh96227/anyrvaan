@@ -37,7 +37,8 @@
 		background-clip:text;
 		-webkit-text-fill-color:transparent;
 		text-shadow:0 0 .4em rgb(var(--halo) / 17%);
-		&:is(:hover, h1:hover *, a:hover *, :focus-visible, a:focus-visible *) {
+		&:is(a[href], button:enabled):is(:hover, :focus-visible),
+		:is(a[href], button:enabled):is(:hover, :focus-visible) & {
 			--halo: 99 214 245;
 			background-color:#77def0;
 			background-size:
@@ -51,7 +52,8 @@
 		transition:
 			opacity .9s ease, transform .9s cubic-bezier(.16,1,.3,1),
 			background-size .62s cubic-bezier(.35,0,.18,1), background-color .36s ease;
-		&:is(:hover, h1:hover *, a:hover *, :focus-visible, a:focus-visible *) {
+		&:is(a[href], button:enabled):is(:hover, :focus-visible),
+		:is(a[href], button:enabled):is(:hover, :focus-visible) & {
 			transition-delay:0s,0s,0s,.16s;
 		}
 		&:is([data-lit], [data-lit] > .title-lines, [data-lit] .title-fx__text) {

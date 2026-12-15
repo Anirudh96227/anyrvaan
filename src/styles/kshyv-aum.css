@@ -138,21 +138,9 @@ kshyv-aum-page { display: block; }
 	text-shadow: 0 2px 30px rgb(10 10 10 / 55%);
 }
 .music-heading-part { white-space: nowrap; }
-/* Paint the scrolling words letter by letter so the transformed marquee
-   keeps the same colours as the letters on either side of its window. */
-kshyv-aum-page:not([data-hero-out]) .music-title { pointer-events: auto; }
-.music-letter { --column: var(--letter); }
-.music-heading-second .music-letter { --column: calc(var(--letter) - 14); }
-.music-title:hover .music-letter {
-	color: color-mix(in srgb, var(--sky) calc(var(--column) * 7.14%), var(--teal));
-}
 @media (prefers-reduced-motion: no-preference) {
 	.music-title[data-lit] { animation: title-breathe 5.8s ease-in-out infinite; }
 	[data-motion-paused] .music-title, [data-hero-out] .music-title { animation-play-state: paused; }
-	.music-letter { transition: color .35s ease; }
-	.music-title:hover .music-letter {
-		transition-delay: calc(min(var(--column), 14 - var(--column)) * 34ms);
-	}
 }
 .music-heading-second { display: flex; align-items: baseline; gap: .16em; }
 [data-animated] .music-letter {
