@@ -1,16 +1,17 @@
 ---
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
-import jump from '../assets/moon-heist/jump.webp';
-
-const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist/*.png', { eager: true });
+import runA from '../assets/moon-heist/run-a.png';
+import runC from '../assets/moon-heist/run-c.png';
+import crouch from '../assets/moon-heist/load-deep.png';
+import push from '../assets/moon-heist/push-off.png';
 ---
 <moon-crossing aria-hidden="true">
 	<div class="cast"></div>
-	{Object.entries(poses).map(([file, image]) => (
-		<Image src={image.default} format="webp" quality={85} alt="" data-pose={file.split('/').pop()!.split('.')[0]} />
-	))}
-	<img src={jump.src} data-pose="jump" alt="" />
+	<canvas width="512" height="512"></canvas>
+	<Image src={runA} format="webp" quality={90} alt="" data-pose="run-a" />
+	<Image src={runC} format="webp" quality={90} alt="" data-pose="run-c" />
+	<Image src={crouch} format="webp" quality={85} alt="" data-pose="load-deep" />
+	<Image src={push} format="webp" quality={85} alt="" data-pose="push-off" />
 	<img src="/lab/steal-the-moon/poses/rise-reach.webp" data-pose="reach" alt="" loading="lazy" />
 </moon-crossing>
 
@@ -21,7 +22,8 @@ const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist
 		overflow:hidden; visibility:hidden;
 	}
 	moon-crossing[playing] {visibility:visible}
-	[data-pose], .cast {position:absolute; left:0; top:0; z-index:2; opacity:0}
+	canvas, [data-pose], .cast {position:absolute; left:0; top:0; z-index:2; opacity:0}
+	canvas {opacity:1; max-width:none; height:auto; will-change:transform}
 	[data-pose] {
 		width:auto; max-width:none;
 		filter:drop-shadow(1px 0 1px #ffeace60);
@@ -35,6 +37,7 @@ const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist
 </style>
 
 <script>
+	import { makeRunner } from '../scripts/moon-runner';
 	// Both links keep their own still posters. Only the moving actor crosses
 	// the gutter. His layer sits between the garden and the foreground moon.
 	class MoonCrossing extends HTMLElement {
@@ -45,6 +48,24 @@ const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist
 			if (!painting || !garden) return;
 			const images = Array.from(this.querySelectorAll<HTMLImageElement>('[data-pose]'));
 			const poses = Object.fromEntries(images.map(img => [img.dataset.pose!, img]));
+			const canvas = this.querySelector('canvas')!;
+			let prepared: Promise<ReturnType<typeof makeRunner>> | undefined;
+			const backgrounds = [
+				painting.querySelector<HTMLImageElement>('.ec-moon__garden')!,
+				garden.querySelector<HTMLImageElement>('.garden')!,
+			];
+			const prepare = () => prepared ??= Promise.all([...images, ...backgrounds].map(img => {
+				img.loading = 'eager';
+				return img.decode();
+			})).then(() => {
+				if (!this.isConnected) return;
+				const draw = makeRunner(canvas, poses['run-a'], poses['run-c']);
+				draw?.(0,0);
+				return draw;
+			}).catch(() => {
+				prepared = undefined;
+				return undefined;
+			});
 			const shadow = this.querySelector<HTMLElement>('.cast')!;
 			const events = new AbortController();
 			const options = {signal:events.signal};
@@ -70,12 +91,11 @@ const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist
 				if (!motion.matches || document.hidden || frame || loading || !visible.has(from)) return;
 				const token = ++request;
 				loading = true;
-				try {
-					await Promise.all(images.map(img => img.decode()));
-				} catch { return; } // Keep both posters if any frame is missing.
-				finally { if (request === token) loading = false; }
-				if (request !== token || !visible.has(from)) return;
-
+				// Decode the cutouts before hiding either poster.
+				const draw = await prepare();
+				if (request !== token) return;
+				loading = false;
+				if (!draw || !visible.has(from)) return;
 				const first = !stacked.matches || from === painting;
 				const last = !stacked.matches || from === garden;
 				const root = this.parentElement!.getBoundingClientRect();
@@ -90,10 +110,26 @@ const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist
 				if (first) painting.setAttribute('data-in-shot','');
 				if (last || visible.has(garden)) garden.setAttribute('data-in-shot','');
 				this.setAttribute('playing','');
+				const unit = h/1150;
+				canvas.style.width = 800*unit+'px';
+				canvas.style.opacity = '1';
+				if (active) active.style.opacity = '0';
+				active = undefined;
+				shadow.style.width = .23*w+'px';
+				const groundShadow = (x:number, lift:number) => {
+					shadow.style.transform = `translate3d(${(x-.115)*w}px,${.885*h}px,0) scale(${1+lift})`;
+					shadow.style.opacity = String(Math.max(.15,1-lift*2.5));
+				};
+				const stride = (x:number, progress:number, flight:number, lift:number) => {
+					draw(progress, flight);
+					canvas.style.transform = `translate3d(${x*w-365*unit}px,${(.93-lift)*h-670*unit}px,0)`;
+					groundShadow(x,lift);
+				};
 				const pose = (name:string, x:number, feet:number, height:number, pivot=.5) => {
 					const img = poses[name];
 					if (active !== img) {
 						if (active) active.style.opacity = '0';
+						else canvas.style.opacity = '0';
 						active = img;
 						img.style.opacity = '1';
 					}
@@ -101,31 +137,29 @@ const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist
 					const left = x*w - pivot*size*img.naturalWidth/img.naturalHeight;
 					img.style.height = size+'px';
 					img.style.transform = `translate3d(${left}px,${feet*h-size}px,0)`;
-					const lift = Math.max(0, .93-feet);
-					shadow.style.width = .23*w+'px';
-					shadow.style.transform = `translate3d(${(x-.115)*w}px,${.885*h}px,0) scale(${1+lift})`;
-					shadow.style.opacity = String(Math.max(.15,1-lift*2.5));
+					groundShadow(x, Math.max(0, .93-feet));
 				};
-
-				const run = ['a','b','c','d','e','f','g','h'];
-				const heights = [.51,.42,.51,.425,.475,.46,.477,.464];
-				const start = performance.now();
+				let previous = 0, t = 0;
 				const takeoff = first ? .98 : 0;
 				const flight = first && last ? .92 : .61;
 				const landing = gap + .485;
 				let touched = false;
 				const tick = (now:number) => {
-					const t = (now-start)/1000;
+					// Keep motion tied to the display clock. A slow load or dropped
+					// frame should never jump the runner halfway across a card.
+					if (previous) t += Math.min(.034, (now-previous)/1000);
+					previous = now;
 					const beat = t-takeoff-flight;
 					if (t < takeoff) {
-						const step = t/takeoff*12;
-						const i = Math.floor(step)%8;
-						pose('run-'+run[i], .15+.65*t/takeoff, .925-.042*Math.sin(Math.PI*(step%1)), heights[i]);
+						const progress = t/takeoff;
+						stride(.15+.65*progress, progress, 0, 0);
 					} else if (beat < 0) {
 						const u = (t-takeoff)/flight;
 						const left = first ? .8 : -.16;
 						const right = last ? landing : 1.2;
-						pose('jump', left+(right-left)*u, .93-.29*4*u*(1-u), .465, .44);
+						// Carry the running speed through takeoff and brake at touchdown.
+						const travel = first && last ? u + u*(1-u)*(u-.22) : u;
+						stride(left+(right-left)*travel, 1, u, .29*4*u*(1-u));
 					} else if (!last) {
 						reset(); ended = now;
 						if (visible.has(garden)) void play(garden);
@@ -159,9 +193,15 @@ const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist
 					}
 					frame = requestAnimationFrame(tick);
 				};
-				tick(start);
+				frame = requestAnimationFrame(tick);
 			};
 
+			const preload = new IntersectionObserver(([entry]) => {
+				if (!entry.isIntersecting || !motion.matches) return;
+				preload.disconnect();
+				void prepare();
+			}, {rootMargin:'420px 0px'});
+			preload.observe(painting);
 			const observer = new IntersectionObserver(entries => {
 				for (const entry of entries) {
 					const card = entry.target as HTMLElement;
@@ -192,7 +232,7 @@ const poses = import.meta.glob<{ default: ImageMetadata }>('../assets/moon-heist
 			},options);
 			document.addEventListener('visibilitychange',reset,options);
 			motion.addEventListener('change',reset,options);
-			this.cleanup = () => { reset(); observer.disconnect(); events.abort(); };
+			this.cleanup = () => { reset(); preload.disconnect(); observer.disconnect(); events.abort(); };
 		}
 		disconnectedCallback() { this.cleanup?.(); }
 	}
