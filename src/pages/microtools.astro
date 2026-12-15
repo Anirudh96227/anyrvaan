@@ -10,6 +10,7 @@ import { getLive } from '../data/sections';
 // Microtools: small pieces of software, one purpose each. A tool appears here
 // once it has something real to try (a release, or a working demo).
 const { tools } = await getLive();
+if (!tools.length) return Astro.redirect('/experiments/');
 ---
 
 <Layout

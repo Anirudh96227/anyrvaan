@@ -26,10 +26,9 @@ const featuredWork = Object.keys(FEATURED)
 	.map((id) => allWork.find((p) => p.id === id))
 	.filter((p) => p !== undefined);
 
-// The three V3 releases each get a homepage slot, shown only once live.
+// The Lab and Journal appear once published.
 const live = await getLive();
 const moon = live.lab.find((e) => e.id === 'steal-the-moon');
-const courier = live.tools.find((t) => t.id === 'little-courier');
 const latestPost = live.journal[0];
 
 ---
@@ -151,30 +150,6 @@ const latestPost = live.journal[0];
 								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
 							>
 								Try it
-								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-							</a>
-						</p>
-					</div>
-				</section>
-			)
-		}
-
-		{
-			courier && (
-				<section id="tools" class="border-t border-white/5 px-6 py-24 sm:py-32">
-					<div class="mx-auto max-w-5xl">
-						<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
-							<p class="text-eyebrow uppercase text-neutral-400">Microtools</p>
-							{courier.data.inProgress && <WipTag />}
-						</div>
-						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{courier.data.title}</h2>
-						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{courier.data.summary}</p>
-						<p class="reveal mt-10">
-							<a
-								href={`/microtools/${courier.id}/`}
-								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-							>
-								{courier.data.download ? 'See it and download' : 'Try it'}
 								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
 							</a>
 						</p>

@@ -9,6 +9,7 @@ import { getEntry, render } from 'astro:content';
 // Microtool 001. The tool's identity, privacy line, limits and releases live in
 // src/content/tools/little-courier.md; this page plays the web demo.
 const tool = (await getEntry('tools', 'little-courier'))!;
+if (tool.data.status !== 'live') return Astro.redirect('/experiments/');
 const { Content } = await render(tool);
 const fmt = (d: Date) =>
 	new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(d);

@@ -18,7 +18,7 @@ export default defineConfig({
     '/contact': '/about#contact',
     '/blog': '/journal',
   },
-  integrations: [sitemap(), react()],
+  integrations: [sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/microtools') }), react()],
   vite: {
     plugins: [tailwindcss()],
   }
