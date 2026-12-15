@@ -19,6 +19,7 @@
 
     connectedCallback() {
       const canvas = this.querySelector('canvas')!;
+      const artwork = this.querySelector('img')!;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const events = new AbortController();
       const options = { signal: events.signal };
@@ -46,8 +47,8 @@
           frame = last = 0;
           return;
         }
-        if (frame) return;
-        renderer ??= createMoonRenderer(canvas);
+        if (frame || !artwork.complete || !artwork.naturalWidth) return;
+        renderer ??= createMoonRenderer(canvas, artwork);
         if (!renderer) { failed = true; return; }
         frame = requestAnimationFrame(draw);
       };
@@ -56,6 +57,7 @@
         sync();
       });
       observer.observe(this);
+      artwork.addEventListener('load', sync, options);
       this.addEventListener('pointermove', event => {
         if (event.pointerType === 'touch') return;
         const rect = this.getBoundingClientRect();

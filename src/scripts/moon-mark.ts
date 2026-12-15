@@ -1,14 +1,15 @@
-// The two silhouettes are pairs of intersecting arcs. Distances use the
-// 260-unit square of the reference mark. Sweep a rounded section between
-// the arcs, tapering both depth and width to zero at their intersection.
-const segments = 128;
-const sides = 32;
+// Radii and widths use pixels from the original 760px studio mark.
+// A smooth section closes to a point at each end of the two crescents.
+const segments = 160;
+const sides = 48;
 const vertex = `#version 300 es
 uniform float phase;
 uniform vec2 tilt;
 uniform bool innerMoon;
 out vec3 position;
 out vec3 normal;
+out vec2 finishUV;
+out float face;
 
 mat3 rotateY(float a) {
   float c = cos(a), s = sin(a);
@@ -20,20 +21,23 @@ mat3 rotateZ(float a) {
 }
 
 vec3 surface(float u, float v) {
-  float radius = innerMoon ? 74.2 : 115.5;
-  float hollow = innerMoon ? 65.35 : 101.28;
-  float offset = innerMoon ? 20.15 : 15.78;
-  float tip = acos((hollow*hollow-radius*radius-offset*offset)/(2.0*radius*offset));
-  float a = u * tip;
+  float radius = innerMoon ? 218.5 : 338.;
+  float a = u * radians(innerMoon ? 123.35 : 155.8);
   vec2 dir = vec2(sin(a), cos(a));
-  float cut = sqrt(hollow*hollow - offset*offset*dir.x*dir.x) - offset*dir.y;
-  float halfWidth = max(0.0, (radius-cut)*0.5);
+  // Fit the widths measured along the artwork at 10-degree intervals.
+  // The outer band stays wide around the shoulders, then narrows at the tips.
+  // Multiplying by (1-t) also tapers the depth, avoiding a blunt end cap.
+  float t = u*u;
+  float band = innerMoon
+    ? 91.7 + t*(13.6 + t*(-69.7 + 41.5*t))
+    : 89.2 + t*(32.7 + t*(-186.9 + 154.6*t));
+  float halfWidth = .5 * (1.-t) * band;
   float r = radius - halfWidth*(1.0-cos(v));
   // Roll the crown of the polished section from one edge to the other.
   float ridge = sin(a*2.45 + (innerMoon ? .95 : -.3));
   float depth = halfWidth * (.73 + .12*sin(a*2.0)) * sin(v)
               * (1.0 + .43*ridge*cos(v));
-  return vec3(dir*r,depth);
+  return vec3(dir*r,depth) * (260./760.);
 }
 
 void main() {
@@ -46,14 +50,20 @@ void main() {
   mat3 pose = rotateY(tilt.x);
   float c = cos(tilt.y), s = sin(tilt.y);
   pose = mat3(1,0,0, 0,c,s, 0,-s,c) * pose;
-  vec3 centre = vec3(0, innerMoon ? -22.8 : 1.5, 0);
+  vec3 centre = (innerMoon ? vec3(1,-68,0) : vec3(0,3,0)) * (260./760.);
   // The inner moon turns around its own centre. At each quarter-turn
   // it leans into depth, keeping the open crescent readable in projection.
   mat3 spin = innerMoon ? rotateY(0.99*sin(phase)) * rotateZ(3.14159265-phase) : mat3(1);
-  position = pose * (centre + spin*surface(u,v));
+  vec3 local = surface(u,v);
+  // Project the two halves of the original artwork onto the resting
+  // crescents. The finish stays attached to each mesh as it turns.
+  vec2 rest = centre.xy + (innerMoon ? -local.xy : local.xy);
+  face = sin(v);
+  finishUV = .5 + rest*vec2(1,-1)/260.;
+  position = pose * (centre + spin*local);
   normal = pose * spin * normalize(cross(across,tangent));
-  float w = 1.0-position.z/940.0;
-  gl_Position = vec4(position.xy/130.0, -position.z/200.0, w);
+  // Orthographic projection keeps the logo true to the source head-on.
+  gl_Position = vec4(position.xy/130.0, -position.z/200.0, 1.0);
 }`;
 
 const fragment = `#version 300 es
@@ -61,10 +71,13 @@ precision highp float;
 uniform float seconds;
 in vec3 position;
 in vec3 normal;
+in vec2 finishUV;
+in float face;
+uniform sampler2D finishMap;
 out vec4 colour;
 
 // Reflected view ray against a rectangular studio light facing the mark.
-// A soft penumbra rolls across the metal as its surface turns.
+// A soft penumbra rolls across the glass as its surface turns.
 float panel(vec3 ray, vec3 centre, vec2 size, float roll, float blur) {
   vec3 axis = normalize(centre);
   float facing = dot(ray,axis);
@@ -78,39 +91,33 @@ float panel(vec3 ray, vec3 centre, vec2 size, float roll, float blur) {
 }
 
 void main() {
-  vec3 view = normalize(vec3(0,0,940)-position);
+  vec3 view = vec3(0,0,1);
   vec3 n = normalize(normal);
   vec3 ray = reflect(-view,n);
-  float edge = pow(1.0-abs(dot(n,view)),5.0);
-  vec3 metal = mix(vec3(.43,.56,.76),vec3(1),edge);
-  float a = sin(seconds*.60);
-  float b = cos(seconds*.43);
-  vec3 key = vec3(-305.+210.*a,320.+60.*b,260.);
-  vec3 rim = vec3(370.,120.+190.*b,40.+180.*a);
-  vec3 light = vec3(.004,.005,.009) + vec3(.023,.037,.07)*max(ray.y,0.);
-  light += vec3(2.65,4.1,6.)*panel(ray,key,vec2(205,38),-.57,55.);
-  light += vec3(3.,3.6,4.)*panel(ray,key,vec2(183,10),-.57,15.);
-  light += vec3(.12,.72,2.9)*panel(ray,rim,vec2(58,265),.35,83.);
-  light += vec3(4.7,6.,8.4)*panel(ray,rim,vec2(12,218),.35,23.);
-  light += vec3(.06,.51,2.8)*panel(ray,vec3(-340.,-82.,-190.),vec2(65,290),-.2,60.);
-  light += vec3(1.85,1.65,1.5)*panel(ray,vec3(90.,-360.,130.),vec2(240,38),.3,58.);
-  light += vec3(.4,.54,.92)*panel(ray,vec3(20.,250.,-350.),vec2(280,55),.12,70.);
-  // A broad overhead diffuser and two narrow kickers keep the tapered
-  // tips legible, even at the small footer size.
-  light += vec3(.26,.45,.84)*panel(ray,key,vec2(226,92),-.57,155.);
-  light += vec3(.3,.67,1.4)*panel(ray,vec3(-295.,70.+140.*a,190.),vec2(65,140),.4,85.);
-  light += vec3(3.8,5.,6.)*panel(ray,vec3(-295.,70.+140.*a,190.),vec2(17,110),.4,40.);
-  light += vec3(1.15,1.44,1.84)*panel(ray,vec3(216.,-220.,-150.),vec2(44,225),-.75,54.);
-  light += vec3(.24,.52,.94)*edge;
-  vec3 top = vec3(195.+160.*b,310.,220.);
-  light += vec3(.95,1.1,1.45)*panel(ray,top,vec2(125,55),.82,112.);
-  light += vec3(.23,.66,1.31)*panel(ray,rim,vec2(98,230),.35,140.);
-  light += vec3(.3,.48,.91)*panel(ray,vec3(-230.,-210.,180.),vec2(180,47),.68,95.);
-  vec3 linear = 1.45 * metal * light;
-  colour = vec4(pow(linear/(linear+.56),vec3(1./2.2)),1);
+  // Preserve the ink-black faces and silver facets of the studio mark.
+  // The polished surface picks up narrow moving strips of reflected light.
+  vec3 finish = texture(finishMap,finishUV).rgb;
+  float side = 1.-smoothstep(-.03,.42,face);
+  finish *= 1.-.75*side;
+  float a = sin(seconds*.65);
+  float b = cos(seconds*.42);
+  float fresnel = pow(1.0-clamp(dot(n,view),0.,1.),3.);
+  vec3 key = vec3(-280.+250.*a,320.+60.*b,260.);
+  vec3 rim = vec3(370.,40.+230.*b,40.+180.*a);
+  vec3 light = vec3(.43,.67,1.) * panel(ray,key,vec2(145,27),-.57,58.);
+  light += vec3(.22,.57,1.) * panel(ray,rim,vec2(30,184),.35,47.);
+  light += vec3(.86,.89,1.) * panel(ray,vec3(175.*b,-340.,180.),vec2(127,23),.32,46.);
+  light += vec3(.36,.67,1.) * fresnel;
+  float gleam = .5 + .5*cos(atan(position.y,position.x)*3. - seconds*1.3);
+  vec3 bevel = vec3(.19,.47,1.) * (.13 + .68*gleam) * side;
+  float glint = pow(gleam,5.) * pow(1.-clamp(dot(n,view),0.,1.),1.6);
+  bevel += vec3(.86,1.,1.25)*glint;
+  vec3 body = finish * (.83+.28*gleam);
+  vec3 reflection = light * (.21+.41*finish+.38*fresnel+.28*side) + bevel;
+  colour = vec4(body + reflection, 1);
 }`;
 
-export function createMoonRenderer(canvas: HTMLCanvasElement) {
+export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImageElement) {
   const gl = canvas.getContext('webgl2', {
     alpha: true, antialias: true, powerPreference: 'low-power',
   });
@@ -133,6 +140,16 @@ export function createMoonRenderer(canvas: HTMLCanvasElement) {
   }
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
+  const texture = gl.createTexture();
+  if (!texture) { gl.deleteProgram(program); return; }
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, artwork);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  // Keep the narrow bands distinct on the foreshortened side of the moon.
+  gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 2.5);
+  gl.uniform1i(gl.getUniformLocation(program, 'finishMap'), 0);
   const time = gl.getUniformLocation(program, 'seconds');
   const phase = gl.getUniformLocation(program, 'phase');
   const tilt = gl.getUniformLocation(program, 'tilt');
@@ -151,6 +168,6 @@ export function createMoonRenderer(canvas: HTMLCanvasElement) {
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (sides + 1) * 2, segments);
       }
     },
-    dispose() { gl.deleteProgram(program); },
+    dispose() { gl.deleteTexture(texture); gl.deleteProgram(program); },
   };
 }
