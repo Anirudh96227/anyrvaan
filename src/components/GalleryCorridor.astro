@@ -1,0 +1,226 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props { covers: Record<string, ImageMetadata | undefined> }
+const { covers } = Astro.props;
+// Open on Fish Cursor and ETERNA. Repeat the first pair in the distance
+// so the end of the walk still has a second frame on each wall.
+const walls = [
+	['fish-cursor', 'safar', 'unchosen', 'fish-cursor'],
+	['eterna', 'ideas-into-living-systems', 'twin-run', 'eterna'],
+];
+---
+
+<!-- The gallery sits behind the existing particle canvas. Its walls always
+     face the same vanishing point, independently of the text and navigation. -->
+<gallery-corridor aria-hidden="true">
+	<div class="camera">
+		<div class="room">
+			<div class="surface ceiling"></div>
+			<div class="surface floor"></div>
+			{walls.map((order, side) => (
+				<div class:list={['wall', side ? 'right' : 'left']}>
+					{order.map((id, i) => covers[id] && (
+						<div class:list={['frame', { pale: id === 'ideas-into-living-systems' }]} style={`--index:${i}`}>
+							<Image src={covers[id]} alt="" width={760} loading="eager" fetchpriority={i === 0 ? 'auto' : 'low'} />
+						</div>
+					))}
+					<div class="light"></div>
+				</div>
+			))}
+		</div>
+	</div>
+</gallery-corridor>
+
+<style>
+	gallery-corridor {
+		--u: 1vw;
+		--pan: 0;
+		--lift: 0;
+		--travel: 0;
+		position: absolute;
+		inset: 0 0 auto;
+		height: 100svh;
+		overflow: hidden;
+		pointer-events: none;
+		background: #09090b;
+		mask-image: linear-gradient(transparent, black 18%, black 78%, transparent);
+	}
+	gallery-corridor[hidden], gallery-corridor:not(:defined) { display: none; }
+	.camera {
+		position: absolute;
+		inset: 0;
+		perspective: calc(78 * var(--u));
+	}
+	.room {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform-style: preserve-3d;
+		transform: translate3d(calc(-2.4 * var(--pan) * var(--u)), 0, calc(var(--travel) * 15 * var(--u)));
+		transition: transform .85s cubic-bezier(.19, 1, .22, 1);
+	}
+	.wall, .surface {
+		position: absolute;
+		box-sizing: border-box;
+	}
+	.wall {
+		width: calc(315 * var(--u));
+		overflow: hidden;
+		height: calc(60 * var(--u));
+		top: calc(-30 * var(--u));
+		transform-origin: left center;
+		transform: translate3d(calc(var(--side) * 46 * var(--u)), 0, calc(32 * var(--u))) rotateY(90deg);
+		background: linear-gradient(90deg, #16141a, #100f14 30%, #070709 80%);
+		border-block: 1px solid #29242d;
+	}
+	.left { --side: -1; }
+	.right { --side: 1; }
+	.frame {
+		position: absolute;
+		top: 50%;
+		left: calc((32 + var(--side) * 6 + var(--index) * 68) * var(--u));
+		width: calc(54 * var(--u));
+		aspect-ratio: 16/9;
+		transform: translateY(-50%) scaleX(calc(-1 * var(--side)));
+		background: #070708;
+		box-shadow: 0 0 0 .45vw #080809, 0 0 0 .55vw #39363a, 0 1.2vw 2vw #000a;
+	}
+	.pale img { opacity: .45; }
+	.frame img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	.light {
+		position: absolute;
+		inset: 0;
+		background:
+			radial-gradient(ellipse 45% 100% at 17% 50%, transparent 6%, #04040630 42%, #040406ec 96%),
+			linear-gradient(#03030699, transparent 25%, transparent 75%, #030306b3);
+	}
+	.wall::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: #050507;
+		opacity: calc(.28 - var(--side) * var(--pan) * .4);
+		transition: opacity .65s ease-out;
+	}
+	.wall::before {
+		content: '';
+		position: absolute;
+		width: calc(132 * var(--u));
+		height: 130%;
+		left: calc(-14 * var(--u));
+		top: -15%;
+		background: radial-gradient(ellipse, #ffe3d841, transparent 69%);
+		transform: translateY(calc(var(--lift) * 24%));
+		transition: transform .7s ease-out;
+	}
+	.surface {
+		left: calc(-46 * var(--u));
+		width: calc(92 * var(--u));
+		height: calc(340 * var(--u));
+		transform-origin: center top;
+		transform: translate3d(0, calc(var(--level) * 30 * var(--u)), calc(32 * var(--u))) rotateX(-90deg);
+		background:
+			radial-gradient(ellipse 42% 28% at 0 12%, #46262c70, transparent),
+			radial-gradient(ellipse 42% 28% at 100% 12%, #1a334770, transparent), #09090b;
+	}
+	.floor { --level: 1; }
+	.ceiling { --level: -1; opacity: .42; }
+	/* Let the hallway disappear into darkness behind the centred copy. */
+	gallery-corridor::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		--clear: clamp(16%, 15rem, 35%);
+		background: linear-gradient(90deg, transparent max(4%, 37% - var(--clear)),
+			#08080afa calc(50% - var(--clear)) calc(50% + var(--clear)),
+			transparent min(96%, 63% + var(--clear)));
+	}
+	@media (max-aspect-ratio: 6/5) {
+		gallery-corridor { --u: 1.24vw; }
+		gallery-corridor::after {
+			background: radial-gradient(ellipse 68% 46%, #08080a 30%, #08080ad9 51%, #08080a55 80%, transparent);
+		}
+	}
+	@media (max-aspect-ratio: 3/4) {
+		gallery-corridor {
+			--u: 1.15vw;
+			mask-image: linear-gradient(transparent, black 12%, black 24%, transparent 38%);
+		}
+		.camera { perspective-origin: 50% 21%; }
+		.room { top: 21%; }
+		gallery-corridor::after {
+			background: linear-gradient(90deg, transparent, #08080a66 34%, #08080a 50%, #08080a66 66%, transparent);
+		}
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		/* Advance by two frame intervals, then come to rest. The lighting stays
+		   in camera space while the artwork travels down each wall. */
+		.frame { animation: walk 26s cubic-bezier(.33,.36,.62,1) both; }
+		[data-paused] .frame, [data-away] .frame { animation-play-state: paused; }
+		@keyframes walk {
+			from { translate: 0; }
+			to { translate: calc(-136 * var(--u)); }
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.room, .wall::after, .wall::before { transition: none; }
+	}
+</style>
+
+<script>
+	class GalleryCorridor extends HTMLElement {
+		private events?: AbortController;
+
+		connectedCallback() {
+			this.hidden = new URLSearchParams(location.search).get('hero') === 'original';
+			if (this.hidden) return;
+			this.events = new AbortController();
+			const options = { signal: this.events.signal, passive: true };
+			const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+			const toggle = document.querySelector<HTMLButtonElement>('[data-gallery-toggle]');
+			const updateControl = () => {
+				if (toggle) toggle.hidden = !motion.matches;
+			};
+			updateControl();
+			toggle?.addEventListener('click', () => {
+				const paused = this.toggleAttribute('data-paused');
+				toggle.setAttribute('aria-label', paused ? 'Resume gallery' : 'Pause gallery');
+				toggle.querySelector('path')?.setAttribute('d', paused ? 'M2 1L13 7 2 13Z' : 'M3 1h2.5v12H3z M8.5 1H11v12H8.5z');
+			}, options);
+			this.addEventListener('animationend', () => {
+				if (toggle) toggle.hidden = true;
+			}, options);
+			const reset = () => {
+				this.style.removeProperty('--pan');
+				this.style.removeProperty('--lift');
+			};
+			const scroll = () => {
+				const progress = Math.min(1, Math.max(0, scrollY / innerHeight));
+				this.toggleAttribute('data-away', progress === 1);
+				this.style.setProperty('--travel', motion.matches ? String(progress) : '0');
+			};
+			window.addEventListener('pointermove', event => {
+				if (!motion.matches || event.pointerType === 'touch' || scrollY > innerHeight || this.hasAttribute('data-paused')) return;
+				this.style.setProperty('--pan', String(2 * event.clientX / innerWidth - 1));
+				this.style.setProperty('--lift', String(2 * event.clientY / innerHeight - 1));
+			}, options);
+			document.documentElement.addEventListener('pointerleave', reset, options);
+			window.addEventListener('scroll', scroll, options);
+			motion.addEventListener('change', () => { updateControl(); reset(); scroll(); }, options);
+			scroll();
+		}
+
+		disconnectedCallback() {
+			this.events?.abort();
+		}
+	}
+
+	if (!customElements.get('gallery-corridor')) customElements.define('gallery-corridor', GalleryCorridor);
+</script>

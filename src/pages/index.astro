@@ -9,6 +9,7 @@ import WorkCover from '../components/WorkCover.tsx';
 import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
 import ProjectContact from '../components/ProjectContact.astro';
+import GalleryCorridor from '../components/GalleryCorridor.astro';
 import { getLive } from '../data/sections';
 
 // Homepage order and captions. Each project links to its full case study.
@@ -35,6 +36,7 @@ const latestPost = live.journal[0];
 
 <Layout title="Anyrvaan · Independent creative studio for film, motion design and the web">
 	<Nav overlay />
+	<GalleryCorridor covers={Object.fromEntries(featuredWork.map(({ id, data }) => [id, data.cover]))} />
 	<!-- Full-page particle field: one continuous world behind every section.
 	     Fixed to the viewport, sits above the body background, below all content. -->
 	<canvas id="hero-particles" aria-hidden="true"></canvas>
@@ -65,6 +67,13 @@ const latestPost = live.journal[0];
 			<a href="#work" class="scroll-cue" aria-label="Scroll to the work">
 				<span class="scroll-cue__line" aria-hidden="true"></span>
 			</a>
+			<button type="button" data-gallery-toggle hidden
+				class="absolute bottom-8 right-5 size-11 cursor-pointer rounded-full border border-white/15 text-neutral-400 hover:text-white sm:right-10"
+				aria-label="Pause gallery">
+				<svg aria-hidden="true" class="mx-auto" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+					<path d="M3 1h2.5v12H3z M8.5 1H11v12H8.5z" />
+				</svg>
+			</button>
 		</section>
 
 		<!-- Selected Work: six covers, one from each side of the practice. -->
