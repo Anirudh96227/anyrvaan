@@ -31,6 +31,7 @@ const secondsPerFrame = 8 / 1.72;
 							</video>
 						</div>
 					))}
+					<div class="reflection"></div>
 					<div class="light"></div>
 				</div>
 			))}
@@ -126,6 +127,28 @@ const secondsPerFrame = 8 / 1.72;
 		height: 100%;
 		object-fit: cover;
 	}
+	/* A single strip of reflected light travels in the wall’s own perspective. */
+	.reflection {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: calc(38 * var(--u));
+		height: calc(54 * 9 / 16 * var(--u));
+		opacity: 0;
+		background: linear-gradient(108deg,
+			transparent 16%, #ffd8ad10 33%, #fff6da50 43%, #fff9e482 44%,
+			#e9faff36 45%, #c2e9ff16 56%, transparent 75%);
+	}
+	.reflection::before, .reflection::after {
+		content: '';
+		position: absolute;
+		width: 68%;
+		height: max(1px, .12vw);
+		background: linear-gradient(90deg, transparent, #fff0ce, #c6ebff99, transparent);
+		filter: drop-shadow(0 0 .38vw #d3eeff);
+	}
+	.reflection::before { top: 0; left: 23%; }
+	.reflection::after { bottom: 0; left: -3%; }
 	.light {
 		position: absolute;
 		inset: 0;
@@ -210,8 +233,6 @@ const secondsPerFrame = 8 / 1.72;
 		private events?: AbortController;
 
 		connectedCallback() {
-			this.hidden = new URLSearchParams(location.search).get('hero') === 'original';
-			if (this.hidden) return;
 			this.events = new AbortController();
 			const options = { signal: this.events.signal, passive: true };
 			const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -256,13 +277,36 @@ const secondsPerFrame = 8 / 1.72;
 				observers.forEach(observer => observer.disconnect());
 				videos.forEach(video => video.pause());
 			}, { once: true });
+			const reflections = this.querySelectorAll<HTMLElement>('.reflection');
+			const stopReflections = () => {
+				reflections.forEach(strip => strip.getAnimations().forEach(animation => animation.cancel()));
+			};
+			document.getElementById('hero')?.addEventListener('click', event => {
+				if (!motion.matches || this.matches('[data-paused], [data-away]') || !event.detail) return;
+				if (event.target instanceof Element && event.target.closest('a, button')) return;
+				if (document.getSelection()?.isCollapsed === false) return;
+				const x = event.clientX / innerWidth;
+				stopReflections();
+				reflections.forEach((strip, side) => {
+					// Tap near the centre and the two walls catch the same light.
+					if (side === 0 ? x > .61 : x < .39) return;
+					strip.animate([
+						{ transform: 'translate(0, -50%)', opacity: 0 },
+						{ opacity: .94, offset: .19 },
+						{ transform: 'translate(385%, -50%)', opacity: 0 },
+					], { duration: 920, easing: 'cubic-bezier(.26,.48,.4,1)' });
+				});
+			}, options);
+			options.signal.addEventListener('abort', stopReflections, { once: true });
 			const updateControl = () => {
+				if (!motion.matches) stopReflections();
 				syncPlayback();
 				if (toggle) toggle.hidden = !motion.matches;
 			};
 			updateControl();
 			toggle?.addEventListener('click', () => {
 				const paused = this.toggleAttribute('data-paused');
+				if (paused) stopReflections();
 				syncPlayback();
 				toggle.setAttribute('aria-label', paused ? 'Resume gallery' : 'Pause gallery');
 				toggle.querySelector('path')?.setAttribute('d', paused ? 'M2 1L13 7 2 13Z' : 'M3 1h2.5v12H3z M8.5 1H11v12H8.5z');
@@ -271,7 +315,13 @@ const secondsPerFrame = 8 / 1.72;
 				this.style.removeProperty('--pan');
 				this.style.removeProperty('--lift');
 			};
+			const cue = document.querySelector<HTMLElement>('#hero .scroll-cue');
 			const scroll = () => {
+				if (cue) {
+					const opacity = Math.max(0, 1 - scrollY / 280);
+					cue.style.opacity = String(opacity);
+					cue.style.pointerEvents = opacity < .05 ? 'none' : '';
+				}
 				const progress = Math.min(1, Math.max(0, scrollY / innerHeight));
 				this.style.setProperty('--travel', motion.matches ? String(progress) : '0');
 			};

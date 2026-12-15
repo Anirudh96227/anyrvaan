@@ -72,8 +72,6 @@
 	--text-eyebrow--font-weight: 500;
 }
 
-/* Page base: near-black so the fixed particle field reads through every
-   (transparent) section on top of it. */
 body {
 	background-color: var(--color-neutral-950);
 }
@@ -882,8 +880,7 @@ video[poster="/videos/unchosen/unchosen-hero.jpg"] {
 /* "How to Proceed" checklist. The step text stays plainly readable; the tick
    beside each step is a living ornament, not a control — green ticks draw
    themselves in and fade back out at random, independent intervals (see
-   initTicks in Layout.astro), so the list quietly breathes the way the hero
-   particle field does. Hovering any tick reveals it, in the site's blue. */
+   initTicks in Layout.astro). Hovering any tick reveals it, in the site's blue. */
 .prose .checklist {
 	list-style: none;
 	margin: 0;
