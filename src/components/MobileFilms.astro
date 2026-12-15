@@ -1,0 +1,88 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { secondsPerFrame } from '../data/heroFilms';
+
+interface Props {
+	films: CollectionEntry<'work'>[];
+	edge: 'top' | 'bottom';
+}
+const { films, edge } = Astro.props;
+const strip = films.filter((_, i) => i % 2 === (edge === 'top' ? 0 : 1));
+// Start the lower row half a panel behind the upper one.
+const phase = edge === 'top' ? 2 : 1.5;
+---
+
+<mobile-films class={edge} aria-hidden="true">
+	<div class="plane" style={`--count:${strip.length};--cycle:${secondsPerFrame * strip.length}s`}>
+		{strip.map(({ data: { coverVideo } }, i) => (
+			<div class="panel" style={`--delay:${-secondsPerFrame * ((strip.length + phase - i) % strip.length)}s`}>
+				<video muted playsinline loop preload="none" disablepictureinpicture data-poster={`${coverVideo}.jpg`}>
+					<source src={`${coverVideo}.mp4`} type="video/mp4" />
+					<source src={`${coverVideo}.webm`} type="video/webm" />
+				</video>
+			</div>
+		))}
+	</div>
+</mobile-films>
+
+<style>
+	mobile-films {
+		display: none;
+		position: relative;
+		width: 100%;
+		flex: 1 0 min(24svh, 49vw);
+		container-type: size;
+		pointer-events: none;
+		overflow: hidden;
+		perspective: 55vw;
+		perspective-origin: 50% var(--origin);
+		background: radial-gradient(ellipse at 50% 50%, #25233763, transparent 76%);
+	}
+	.top {
+		--angle: -41deg;
+		--origin: 61%;
+		--level: 65%;
+		--direction: 1;
+		mask-image: linear-gradient(transparent, black 27%, black 91%, transparent);
+	}
+	.bottom {
+		--angle: 41deg;
+		--origin: 39%;
+		--level: 35%;
+		--direction: -1;
+		mask-image: linear-gradient(transparent, black 9%, black 80%, transparent);
+	}
+	.plane {
+		position: absolute;
+		inset: var(--level) auto auto 50%;
+		width: min(77vw, 144cqh);
+		aspect-ratio: 16 / 9;
+		transform: translate(-50%, -50%) rotateX(var(--angle));
+	}
+	@media (max-height: 700px) { .plane { width: min(73vw, 136cqh); } }
+	.panel {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border-radius: clamp(9px, 3vw, 20px);
+		background: #09090b;
+		box-shadow: 0 0 0 3px #020203, 0 0 32px #000a;
+		animation: pass var(--cycle) linear var(--delay) infinite;
+	}
+	.panel::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 1px #ffffff42, inset 0 0 6px #ffffff14;
+		background: radial-gradient(ellipse 45% 5% at 22% 0%, #d7eaff55, transparent);
+	}
+	video { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(1.14) brightness(1.06); }
+	/* A panel wraps only when it has cleared the outer edge of the screen. */
+	@keyframes pass {
+		from { transform: translateX(calc(var(--direction) * 208%)); }
+		to { transform: translateX(calc(var(--direction) * (2 - var(--count)) * 104%)); }
+	}
+	:global(#hero[data-paused]) .panel, :global(#hero[data-away]) .panel { animation-play-state: paused; }
+	@media (prefers-reduced-motion: reduce) { .panel { animation-play-state: paused; } }
+</style>

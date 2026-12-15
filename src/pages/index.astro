@@ -12,6 +12,8 @@ import WorkCover from '../components/WorkCover.tsx';
 import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
 import ProjectContact from '../components/ProjectContact.astro';
+import { heroFilms } from '../data/heroFilms';
+import MobileFilms from '../components/MobileFilms.astro';
 import GalleryCorridor from '../components/GalleryCorridor.astro';
 import { getLive } from '../data/sections';
 
@@ -25,6 +27,7 @@ const FEATURED: Record<string, string> = {
 	'twin-run': 'Two versions of the same film, cut together so the person changes mid-stride. Compare the two originals with the final edit.',
 };
 const allWork = await getCollection('work', ({ data }) => !data.draft);
+const films = heroFilms(allWork);
 const featuredWork = Object.keys(FEATURED)
 	.map((id) => allWork.find((p) => p.id === id))
 	.filter((p) => p !== undefined);
@@ -38,17 +41,18 @@ const latestPost = live.journal[0];
 
 <Layout title="Anyrvaan · Independent creative studio for film, motion design and the web">
 	<Nav overlay />
-	<GalleryCorridor projects={allWork} />
+	<GalleryCorridor films={films} />
 	<main class="page-shell relative z-10">
-		<!-- Hero: the "stillness" room -->
+		<!-- The mobile film strips frame the same copy as the desktop corridor. -->
 		<section
 			id="hero"
 			class="relative flex min-h-svh flex-col items-center justify-center px-6 py-28 text-center text-neutral-50"
 		>
+			<MobileFilms films={films} edge="top" />
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark">Anyrvaan</h1>
 				<p class="hero-line hero-line--1 hero-tagline"><StudioTagline /></p>
-				<p class="mt-10 max-w-lg text-balance text-body-lg text-neutral-300">
+				<p class="hero-intro mt-10 max-w-lg text-balance text-body-lg text-neutral-300">
 					An independent creative studio making brand films, motion design and interactive websites.
 				</p>
 				<div class="hero-actions mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-small">
@@ -60,6 +64,7 @@ const latestPost = live.journal[0];
 					</a>
 				</div>
 			</div>
+			<MobileFilms films={films} edge="bottom" />
 
 			<!-- Scroll cue: a thin line with a light travelling down it, inviting descent.
 			     It's a real link that scrolls to the work. -->
@@ -253,5 +258,63 @@ const latestPost = live.journal[0];
 			transform: translateY(48px);
 			opacity: 0;
 		}
+	}
+
+	/* On phones the two planes frame the copy from above and below. */
+	@media (max-width: 699px), (max-width: 1000px) and (max-aspect-ratio: 3/4) {
+		:global(gallery-corridor), #hero .scroll-cue { display: none; }
+		#hero {
+			padding: 0;
+			overflow: clip;
+			background:
+				radial-gradient(ellipse 85% 50% at 50% 40%, #211c3569, transparent),
+				linear-gradient(#070709, transparent);
+		}
+		#hero > div { width: 100%; padding: clamp(.65rem, 2.3svh, 2rem) 0; }
+		#hero [data-gallery-toggle] { bottom: 1rem; right: 1rem; width: 44px; height: 44px; background-color: #07070a80; }
+		#hero .hero-wordmark {
+			font-size: clamp(3rem, min(16vw, 9svh), 5.75rem);
+			letter-spacing: -.045em;
+		}
+		#hero .hero-tagline {
+			margin-top: .15em;
+			font-size: clamp(.88rem, min(4.25vw, 2.45svh), 1.25rem);
+		}
+		#hero :global(mobile-films) { display: block; }
+		#hero .hero-intro {
+			margin-top: clamp(1rem, 2.65svh, 1.75rem);
+			width: min(88vw, 27rem);
+			font-size: clamp(1rem, 4.35vw, 1.25rem);
+			line-height: 1.5;
+			color: #e1dfe8;
+		}
+		#hero .hero-actions {
+			margin-top: clamp(1rem, 2.8svh, 2rem);
+			gap: clamp(.9rem, 5vw, 2rem);
+		}
+		#hero .hero-actions a {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: .45rem;
+			min-height: 46px;
+			font-size: clamp(.87rem, 3.7vw, 1rem);
+		}
+		#hero .hero-actions a:first-child {
+			color: #171122;
+			background: #e3d6ff;
+			padding-inline: 1.35rem;
+			border-radius: 999px;
+		}
+		#hero .hero-actions a:first-child span { color: inherit; }
+	}
+	@media (max-width: 639px) {
+		:global(header .site-nav) { padding: .85rem 1.25rem; background: linear-gradient(#040408b3,transparent); }
+		:global(header .site-nav > div) { width: 100%; justify-content: space-between; }
+	}
+	@media (max-width: 699px) and (max-height: 680px) {
+		#hero > div { padding-block: .85rem; }
+		#hero .hero-intro { margin-top: .55rem; }
+		#hero .hero-actions { margin-top: 1rem; }
 	}
 </style>
