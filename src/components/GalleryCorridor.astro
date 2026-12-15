@@ -12,11 +12,10 @@ const films = projects
 	.filter(project => project.data.coverVideo && project.id !== 'safar')
 	.sort((a, b) => priority(a) - priority(b) || a.id.localeCompare(b.id));
 const walls = [0, 1].map(side => films.filter((_, i) => i % 2 === side));
-const speed = 1.72;
-const secondsPerFrame = 8 / speed;
+const secondsPerFrame = 8 / 1.72;
 ---
 
-<gallery-corridor aria-hidden="true" data-speed={speed}>
+<gallery-corridor aria-hidden="true">
 	<div class="camera">
 		<div class="room">
 			<div class="surface ceiling"></div>
@@ -220,9 +219,6 @@ const secondsPerFrame = 8 / speed;
 			// The gallery owns these loops so its pause button and the motion
 			// preference always take precedence over viewport autoplay.
 			const videos = this.querySelectorAll('video');
-			for (const video of videos) {
-				video.defaultPlaybackRate = video.playbackRate = Number(this.dataset.speed);
-			}
 			const visible = new Set<HTMLVideoElement>();
 			const syncPlayback = () => {
 				const enabled = motion.matches && !document.hidden && !this.matches('[data-paused], [data-away]');
