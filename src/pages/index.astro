@@ -13,11 +13,11 @@ import { getLive } from '../data/sections';
 
 // Homepage order and captions. Each project links to its full case study.
 const FEATURED: Record<string, string> = {
-	safar: 'What does a suitcase see on a trip from Pune to Ladakh? An ad for an imaginary luggage brand, told from inside the bag.',
-	'ideas-into-living-systems': 'A single dot becomes a visual identity, moving through type, colour and rhythm into interfaces, films and campaigns.',
 	'fish-cursor': 'A blinking cursor lights up a desk, walks off the screen and draws a koi. The whole room was built in code.',
+	'ideas-into-living-systems': 'A single dot becomes a visual identity, moving through type, colour and rhythm into interfaces, films and campaigns.',
+	unchosen: 'At eighteen, everyone enters the Cave to receive a Gift. Most return by morning. Aarav comes back nearly a year later.',
 	eterna: 'The same conversation keeps starting over until an AI remembers. A concept film for an imaginary memory tool.',
-	'kshyv-aum': 'An interactive home for 23 devotional releases. Scroll through the music to see the artwork move with a field of standing waves.',
+	safar: 'What does a suitcase see on a trip from Pune to Ladakh? An ad for an imaginary luggage brand, told from inside the bag.',
 	'twin-run': 'Two versions of the same film, cut together so the person changes mid-stride. Compare the two originals with the final edit.',
 };
 const allWork = await getCollection('work', ({ data }) => !data.draft);
@@ -72,7 +72,7 @@ const latestPost = live.journal[0];
 		<section id="work" class="border-t border-white/5 px-6 py-24 sm:py-32">
 			<div class="mx-auto max-w-5xl">
 				<p class="reveal text-eyebrow uppercase text-neutral-400">Selected Work</p>
-				<h2 class="reveal mt-8 max-w-3xl text-balance text-h2 text-neutral-100">Films &amp; interactive experiences</h2>
+				<h2 class="reveal mt-8 max-w-3xl text-balance text-h2 text-neutral-100">Films &amp; motion design</h2>
 				<div class="mt-14 grid gap-x-10 gap-y-14 sm:grid-cols-2">
 					{
 						featuredWork.map((p) => (
