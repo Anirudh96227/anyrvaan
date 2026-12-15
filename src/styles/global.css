@@ -78,6 +78,12 @@ body {
 	background-color: var(--color-neutral-950);
 }
 
+/* UNCHOSEN's thumbnail and preview loop have 92px bars on a 720px frame.
+   Fill the 16:9 cards without stretching the image or changing the film. */
+video[poster="/videos/unchosen/unchosen-hero.jpg"] {
+	transform: scale(1.35);
+}
+
 /* Several effects deliberately paint outside their own box — the canvas
    behind the word "move" is padded two font-sizes past the text on every
    side so particles can spill. On a narrow screen a word sitting near the
