@@ -1,0 +1,57 @@
+<span class="studio-tagline">
+	Design <span class="cross"><span class="sr-only">×</span></span> Motion <span class="cross"><span class="sr-only">×</span></span> Stillness
+</span>
+
+<style>
+	.studio-tagline {
+		color: var(--teal);
+		text-shadow: 0 0 .45em #65deff38, 0 0 .9em #60d2ff16;
+		white-space: nowrap;
+	}
+	@supports (background-clip: text) or (-webkit-background-clip: text) {
+		.studio-tagline {
+			background: linear-gradient(100deg, var(--teal), #77def0 46%, var(--sky));
+			background-clip: text;
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+	}
+
+	/* The square keeps a fixed baseline. Only the two strokes rotate. */
+	.cross {
+		display: inline-block;
+		width: .66em;
+		height: .66em;
+		vertical-align: .02em;
+		color: #75e5e7;
+	}
+	.cross:last-child { color: #7dcff7; }
+	.cross::before {
+		content: "";
+		display: block;
+		height: 100%;
+		background:
+			linear-gradient(currentColor 0 0) center / 100% .085em no-repeat,
+			linear-gradient(currentColor 0 0) center / .085em 100% no-repeat;
+		filter: drop-shadow(0 0 .16em currentColor);
+		transform: rotate(45deg);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.cross::before { animation: turn 14s linear infinite; }
+		.cross:last-child::before { animation-direction: reverse; }
+	}
+	@keyframes turn {
+		from { transform: rotate(45deg); }
+		to { transform: rotate(405deg); }
+	}
+	@media (forced-colors: active), print {
+		.studio-tagline {
+			background: none;
+			color: CanvasText;
+			-webkit-text-fill-color: currentColor;
+			text-shadow: none;
+		}
+		.cross::before { display: none; }
+		.cross .sr-only { all: unset; color: CanvasText; }
+	}
+</style>

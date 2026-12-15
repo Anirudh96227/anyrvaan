@@ -17,7 +17,7 @@
 	from {background-position:200% center, left top, right bottom}
 	to {background-position:-200% center, left top, right bottom}
 }
-:is(main.page-shell, .page-shell main, .policy-page) :is(h1,h2,h3):not(.text-eyebrow, .music-title, .pg-stage--light *, .moon-warm, :has(.title-fx,.title-lines), .jf-card *),
+:is(main.page-shell, .page-shell main, .policy-page) :is(h1,h2,h3):not(.text-eyebrow, .studio-principles, .music-title, .pg-stage--light *, .moon-warm, :has(.title-fx,.title-lines), .jf-card *),
 :is(.title-lines, .title-fx__text, a.group > span.text-body-lg),
 #contact a[href^="mailto:"] {
 	--halo: 183 138 255;
@@ -74,10 +74,10 @@
 	}
 }
 
-/* Short labels and the tagline share a single lilac tone so the larger
-   titles carry the two-colour highlights. White is reserved for reading. */
+/* The Studio page uses a larger version of the same single-line signature. */
+.studio-principles {font-size:min(var(--text-h3), 6vw)}
 :is(main.page-shell, .page-shell main) :is(.story-kind, p.text-eyebrow, h2.text-eyebrow),
-#hero .hero-tagline, #contact h2.text-eyebrow {color:var(--label)}
+#contact h2.text-eyebrow {color:var(--label)}
 :is(main.page-shell, .page-shell main) :is(.thesis-sweep, .prose strong, .text-body-lg strong),
 body[data-section="about"] main li.text-body-lg > span {color:var(--paper)}
 :is(main.page-shell, .page-shell main) :is(.text-body-lg.text-neutral-300, .deck),
@@ -89,7 +89,6 @@ body[data-section="about"] main li.text-body-lg > span {color:var(--paper)}
 .page-shell .text-eyebrow, .story-kind {text-transform:none;letter-spacing:.04em;font-size:.93rem}
 body[data-section="about"] main :is(li.text-body-lg>span,.text-body-lg strong) {color:#e2d2ff}
 .page-shell #contact h2 {letter-spacing:0;font-size:1.16rem;font-weight:400}
-#hero .hero-tagline {color:#ebe3fa}
 .studio-stories .story-arrow {color:var(--lavender)}
 screening-room .selection button[aria-pressed=true] span:nth-child(2) {color:var(--lavender)}
 screening-room .selection button:is(:hover,:focus-visible) span:nth-child(2) {color:var(--teal);text-shadow:0 0 14px #63e7ef55}

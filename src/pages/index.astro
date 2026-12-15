@@ -1,4 +1,5 @@
 ---
+import StudioTagline from '../components/StudioTagline.astro';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
@@ -46,7 +47,7 @@ const latestPost = live.journal[0];
 		>
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark">Anyrvaan</h1>
-				<p class="hero-line hero-line--1 hero-tagline text-neutral-400">Design × Motion × Stillness</p>
+				<p class="hero-line hero-line--1 hero-tagline"><StudioTagline /></p>
 				<p class="mt-10 max-w-lg text-balance text-body-lg text-neutral-300">
 					An independent creative studio making brand films, motion design and interactive websites.
 				</p>
