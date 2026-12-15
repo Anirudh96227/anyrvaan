@@ -27,6 +27,7 @@ const FEATURED: Record<string, string> = {
 	'twin-run': 'Two versions of the same film, cut together so the person changes mid-stride. Compare the two originals with the final edit.',
 };
 const allWork = await getCollection('work', ({ data }) => !data.draft);
+const studioName = 'Anyrvaan';
 const films = heroFilms(allWork);
 const featuredWork = Object.keys(FEATURED)
 	.map((id) => allWork.find((p) => p.id === id))
@@ -50,7 +51,7 @@ const latestPost = live.journal[0];
 		>
 			<MobileFilms films={films} edge="top" />
 			<div class="flex flex-col items-center">
-				<h1 class="hero-wordmark">Anyrvaan</h1>
+				<h1 class="hero-wordmark" aria-label={studioName}>{studioName}</h1>
 				<p class="hero-line hero-line--1 hero-tagline"><StudioTagline /></p>
 				<p class="hero-intro mt-10 max-w-lg text-balance text-body-lg text-neutral-300">
 					An independent creative studio making brand films, motion design and interactive websites.
@@ -168,11 +169,33 @@ const latestPost = live.journal[0];
 		font-size: clamp(3rem, min(14vw, 9vh), 6rem);
 		line-height: 1;
 		letter-spacing: -0.03em;
-		/* Descenders (the 'y' tail) hang below the line box; background-clip: text
-		   only paints the gradient within the box, so without this the tail gets
-		   clipped. The bottom padding extends the paint area under the descenders. */
+		position: relative;
 		padding-bottom: 0.22em;
 		font-variation-settings: "wght" 440;
+	}
+
+	/* The wordmark stays opaque even if the browser drops a frame while
+	   compositing the videos. Only the decorative white copy is masked. */
+	@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+		@supports (mask-image: linear-gradient(white, transparent)) {
+			.hero-wordmark[data-lit]::after {
+				content: attr(aria-label) / "";
+				position: absolute;
+				inset: 0;
+				color: white;
+				text-shadow: none;
+				pointer-events: none;
+				user-select: none;
+				mask-image: linear-gradient(100deg, transparent 38%, black 50%, transparent 62%);
+				mask-size: 200% 100%;
+				mask-repeat: no-repeat;
+				animation: wordmark-sheen 6s linear infinite;
+			}
+		}
+	}
+	@keyframes wordmark-sheen {
+		from { mask-position: 200% center; }
+		to { mask-position: -200% center; }
 	}
 
 	/* Tagline sized from the wordmark. Measured in Space Grotesk: the wordmark is 4.283em wide,
