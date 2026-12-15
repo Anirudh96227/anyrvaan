@@ -3,19 +3,20 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props { projects: CollectionEntry<'work'>[] }
 const { projects } = Astro.props;
-const opening = ['fish-cursor', 'eterna', 'safar', 'ideas-into-living-systems', 'unchosen', 'twin-run'];
+const opening = ['fish-cursor', 'eterna', 'the-cook', 'ideas-into-living-systems', 'unchosen', 'twin-run'];
 const priority = (project: Props['projects'][number]) => {
 	const slot = opening.indexOf(project.id);
 	return slot >= 0 ? slot : opening.length + (project.data.order ?? 1000);
 };
 const films = projects
-	.filter(project => project.data.coverVideo)
+	.filter(project => project.data.coverVideo && project.id !== 'safar')
 	.sort((a, b) => priority(a) - priority(b) || a.id.localeCompare(b.id));
 const walls = [0, 1].map(side => films.filter((_, i) => i % 2 === side));
-const secondsPerFrame = 8;
+const speed = 1.72;
+const secondsPerFrame = 8 / speed;
 ---
 
-<gallery-corridor aria-hidden="true">
+<gallery-corridor aria-hidden="true" data-speed={speed}>
 	<div class="camera">
 		<div class="room">
 			<div class="surface ceiling"></div>
@@ -89,9 +90,35 @@ const secondsPerFrame = 8;
 		width: calc(54 * var(--u));
 		aspect-ratio: 16/9;
 		overflow: hidden;
+		border-radius: calc(1.35 * var(--u));
 		transform: translateY(-50%) scaleX(calc(-1 * var(--side)));
 		background: #070708;
 		box-shadow: 0 0 0 .4vw #020203, 0 1.2vw 2vw #000c;
+	}
+	/* A bevel catches the light on opposing corners. Keep the image clear. */
+	.frame::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 .09vw #ffffff30, inset 0 0 .45vw #fff2;
+		background:
+			radial-gradient(ellipse 30% 9% at 10% 0, #d5f2ff66, transparent 80%),
+			radial-gradient(ellipse 26% 8% at 90% 100%, #ffdfbf55, transparent 80%);
+	}
+	:global([data-gallery-toggle]) {
+		width: 3.25rem;
+		height: 3.25rem;
+		color: #f6f8ff;
+		background:
+			radial-gradient(ellipse at 30% 0, #ecf8ff40, transparent 46%),
+			linear-gradient(145deg, #9ec2ff20, #ffffff05 63%, #f7ddb927);
+		backdrop-filter: blur(12px);
+		box-shadow: inset 1px 1px 1px #ebf8ff9c, inset -1px -1px 1px #ffd9b87a, inset 0 0 7px #b4d4ff22;
+		transition: box-shadow .3s;
+	}
+	:global([data-gallery-toggle]:hover) {
+		box-shadow: inset 1px 1px 2px white, inset -1px -1px 2px #ffd9b8, 0 0 24px #bad2ff30;
 	}
 	.frame video {
 		filter: saturate(1.22) brightness(1.1);
@@ -164,7 +191,7 @@ const secondsPerFrame = 8;
 			background: linear-gradient(90deg, transparent, #02020366 34%, #020203 50%, #02020366 66%, transparent);
 		}
 	}
-	/* One film passes every eight seconds. Offset each frame around its own
+	/* Offset each frame around its own
 	   wall's cycle. The wrap happens beyond the two clipped ends, so neither
 	   wall ever has to jump back to its opening shot. */
 	.frame { animation: walk var(--duration) linear var(--delay) infinite; }
@@ -193,6 +220,9 @@ const secondsPerFrame = 8;
 			// The gallery owns these loops so its pause button and the motion
 			// preference always take precedence over viewport autoplay.
 			const videos = this.querySelectorAll('video');
+			for (const video of videos) {
+				video.defaultPlaybackRate = video.playbackRate = Number(this.dataset.speed);
+			}
 			const visible = new Set<HTMLVideoElement>();
 			const syncPlayback = () => {
 				const enabled = motion.matches && !document.hidden && !this.matches('[data-paused], [data-away]');
