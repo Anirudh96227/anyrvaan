@@ -4,6 +4,7 @@ import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
+import MoonCrossing from '../components/MoonCrossing.astro';
 import JournalArtwork from '../components/JournalArtwork.astro';
 import EntryCover from '../components/EntryCover.astro';
 import WorkCover from '../components/WorkCover.tsx';
@@ -136,7 +137,7 @@ const latestPost = live.journal[0];
 		<section class="studio-stories" aria-label="Inside the studio">
 			{moon && (
 				<a id="lab" class="group" href={`/experiments/${moon.id}/`}>
-					<EntryCover id={moon.id} />
+					<EntryCover id={moon.id} leap={latestPost?.id === 'claude-and-codex-film'} />
 					<p class="story-kind">Interaction Lab <span aria-hidden="true">↗</span></p>
 					<h2>{moon.data.title}</h2>
 					<p>{moon.data.summary}</p>
@@ -150,6 +151,7 @@ const latestPost = live.journal[0];
 					<p>{latestPost.data.description}</p>
 				</a>
 			)}
+			{moon && latestPost?.id === 'claude-and-codex-film' && <MoonCrossing />}
 		</section>
 
 		<ProjectContact />
