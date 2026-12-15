@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import '../styles/studio.css';
+import '../styles/typography.css';
 import { ClientRouter } from 'astro:transitions';
 
 interface Props {
@@ -15,7 +17,7 @@ interface Props {
 
 const {
 	title,
-	description = 'Anyrvaan: a small studio making films, interactive experiences and small software.',
+	description = 'Anyrvaan is an independent creative studio making brand films, motion design and interactive websites.',
 	type = 'website',
 	image = '/images/og-default.png',
 } = Astro.props;
@@ -78,31 +80,10 @@ const ogImageURL = new URL(image, Astro.site);
 		<meta name="twitter:image" content={ogImageURL} />
 		<ClientRouter />
 	</head>
-	<body>
+	<body data-section={Astro.url.pathname.split('/')[1] || 'home'}>
 		<slot />
-		<!-- Nav gather: on a link click, a scatter of particles converges on the
-		     tap point for about a second while the next page loads, then releases —
-		     a small "collecting" flourish over the page swap. -->
-		<canvas id="nav-particles" aria-hidden="true"></canvas>
 	</body>
 </html>
-
-<style>
-	#nav-particles {
-		position: fixed;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		z-index: 90;
-		pointer-events: none;
-		opacity: 0;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		#nav-particles {
-			display: none;
-		}
-	}
-</style>
 
 <script>
 	// Reveal-on-scroll for any element marked .reveal, on every page. Progressive:
@@ -156,35 +137,55 @@ const ogImageURL = new URL(image, Astro.site);
 	document.addEventListener('astro:page-load', initTicks);
 	initTicks();
 
-	// Blue light-sweep across each prose subheading (h2/h3) once, as it scrolls
-	// into view — the raking-light idea from the hero wordmark, applied to
-	// section heads. One pass, then rest. The post's main h1 lives outside
-	// .prose, so it's never touched. Honors reduced motion (no sweep at all).
-	function initHeadingSweep() {
-		const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (reduce || !('IntersectionObserver' in window)) return;
-		const heads = document.querySelectorAll<HTMLElement>(
-			'.prose h2:not([data-sweep-init]), .prose h3:not([data-sweep-init])'
-		);
-		if (!heads.length) return;
-		const io = new IntersectionObserver(
-			(entries, obs) => {
-				for (const e of entries) {
-					if (e.isIntersecting) {
-						e.target.classList.add('swept');
-						obs.unobserve(e.target);
-					}
-				}
-			},
-			{ threshold: 0.6 }
-		);
-		heads.forEach((h) => {
-			h.dataset.sweepInit = 'true';
-			io.observe(h);
+	// No gradient animation work for titles outside the viewport.
+	let titleObserver: IntersectionObserver | undefined;
+	function observeTitles() {
+		titleObserver?.disconnect();
+		if (!('IntersectionObserver' in window)) return;
+		titleObserver = new IntersectionObserver(entries => {
+			for (const { target, isIntersecting } of entries) {
+				target.toggleAttribute('data-lit',isIntersecting);
+			}
 		});
+		for (const el of document.querySelectorAll('main :is(h1,h2,h3), #contact a[href^="mailto:"], a.group > span.text-body-lg')) {
+			titleObserver.observe(el);
+		}
 	}
-	document.addEventListener('astro:page-load', initHeadingSweep);
-	initHeadingSweep();
+	document.addEventListener('astro:page-load', observeTitles);
+	observeTitles();
+
+	// Follow the pointer across the letters. Card artwork and its heading
+	// share a hit area so moving over a preview also lights its title.
+	const finePointer = matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+	let litTitle: HTMLElement | null = null;
+	let pointerFrame = 0;
+	let pointerX = 0;
+	function releaseTitle() {
+		litTitle?.style.removeProperty('--pointer');
+		litTitle = null;
+	}
+	document.addEventListener('pointermove', event => {
+		if (!finePointer.matches || event.pointerType === 'touch' || !(event.target instanceof Element)) return;
+		const action = event.target.closest<HTMLElement>('a[href], button:enabled');
+		const target = action?.matches('#contact a[href^="mailto:"]')
+			? action
+			: action?.querySelector<HTMLElement>('h1,h2,h3,:scope.group > span.text-body-lg') ?? null;
+		if (litTitle !== target) releaseTitle();
+		if (!target) return;
+		litTitle = target;
+		pointerX = event.clientX;
+		if (pointerFrame) return;
+		pointerFrame = requestAnimationFrame(() => {
+			pointerFrame = 0;
+			if (!litTitle) return;
+			const bounds = litTitle.getBoundingClientRect();
+			const x = 2 * (pointerX - bounds.left) / Math.max(1,bounds.width) - 1;
+			litTitle.style.setProperty('--pointer', String(Math.min(1, Math.max(-1,x))));
+		});
+	}, { passive:true });
+	document.addEventListener('pointerleave', releaseTitle);
+	document.addEventListener('astro:before-swap', releaseTitle);
+	finePointer.addEventListener('change', releaseTitle);
 
 	// Reading-progress beam: fill the top hairline in proportion to how far the
 	// page has been scrolled. Only present on long-form pages (blog posts).
@@ -255,84 +256,6 @@ const ogImageURL = new URL(image, Astro.site);
 	}
 	document.addEventListener('astro:page-load', initSpotlight);
 	initSpotlight();
-
-	// Tag-chip bloom: hovering any [data-bloom] element fires ONE small
-	// like-burst (a ring that expands and fades + a few particles) from its
-	// center. Delegated at the document level so it survives view transitions
-	// and covers every tag pill across the site with no per-page wiring.
-	// Debounced per element; disabled under reduced motion / on coarse pointers.
-	function initTagBloom() {
-		if ((window as any).__tagBloomInit) return;
-		(window as any).__tagBloomInit = true;
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		if (matchMedia('(pointer: coarse)').matches) return;
-
-		const bloom = (el: HTMLElement) => {
-			const now = performance.now();
-			const last = Number(el.dataset.bloomAt || 0);
-			if (now - last < 450) return; // debounce rapid re-enters
-			el.dataset.bloomAt = String(now);
-			const r = el.getBoundingClientRect();
-			const cx = r.left + r.width / 2;
-			const cy = r.top + r.height / 2;
-			const c = document.createElement('canvas');
-			const S = 120;
-			const dpr = Math.min(window.devicePixelRatio || 1, 2);
-			c.width = S * dpr;
-			c.height = S * dpr;
-			c.style.cssText = `position:fixed;left:${cx - S / 2}px;top:${cy - S / 2}px;width:${S}px;height:${S}px;pointer-events:none;z-index:60;`;
-			document.body.appendChild(c);
-			const ctx = c.getContext('2d');
-			if (!ctx) return c.remove();
-			ctx.scale(dpr, dpr);
-			const n = 7;
-			const parts = Array.from({ length: n }, (_, i) => {
-				const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
-				const sp = 22 + Math.random() * 14;
-				return { a, sp };
-			});
-			const t0 = now;
-			const DUR = 480;
-			const tick = (t: number) => {
-				const p = Math.min(1, (t - t0) / DUR);
-				ctx.clearRect(0, 0, S, S);
-				const mid = S / 2;
-				// ring
-				const rr = 6 + p * 34;
-				ctx.beginPath();
-				ctx.arc(mid, mid, rr, 0, Math.PI * 2);
-				ctx.strokeStyle = `rgba(96,165,250,${(1 - p) * 0.7})`;
-				ctx.lineWidth = 2 * (1 - p) + 0.5;
-				ctx.stroke();
-				// particles
-				const ease = 1 - Math.pow(1 - p, 3);
-				for (const pt of parts) {
-					const d = pt.sp * ease;
-					const x = mid + Math.cos(pt.a) * d;
-					const y = mid + Math.sin(pt.a) * d;
-					ctx.beginPath();
-					ctx.arc(x, y, 2.4 * (1 - p) + 0.6, 0, Math.PI * 2);
-					ctx.fillStyle = `rgba(96,165,250,${1 - p})`;
-					ctx.fill();
-				}
-				if (p < 1) requestAnimationFrame(tick);
-				else c.remove();
-			};
-			requestAnimationFrame(tick);
-		};
-
-		document.addEventListener(
-			'pointerover',
-			(e) => {
-				const t = e.target as HTMLElement | null;
-				const chip = t?.closest<HTMLElement>('[data-bloom]');
-				if (chip) bloom(chip);
-			},
-			{ passive: true }
-		);
-	}
-	document.addEventListener('astro:page-load', initTagBloom);
-	initTagBloom();
 
 	// Code-generated post heroes. Each motif is a small canvas "visual verb"
 	// that enacts the post's title. initPostHero dispatches to the renderer named
@@ -1045,152 +968,4 @@ const ogImageURL = new URL(image, Astro.site);
 	}
 	document.addEventListener('astro:page-load', initCardFx);
 	initCardFx();
-</script>
-
-<script>
-	// Nav gather: on a link click, a scatter of particles converges on the tap
-	// point while the next page is fetched, then releases as the new page settles
-	// — a light "collecting" flourish over Astro's own page swap, instead of a
-	// full-screen cover. Disabled under reduced motion (CSS hides the canvas).
-	function initNavGather() {
-		const canvas = document.getElementById('nav-particles') as HTMLCanvasElement | null;
-		if (!canvas) return;
-		if ((window as any).__navGatherInit) return;
-		(window as any).__navGatherInit = true;
-		if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-		const ctx = canvas.getContext('2d');
-		if (!ctx) return;
-
-		const lowTier =
-			matchMedia('(pointer: coarse)').matches || (navigator.hardwareConcurrency || 8) <= 4;
-		const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-		let vw = 0,
-			vh = 0;
-		const size = () => {
-			vw = window.innerWidth;
-			vh = window.innerHeight;
-			canvas.width = Math.round(vw * dpr);
-			canvas.height = Math.round(vh * dpr);
-			ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-		};
-		size();
-		window.addEventListener('resize', size);
-
-		// Where the visitor last pressed — the point everything gathers to.
-		let gx = vw / 2,
-			gy = vh / 2;
-		window.addEventListener(
-			'pointerdown',
-			(e) => {
-				gx = e.clientX;
-				gy = e.clientY;
-			},
-			{ passive: true }
-		);
-
-		const N = lowTier ? 40 : 84;
-		const px = new Float32Array(N);
-		const py = new Float32Array(N);
-		const alpha = new Float32Array(N);
-		const spd = new Float32Array(N);
-		let raf = 0;
-		let running = false;
-		let phase: 'gather' | 'release' = 'gather';
-		let startT = 0;
-		let releaseT = 0;
-		let active = false;
-
-		function spawn() {
-			for (let i = 0; i < N; i++) {
-				// seeded on a loose ring around the point so they visibly travel in
-				const a = Math.random() * Math.PI * 2;
-				const d = (0.4 + Math.random() * 0.8) * Math.max(vw, vh) * 0.5;
-				px[i] = gx + Math.cos(a) * d;
-				py[i] = gy + Math.sin(a) * d;
-				alpha[i] = 0.45 + Math.random() * 0.55;
-				spd[i] = 0.09 + Math.random() * 0.13;
-			}
-		}
-
-		function stop() {
-			running = false;
-			if (raf) cancelAnimationFrame(raf);
-			raf = 0;
-			ctx!.clearRect(0, 0, vw, vh);
-			canvas!.style.opacity = '0';
-		}
-
-		function frame(now: number) {
-			raf = 0;
-			ctx!.clearRect(0, 0, vw, vh);
-			const releasing = phase === 'release';
-			const fade = releasing ? Math.max(0, 1 - (now - releaseT) / 360) : 1;
-			// a soft cobalt glow blooms at the gather point as they collect
-			const glowT = Math.min(1, (now - startT) / 480) * fade;
-			if (glowT > 0) {
-				const gr = 54 + 46 * glowT;
-				const g = ctx!.createRadialGradient(gx, gy, 0, gx, gy, gr);
-				g.addColorStop(0, `rgba(96,165,250,${(0.26 * glowT).toFixed(3)})`);
-				g.addColorStop(1, 'rgba(96,165,250,0)');
-				ctx!.fillStyle = g;
-				ctx!.beginPath();
-				ctx!.arc(gx, gy, gr, 0, Math.PI * 2);
-				ctx!.fill();
-			}
-			for (let i = 0; i < N; i++) {
-				px[i] += (gx - px[i]) * spd[i];
-				py[i] += (gy - py[i]) * spd[i];
-				ctx!.globalAlpha = alpha[i] * fade;
-				ctx!.fillStyle = i % 4 === 0 ? 'rgb(96,165,250)' : 'rgb(235,235,235)';
-				ctx!.beginPath();
-				ctx!.arc(px[i], py[i], 1.7, 0, Math.PI * 2);
-				ctx!.fill();
-			}
-			ctx!.globalAlpha = 1;
-			if (releasing) {
-				canvas!.style.opacity = String(fade);
-				if (fade <= 0) {
-					stop();
-					return;
-				}
-			}
-			raf = requestAnimationFrame(frame);
-		}
-
-		function start() {
-			if (running) return;
-			running = true;
-			startT = performance.now();
-			canvas!.style.opacity = '1';
-			raf = requestAnimationFrame(frame);
-		}
-
-		// Every navigation must show the same flourish regardless of how fast the
-		// next page resolves: a prefetched page can load in under 100ms, which
-		// without this floor would gather-and-release before the eye caught it.
-		// So we hold the gather for at least MIN_GATHER before releasing.
-		const MIN_GATHER = 520;
-
-		document.addEventListener('astro:before-preparation', () => {
-			size();
-			spawn();
-			phase = 'gather';
-			active = true;
-			start();
-		});
-		document.addEventListener('astro:page-load', () => {
-			if (!active) return;
-			active = false;
-			const release = () => {
-				phase = 'release';
-				releaseT = performance.now();
-				if (!running) start();
-			};
-			const elapsed = performance.now() - startT;
-			if (elapsed < MIN_GATHER) window.setTimeout(release, MIN_GATHER - elapsed);
-			else release();
-		});
-	}
-	document.addEventListener('astro:page-load', initNavGather);
-	initNavGather();
 </script>

@@ -1,6 +1,6 @@
 ---
 title: I Made Claude and Codex Work Together on a Film
-description: I got tired of being the middleman between two AI agents.
+description: How a garden scene in Moon Heist taught me what to put in a brief, what to automate and when to take over.
 date: 2026-12-09
 tags: [claude, codex, workflow, remotion]
 related: [steal-the-moon]
@@ -14,7 +14,7 @@ Claude Code would write an image brief. I’d paste it into Codex, wait for the 
 
 On 17 November I asked, “can i build a direct connection with codex and let it instruct you in my system to make images”. What we ended up doing was having Claude call Codex directly.
 
-<div class="jf-slot" data-fig="middleman"></div>
+<div class="jf-slot" id="brief" data-fig="brief"></div>
 
 ## Who did what
 
@@ -51,7 +51,7 @@ By 5 December I was saying, “start building, use codex to do half the work”.
 
 <div class="jf-slot" data-fig="jobs"></div>
 
-## 05:13
+## When the build stopped at 05:13
 
 On 6 December, Codex hit its usage limit during the V5 build. Four scene jobs stopped without a report. There was code on disk for most of the eleven scenes. It still typechecked. Claude picked up from there and finished the build alone.
 

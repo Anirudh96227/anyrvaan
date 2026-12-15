@@ -5,10 +5,13 @@
 // to lose; a letter drops through the slot into the courier's tray and he nods.
 // Unknown ids render nothing, so a new entry simply shows as a text row.
 
+import jump from '../assets/moon-heist/jump.webp';
+
 interface Props {
+	leap?: boolean;
 	id: string;
 }
-const { id } = Astro.props;
+const { id, leap = false } = Astro.props;
 
 // Steal the Moon: the same wall and placement as the live piece (StealTheMoon.tsx v2). The plate is
 // 1920 x 1081, so the card uses that shape rather than 16:9 to keep every fraction exact.
@@ -36,8 +39,17 @@ const toStyle = (o: Record<string, string>) =>
 		<div class="ec ec-moon" aria-hidden="true">
 			<img class="ec-moon__garden" src="/lab/steal-the-moon/v2/plate.webp" alt="" loading="lazy" decoding="async" />
 			<div class="ec-moon__glow" style={`left:${MOON.x}%;top:${MOON.y}%`} />
-			<img class="ec-moon__man ec-moon__man--watch" src="/lab/steal-the-moon/v2/look-a.webp" alt="" loading="lazy" style={toStyle(place('look'))} />
-			<img class="ec-moon__man ec-moon__man--look" src="/lab/steal-the-moon/v2/point.webp" alt="" loading="lazy" style={toStyle(place('point'))} />
+			{leap ? (
+				<>
+					<div class="landing"></div>
+					<img class="jumper" src={jump.src} loading="lazy" alt="" />
+				</>
+			) : (
+				<>
+					<img class="ec-moon__man ec-moon__man--watch" src="/lab/steal-the-moon/v2/look-a.webp" alt="" loading="lazy" style={toStyle(place('look'))} />
+					<img class="ec-moon__man ec-moon__man--look" src="/lab/steal-the-moon/v2/point.webp" alt="" loading="lazy" style={toStyle(place('point'))} />
+				</>
+			)}
 		</div>
 	)
 }
@@ -75,6 +87,9 @@ const toStyle = (o: Record<string, string>) =>
 	}
 
 	/* ---- Steal the Moon ---- */
+	.jumper, .landing {position:absolute;transition:opacity .48s ease}
+	.jumper {left:15%;height:52%;bottom:19%;width:auto;filter:drop-shadow(2px 4px 5px #180c094a)}
+	.landing {width:26%;height:4%;left:17%;bottom:7%;background:radial-gradient(ellipse,#0c0705ad,transparent 70%)}
 	.ec-moon__garden {
 		position: absolute;
 		inset: 0;

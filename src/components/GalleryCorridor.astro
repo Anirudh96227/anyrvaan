@@ -1,0 +1,355 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { secondsPerFrame } from '../data/heroFilms';
+
+interface Props { films: CollectionEntry<'work'>[] }
+const { films } = Astro.props;
+const walls = [0, 1].map(side => films.filter((_, i) => i % 2 === side));
+---
+
+<gallery-corridor aria-hidden="true">
+	<div class="camera">
+		<div class="room">
+			<div class="surface ceiling"></div>
+			<div class="surface floor"></div>
+			{walls.map((wall, side) => (
+				<div class:list={['wall', side ? 'right' : 'left']}
+					style={`--count:${wall.length}; --duration:${wall.length * secondsPerFrame}s`}>
+					{wall.map(({data: {coverVideo}}, i) => (
+						<div class="frame" style={`--delay:${-secondsPerFrame * ((wall.length * 2 - 2 - i) % wall.length)}s`}>
+							<video muted loop playsinline preload="none" poster={`${coverVideo}.jpg`} disablepictureinpicture>
+								<source src={`${coverVideo}.mp4`} type="video/mp4" />
+								<source src={`${coverVideo}.webm`} type="video/webm" />
+							</video>
+						</div>
+					))}
+					<div class="reflection"></div>
+					<div class="light"></div>
+				</div>
+			))}
+		</div>
+	</div>
+</gallery-corridor>
+
+<style>
+	gallery-corridor {
+		--u: 1vw;
+		--pan: 0;
+		--lift: 0;
+		--travel: 0;
+		position: absolute;
+		inset: 0 0 auto;
+		height: 100svh;
+		overflow: hidden;
+		pointer-events: none;
+		background: #020203;
+		mask-image: linear-gradient(transparent, black 18%, black 78%, transparent);
+	}
+	gallery-corridor[hidden], gallery-corridor:not(:defined) { display: none; }
+	.camera {
+		position: absolute;
+		inset: 0;
+		perspective: calc(78 * var(--u));
+	}
+	.room {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		transform-style: preserve-3d;
+		transform: translate3d(calc(-2.4 * var(--pan) * var(--u)), 0, calc(var(--travel) * 15 * var(--u)));
+		transition: transform .85s cubic-bezier(.19, 1, .22, 1);
+	}
+	.wall, .surface {
+		position: absolute;
+		box-sizing: border-box;
+	}
+	.wall {
+		width: calc(172 * var(--u));
+		overflow: hidden;
+		height: calc(60 * var(--u));
+		top: calc(-30 * var(--u));
+		transform-origin: left center;
+		transform: translate3d(calc(var(--side) * 46 * var(--u)), 0, calc(32 * var(--u))) rotateY(90deg);
+		background: linear-gradient(90deg, #09090b, #060608 30%, #020203 90%);
+		border-block: 1px solid #121215;
+	}
+	.left { --side: -1; }
+	.right { --side: 1; }
+	.frame {
+		position: absolute;
+		top: 50%;
+		left: calc((32 + var(--side) * 6) * var(--u));
+		width: calc(54 * var(--u));
+		aspect-ratio: 16/9;
+		overflow: hidden;
+		border-radius: calc(1.35 * var(--u));
+		transform: translateY(-50%) scaleX(calc(-1 * var(--side)));
+		background: #070708;
+		box-shadow: 0 0 0 .4vw #020203, 0 1.2vw 2vw #000c;
+	}
+	/* A bevel catches the light on opposing corners. Keep the image clear. */
+	.frame::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		box-shadow: inset 0 0 0 .09vw #ffffff30, inset 0 0 .45vw #fff2;
+		background:
+			radial-gradient(ellipse 30% 9% at 10% 0, #d5f2ff66, transparent 80%),
+			radial-gradient(ellipse 26% 8% at 90% 100%, #ffdfbf55, transparent 80%);
+	}
+	:global([data-gallery-toggle]) {
+		width: 3.25rem;
+		height: 3.25rem;
+		color: #f6f8ff;
+		background:
+			radial-gradient(ellipse at 30% 0, #ecf8ff40, transparent 46%),
+			linear-gradient(145deg, #9ec2ff20, #ffffff05 63%, #f7ddb927);
+		backdrop-filter: blur(12px);
+		box-shadow: inset 1px 1px 1px #ebf8ff9c, inset -1px -1px 1px #ffd9b87a, inset 0 0 7px #b4d4ff22;
+		transition: box-shadow .3s;
+	}
+	:global([data-gallery-toggle]:hover) {
+		box-shadow: inset 1px 1px 2px white, inset -1px -1px 2px #ffd9b8, 0 0 24px #bad2ff30;
+	}
+	.frame video {
+		filter: saturate(1.22) brightness(1.1);
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+	}
+	/* A single strip of reflected light travels in the wall’s own perspective. */
+	.reflection {
+		position: absolute;
+		top: 50%;
+		left: 0;
+		width: calc(38 * var(--u));
+		height: calc(54 * 9 / 16 * var(--u));
+		opacity: 0;
+		background: linear-gradient(108deg,
+			transparent 16%, #ffd8ad10 33%, #fff6da50 43%, #fff9e482 44%,
+			#e9faff36 45%, #c2e9ff16 56%, transparent 75%);
+	}
+	.reflection::before, .reflection::after {
+		content: '';
+		position: absolute;
+		width: 68%;
+		height: max(1px, .12vw);
+		background: linear-gradient(90deg, transparent, #fff0ce, #c6ebff99, transparent);
+		filter: drop-shadow(0 0 .38vw #d3eeff);
+	}
+	.reflection::before { top: 0; left: 23%; }
+	.reflection::after { bottom: 0; left: -3%; }
+	.light {
+		position: absolute;
+		inset: 0;
+		background:
+			linear-gradient(90deg, transparent 40%, #02020330 64%, #020203 100%);
+	}
+	.wall::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: #050507;
+		opacity: calc(.08 - var(--side) * var(--pan) * .17);
+		transition: opacity .65s ease-out;
+	}
+	.wall::before {
+		content: '';
+		position: absolute;
+		width: calc(132 * var(--u));
+		height: 130%;
+		left: calc(-14 * var(--u));
+		top: -15%;
+		background: radial-gradient(ellipse, #d5d9ff0d, transparent 69%);
+		transform: translateY(calc(var(--lift) * 24%));
+		transition: transform .7s ease-out;
+	}
+	.surface {
+		left: calc(-46 * var(--u));
+		width: calc(92 * var(--u));
+		height: calc(340 * var(--u));
+		transform-origin: center top;
+		transform: translate3d(0, calc(var(--level) * 30 * var(--u)), calc(32 * var(--u))) rotateX(-90deg);
+		background:
+			radial-gradient(ellipse 42% 28% at 0 12%, #29171c3a, transparent),
+			radial-gradient(ellipse 42% 28% at 100% 12%, #0e1b273a, transparent), #020203;
+	}
+	.floor { --level: 1; }
+	.ceiling { --level: -1; opacity: .42; }
+	/* Let the hallway disappear into darkness behind the centred copy. */
+	gallery-corridor::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		--clear: clamp(16%, 15rem, 35%);
+		background: linear-gradient(90deg, transparent max(4%, 37% - var(--clear)),
+			#020203fa calc(50% - var(--clear)) calc(50% + var(--clear)),
+			transparent min(96%, 63% + var(--clear)));
+	}
+	@media (max-aspect-ratio: 6/5) {
+		gallery-corridor { --u: 1.24vw; }
+		gallery-corridor::after {
+			background: radial-gradient(ellipse 68% 46%, #020203 30%, #020203d9 51%, #02020355 80%, transparent);
+		}
+	}
+	@media (max-aspect-ratio: 3/4) {
+		gallery-corridor {
+			--u: 1.15vw;
+			mask-image: linear-gradient(transparent, black 12%, black 24%, transparent 38%);
+		}
+		.camera { perspective-origin: 50% 21%; }
+		.room { top: 21%; }
+		gallery-corridor::after {
+			background: linear-gradient(90deg, transparent, #02020366 34%, #020203 50%, #02020366 66%, transparent);
+		}
+	}
+	/* Offset each frame around its own
+	   wall's cycle. The wrap happens beyond the two clipped ends, so neither
+	   wall ever has to jump back to its opening shot. */
+	.frame { animation: walk var(--duration) linear var(--delay) infinite; }
+	[data-paused] .frame, [data-away] .frame { animation-play-state: paused; }
+	@keyframes walk {
+		from { translate: calc((var(--count) - 2) * 68 * var(--u)); }
+		to { translate: calc(-136 * var(--u)); }
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.frame { animation-play-state: paused; }
+		.room, .wall::after, .wall::before { transition: none; }
+	}
+</style>
+
+<script>
+	class GalleryCorridor extends HTMLElement {
+		private events?: AbortController;
+
+		connectedCallback() {
+			this.events = new AbortController();
+			const options = { signal: this.events.signal, passive: true };
+			const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+			const toggle = document.querySelector<HTMLButtonElement>('[data-gallery-toggle]');
+			// The gallery owns these loops so its pause button and the motion
+			// preference always take precedence over viewport autoplay.
+			const hero = document.getElementById('hero');
+			if (!hero) return;
+			const mobile = hero.querySelectorAll<HTMLVideoElement>('mobile-films video');
+			const videos = [...this.querySelectorAll('video'), ...mobile];
+			const visible = new Set<HTMLVideoElement>();
+			const syncPlayback = () => {
+				const enabled = motion.matches && !document.hidden && !this.matches('[data-paused], [data-away]');
+				for (const video of videos) {
+					if (!enabled || !visible.has(video)) {
+						video.pause();
+					} else if (video.paused) {
+						video.muted = true;
+						video.play().catch(() => {}); // Keep the poster when autoplay is blocked.
+					}
+				}
+			};
+			// Test in wall coordinates. Behind the camera a projected frame
+			// can have a huge viewport bounding box despite being invisible.
+			const observers = Array.from(this.querySelectorAll('.wall'), wall => {
+				const observer = new IntersectionObserver(entries => {
+					for (const entry of entries) {
+						const video = entry.target as HTMLVideoElement;
+						if (entry.isIntersecting) visible.add(video);
+						else visible.delete(video);
+					}
+					syncPlayback();
+				}, { root: wall, rootMargin: '0px -24% 0px -10%' });
+				wall.querySelectorAll('video').forEach(video => observer.observe(video));
+				return observer;
+			});
+			// The phone strips move in screen space, unlike the desktop walls.
+			const screen = new IntersectionObserver(entries => {
+				for (const entry of entries) {
+					const video = entry.target as HTMLVideoElement;
+					if (entry.isIntersecting) {
+						if (!video.poster) video.poster = video.dataset.poster!;
+						visible.add(video);
+					} else visible.delete(video);
+				}
+				syncPlayback();
+			});
+			mobile.forEach(video => screen.observe(video));
+			const viewport = new IntersectionObserver(([entry]) => {
+				this.toggleAttribute('data-away', entry.intersectionRatio < 0.1);
+				hero.toggleAttribute('data-away', entry.intersectionRatio < 0.1);
+				syncPlayback();
+			}, { threshold: 0.1 });
+			viewport.observe(hero);
+			document.addEventListener('visibilitychange', syncPlayback, options);
+			options.signal.addEventListener('abort', () => {
+				viewport.disconnect();
+				screen.disconnect();
+				observers.forEach(observer => observer.disconnect());
+				videos.forEach(video => video.pause());
+			}, { once: true });
+			const reflections = this.querySelectorAll<HTMLElement>('.reflection');
+			const stopReflections = () => {
+				reflections.forEach(strip => strip.getAnimations().forEach(animation => animation.cancel()));
+			};
+			hero.addEventListener('click', event => {
+				if (!motion.matches || !this.offsetWidth || this.matches('[data-paused], [data-away]') || !event.detail) return;
+				if (event.target instanceof Element && event.target.closest('a, button')) return;
+				if (document.getSelection()?.isCollapsed === false) return;
+				const x = event.clientX / innerWidth;
+				stopReflections();
+				reflections.forEach((strip, side) => {
+					// Tap near the centre and the two walls catch the same light.
+					if (side === 0 ? x > .61 : x < .39) return;
+					strip.animate([
+						{ transform: 'translate(0, -50%)', opacity: 0 },
+						{ opacity: .94, offset: .19 },
+						{ transform: 'translate(385%, -50%)', opacity: 0 },
+					], { duration: 920, easing: 'cubic-bezier(.26,.48,.4,1)' });
+				});
+			}, options);
+			options.signal.addEventListener('abort', stopReflections, { once: true });
+			const updateControl = () => {
+				if (!motion.matches) stopReflections();
+				syncPlayback();
+				if (toggle) toggle.hidden = !motion.matches;
+			};
+			updateControl();
+			toggle?.addEventListener('click', () => {
+				const paused = this.toggleAttribute('data-paused');
+				hero.toggleAttribute('data-paused', paused);
+				if (paused) stopReflections();
+				syncPlayback();
+				toggle.setAttribute('aria-label', paused ? 'Resume gallery' : 'Pause gallery');
+				toggle.querySelector('path')?.setAttribute('d', paused ? 'M2 1L13 7 2 13Z' : 'M3 1h2.5v12H3z M8.5 1H11v12H8.5z');
+			}, options);
+			const reset = () => {
+				this.style.removeProperty('--pan');
+				this.style.removeProperty('--lift');
+			};
+			const cue = document.querySelector<HTMLElement>('#hero .scroll-cue');
+			const scroll = () => {
+				if (cue) {
+					const opacity = Math.max(0, 1 - scrollY / 280);
+					cue.style.opacity = String(opacity);
+					cue.style.pointerEvents = opacity < .05 ? 'none' : '';
+				}
+				const progress = Math.min(1, Math.max(0, scrollY / innerHeight));
+				this.style.setProperty('--travel', motion.matches ? String(progress) : '0');
+			};
+			window.addEventListener('pointermove', event => {
+				if (!motion.matches || event.pointerType === 'touch' || scrollY > innerHeight || this.hasAttribute('data-paused')) return;
+				this.style.setProperty('--pan', String(2 * event.clientX / innerWidth - 1));
+				this.style.setProperty('--lift', String(2 * event.clientY / innerHeight - 1));
+			}, options);
+			document.documentElement.addEventListener('pointerleave', reset, options);
+			window.addEventListener('scroll', scroll, options);
+			motion.addEventListener('change', () => { updateControl(); reset(); scroll(); }, options);
+			scroll();
+		}
+
+		disconnectedCallback() {
+			this.events?.abort();
+		}
+	}
+
+	if (!customElements.get('gallery-corridor')) customElements.define('gallery-corridor', GalleryCorridor);
+</script>

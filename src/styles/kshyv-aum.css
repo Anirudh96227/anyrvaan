@@ -123,6 +123,8 @@ kshyv-aum-page { display: block; }
 		rgb(4 5 7 / 20%) 74%, rgb(4 5 7 / 0%) 88%);
 }
 .music-title {
+	--halo: 183 138 255;
+	color: var(--lavender);
 	display: grid;
 	justify-items: center;
 	text-align: center;
@@ -136,6 +138,10 @@ kshyv-aum-page { display: block; }
 	text-shadow: 0 2px 30px rgb(10 10 10 / 55%);
 }
 .music-heading-part { white-space: nowrap; }
+@media (prefers-reduced-motion: no-preference) {
+	.music-title[data-lit] { animation: title-breathe 5.8s ease-in-out infinite; }
+	[data-motion-paused] .music-title, [data-hero-out] .music-title { animation-play-state: paused; }
+}
 .music-heading-second { display: flex; align-items: baseline; gap: .16em; }
 [data-animated] .music-letter {
 	animation: music-letter-in .32s ease-out backwards;
@@ -144,7 +150,7 @@ kshyv-aum-page { display: block; }
 [data-first-intro] { --headline-wait: 790ms; }
 @keyframes music-letter-in {
 	from { color: rgb(115 115 115 / 20%); text-shadow: 0 0 .16em #a3a3a3; }
-	to { color: var(--music-ink); text-shadow: inherit; }
+	to { color: var(--lavender); text-shadow: inherit; }
 }
 .music-phrase { display: flex; align-items: baseline; white-space: nowrap; }
 .music-paren { font-weight: 300; }
@@ -221,7 +227,7 @@ kshyv-aum-page { display: block; }
 [data-grid-pending] .music-library { pointer-events: none; }
 .music-library-inner { max-width: 88rem; margin-inline: auto; }
 .music-library-header { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--music-rule); }
-.music-kicker { margin-bottom: 1.25rem; color: #a3a3a3; font-size: .875rem; line-height: 1.5; }
+.music-kicker { margin-block: .75rem 1.25rem; color: #a3a3a3; font-size: .875rem; line-height: 1.5; }
 .music-library h2 { font-size: clamp(1.75rem, 2.8vw, 2.75rem); font-weight: 400; line-height: 1.1; letter-spacing: -.035em; }
 .music-library-note { max-width: 42ch; margin-top: 1.25rem; color: #a3a3a3; font-size: 1.0625rem; line-height: 1.6; }
 .music-filters { display: inline-flex; flex: none; width: fit-content; padding: .2rem; border: 1px solid var(--music-rule); border-radius: 2rem; gap: .15rem; }
@@ -254,8 +260,8 @@ kshyv-aum-page { display: block; }
 	.music-direct { opacity: 0; pointer-events: none; }
 	.music-cover:hover .music-direct, .music-cover:focus-within .music-direct { opacity: 1; pointer-events: auto; }
 }
-.music-song-meta { color: #a3a3a3; margin-top: 1rem; font-size: .875rem; line-height: 1.5; }
-.music-song h3 { margin-top: .5rem; font-size: clamp(1.125rem, 1.4vw, 1.375rem); line-height: 1.25; font-weight: 400; letter-spacing: -.025em; overflow-wrap: anywhere; }
+.music-song-meta { color: #bcbac7; margin-top: .5rem; font-size: .875rem; line-height: 1.5; }
+.music-song h3 { margin-top: 1rem; font-size: clamp(1.125rem, 1.4vw, 1.375rem); line-height: 1.25; font-weight: 400; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .music-song-subtitle { margin-top: .6rem; color: #a3a3a3; font-size: .875rem; line-height: 1.5; }
 .music-channel-links { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; margin-top: 3.5rem; padding-top: 1.5rem; border-top: 1px solid var(--music-rule); }
 .music-channel-links a { font-size: 1rem; line-height: 1.5; color: #d4d4d4; text-decoration: underline; text-underline-offset: .35em; text-decoration-color: #525252; }

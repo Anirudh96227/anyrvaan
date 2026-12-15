@@ -1,7 +1,7 @@
 ---
 title: Little Courier
 summary: Everything copied drops into a small wooden tray as a letter, ready to copy again. A felt courier minds the tray, or hides and keeps saving.
-status: live
+status: building
 inProgress: true
 version: '0.2'
 published: 2026-12-09

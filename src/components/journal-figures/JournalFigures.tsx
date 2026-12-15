@@ -42,125 +42,56 @@ function Card({ label, caption, children }: { label: string; caption: string; ch
 	);
 }
 
-function Middleman({ visible, reduced }: Playback) {
-	const [trips, setTrips] = useState(0);
-	const [copied, setCopied] = useState(false);
-	const [skipped, setSkipped] = useState(false);
-	const [connected, setConnected] = useState(reduced);
-	const [step, setStep] = useState(reduced ? poses.length * 2 : 0);
-	const canConnect = skipped || trips === 3;
-	const filled = connected ? Math.floor(step / 2) : trips;
-	const complete = connected && filled === poses.length;
-	const current = Math.min(filled, poses.length - 1);
-	const pose = poses[current];
-	const delivered = connected && (step % 2 === 1 || complete);
-	const folders = ['poses', 'garden/poses', 'moon-heist/shot-tests/garden/poses'];
-	const path = connected ? `garden/poses/${pose}.webp` : `${folders[Math.min(trips, 2)]}/${pose}.webp`;
-	const action = useRef<HTMLButtonElement>(null);
-	const restoreFocus = useRef(false);
+const shots = [
+	{ pose: 'watch', label: 'Wait', direction: 'Stand still in profile, watching the garden.' },
+	{ pose: 'look-up', label: 'Look up', direction: 'Lift the chin and look towards the moon. Keep the shoulders relaxed.' },
+	{ pose: 'rise-reach', label: 'Reach', direction: 'Reach towards the moon with one arm. Keep both feet on the ground.' },
+] as const;
 
-	useEffect(() => {
-		if (!visible || !connected || complete || reduced) return;
-		const timer = window.setTimeout(() => setStep(step + 1), 270);
-		return () => window.clearTimeout(timer);
-	}, [visible, connected, complete, reduced, step]);
-
-	useEffect(() => {
-		if (reduced && connected) setStep(poses.length * 2);
-	}, [reduced, connected]);
-
-	useEffect(() => {
-		if (action.current && restoreFocus.current) {
-			if (document.activeElement === document.body || document.activeElement?.matches('.jf-card button:disabled')) {
-				action.current.focus({ preventScroll: true });
-			}
-			restoreFocus.current = false;
-		}
-	}, [copied, canConnect, connected, complete]);
-
-	function reset() {
-		restoreFocus.current = true;
-		setConnected(false);
-		setStep(0);
-		setTrips(0);
-		setCopied(false);
-		setSkipped(false);
-	}
-
-	function connect() {
-		restoreFocus.current = true;
-		setStep(reduced ? poses.length * 2 : 0);
-		setCopied(false);
-		setConnected(true);
-	}
+function ShotBrief() {
+	const [index, setIndex] = useState(2);
+	const [scene, setScene] = useState('garden');
+	const [feedback, setFeedback] = useState('');
+	const shot = shots[index];
+	const path = (scene.trim().toLowerCase().replace(/[^a-z0-9_-]+/g, '-').slice(0, 36) || 'scene') + '/poses/' + shot.pose + '.png';
+	const brief = [
+		'Make one transparent PNG using the supplied character reference.',
+		shot.direction,
+		'Match the reference costume, camera angle and lighting. Leave the background empty.',
+		'Keep the full figure in frame, including fingertips and shoes.',
+		'Save only ' + path + '.',
+		'Check transparency and foot placement against the previous pose. Report the path and any mismatch.',
+	].join('\n');
 
 	return (
-		<Card label="Passing an image from Codex to Claude" caption="Try carrying the path by hand, then let Claude send the brief directly.">
-			<div className="jf-pair">
-				<div className="jf-pane">
-					<div className="jf-label jf-codex">Codex</div>
-					<div className="jf-file">
-						<img src={poseSrc(pose)} alt="" />
-						<span>{path}{delivered && <span className="jf-check" aria-label="File saved"> ✓</span>}</span>
-					</div>
-					{connected ? (
-						<span className="jf-note">{delivered ? 'At the destination' : 'Making the picture'}</span>
-					) : (
-						<button ref={!copied && !canConnect ? action : undefined} type="button" disabled={copied || canConnect} onClick={() => {
-							restoreFocus.current = true;
-							setCopied(true);
-						}}>
-							{copied ? 'Path copied' : 'Copy path'}
-						</button>
-					)}
+		<Card label="Build a shot brief" caption="Example brief for a single asset. Attach your own character reference before using it.">
+			<div className="jf-builder">
+				<div className="jf-builder-head">
+					<span className="jf-label">Build a shot brief</span>
+					<span className="jf-note">0{index + 1} / 03</span>
 				</div>
-				<div className="jf-pane">
-					<div className="jf-label jf-claude">Claude</div>
-					<div className="jf-inbox jf-note">
-						{connected ? (complete ? 'Files on the timeline' : 'Brief sent to Codex') : (
-							copied ? 'Path ready to paste' : 'Waiting for the path'
-						)}
-					</div>
-					{!connected && (
-						<button ref={copied && !canConnect ? action : undefined} type="button" disabled={!copied || canConnect} onClick={() => {
-							restoreFocus.current = true;
-							setCopied(false);
-							setTrips(trips + 1);
-						}}>
-							Paste
-						</button>
-					)}
+				<div className="jf-scene">
+					<img src={poseSrc(shot.pose)} alt={shot.direction} style={{ height: (poseMetrics[shot.pose].h / 11.5) + '%' }} />
 				</div>
-			</div>
-			<div className="jf-timeline" aria-label={`Remotion timeline, ${filled} of ${poses.length} frames`}>
-				<div className="jf-label">Remotion</div>
-				<div className="jf-frames" aria-hidden="true">
-					{poses.map((frame, i) => (
-						<span key={frame}>{i < filled && <img src={poseSrc(frame)} alt="" />}</span>
-					))}
+				<div className="jf-choices" role="group" aria-label="Choose the action">
+					{shots.map((s,i) => <button type="button" key={s.pose} aria-pressed={index === i}
+						onClick={() => { setIndex(i); setFeedback(''); }}>{s.label}</button>)}
 				</div>
-			</div>
-			<div className="jf-actions jf-handoff-actions">
-				<div className="jf-handoff-status" role="status">
-					<span className="jf-note">Trips by hand: {trips}</span>
-					{complete && <span className="jf-review">Review</span>}
+				<label className="jf-destination">Scene folder
+					<input value={scene} maxLength={36} onChange={e=>{setScene(e.target.value); setFeedback('');}} />
+				</label>
+				<div className="jf-brief">{brief}</div>
+				<div className="jf-copy">
+					<button type="button" onClick={async () => {
+						try {
+							await navigator.clipboard.writeText(brief);
+							setFeedback('Copied');
+						} catch {
+							setFeedback('Select the brief above to copy it.');
+						}
+					}}>Copy brief</button>
+					<span role="status">{feedback}</span>
 				</div>
-				{connected ? (
-					complete && <button ref={action} type="button" onClick={reset}>Reset</button>
-				) : canConnect ? (
-					<button ref={action} type="button" onClick={connect}>Let them talk to each other</button>
-				) : (
-					<button type="button" className="jf-quiet" onClick={() => {
-						restoreFocus.current = true;
-						setCopied(false);
-						setSkipped(true);
-					}}>Skip</button>
-				)}
-			</div>
-			<div className="jf-sigh jf-note">
-				{connected ? (complete ? 'Your seat is at the end of the timeline.' : 'Claude → Codex → Remotion') : (
-					['Copy the path, then paste it.', 'Back for the next path.', 'That path is getting longer.', 'There must be an easier way.'][trips]
-				)}
 			</div>
 		</Card>
 	);
@@ -333,16 +264,17 @@ const plateShifts = [
 
 function Plate({ visible, reduced }: Playback) {
 	const [painted, setPainted] = useState(false);
+	const [paused, setPaused] = useState(false);
 	const [index, setIndex] = useState(0);
 	const pose = poses[index];
 	const shift = index % plateShifts.length;
 	const nextPose = () => setIndex((current) => (current + 1) % poses.length);
 
 	useEffect(() => {
-		if (!visible || reduced) return;
+		if (!visible || reduced || paused) return;
 		const timer = window.setTimeout(() => setIndex((current) => (current + 1) % poses.length), 1250);
 		return () => window.clearTimeout(timer);
-	}, [visible, reduced, index]);
+	}, [visible, reduced, index, paused]);
 
 	return (
 		<Card label="Two ways to animate the garden" caption="By V5 there were 387 cut-outs.">
@@ -363,14 +295,15 @@ function Plate({ visible, reduced }: Playback) {
 					<button type="button" aria-pressed={painted} onClick={() => setPainted(true)}>Painted in every time</button>
 					<button type="button" aria-pressed={!painted} onClick={() => setPainted(false)}>One plate, cut-outs on top</button>
 				</div>
-				<button type="button" onClick={nextPose}>Next pose</button>
+				{!reduced && <button type="button" onClick={()=>setPaused(!paused)}>{paused ? 'Play' : 'Pause'}</button>}
+				<button type="button" onClick={()=>{setPaused(true); nextPose();}}>Next pose</button>
 			</div>
 		</Card>
 	);
 }
 
 const figures = new Map<string, ComponentType<Playback>>([
-	['middleman', Middleman], ['cast', Cast], ['jobs', Jobs], ['relay', Relay], ['plate', Plate],
+	['brief', ShotBrief], ['cast', Cast], ['jobs', Jobs], ['relay', Relay], ['plate', Plate],
 ]);
 
 export default function JournalFigures() {

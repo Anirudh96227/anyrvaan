@@ -1,78 +1,89 @@
 ---
+import StudioTagline from '../components/StudioTagline.astro';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Layout from '../layouts/Layout.astro';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
-import WipTag from '../components/WipTag.astro';
+import MoonCrossing from '../components/MoonCrossing.astro';
+import JournalArtwork from '../components/JournalArtwork.astro';
+import EntryCover from '../components/EntryCover.astro';
 import WorkCover from '../components/WorkCover.tsx';
 import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
-import { now } from '../data/now';
+import ProjectContact from '../components/ProjectContact.astro';
+import { heroFilms } from '../data/heroFilms';
+import MobileFilms from '../components/MobileFilms.astro';
+import GalleryCorridor from '../components/GalleryCorridor.astro';
 import { getLive } from '../data/sections';
 
-// V3: six picks, not thirteen. Each is finished, has a real film, and covers a
-// different side of the work: a film made in code, an AI pipeline, a long 3D
-// piece, a commercial concept, a short-film series, and the music. Order here
-// is the order on the page. Everything else is one click away on /work.
-// Each pick carries one line so a visitor knows what they're looking at.
+// Homepage order and captions. Each project links to its full case study.
 const FEATURED: Record<string, string> = {
-	'fish-cursor': 'A blinking text cursor walks off its own screen, draws a koi, and the koi swims back in.',
-	'twin-run': 'One film made twice by two different models, frame for frame, so the world holds still while the person inside it changes on a cut.',
-	eterna: 'The same conversation, restarted forever, until the camera finally refuses to go back to the beginning.',
-	niva: 'One you, scattered across a hundred places, and a heartbeat that calls every piece home.',
-	metro: 'Twenty-three rides across Delhi, each with one thing in frame that has no business being there.',
-	'kshyv-aum': 'Twenty-three devotional releases, gathered by the same standing waves that shape sound into form.',
+	'fish-cursor': 'A blinking cursor lights up a desk, walks off the screen and draws a koi. The whole room was built in code.',
+	'ideas-into-living-systems': 'A single dot becomes a visual identity, moving through type, colour and rhythm into interfaces, films and campaigns.',
+	unchosen: 'At eighteen, everyone enters the Cave to receive a Gift. Most return by morning. Aarav comes back nearly a year later.',
+	eterna: 'The same conversation keeps starting over until an AI remembers. A concept film for an imaginary memory tool.',
+	safar: 'What does a suitcase see on a trip from Pune to Ladakh? An ad for an imaginary luggage brand, told from inside the bag.',
+	'twin-run': 'Two versions of the same film, cut together so the person changes mid-stride. Compare the two originals with the final edit.',
 };
 const allWork = await getCollection('work', ({ data }) => !data.draft);
+const films = heroFilms(allWork);
 const featuredWork = Object.keys(FEATURED)
 	.map((id) => allWork.find((p) => p.id === id))
 	.filter((p) => p !== undefined);
 
-// The three V3 releases each get a homepage slot, shown only once live.
+// The Lab and Journal appear once published.
 const live = await getLive();
 const moon = live.lab.find((e) => e.id === 'steal-the-moon');
-const courier = live.tools.find((t) => t.id === 'little-courier');
 const latestPost = live.journal[0];
-
-const nowDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).format(
-	new Date(now.updated)
-);
-const email = 'anyrvaan@gmail.com';
 
 ---
 
-<Layout
-	title="Anyrvaan · Films, interactive experiences and small software"
-	description="Anyrvaan is a small studio making films, interactive experiences and small pieces of software, often by building the tools first."
->
+<Layout title="Anyrvaan · Independent creative studio for film, motion design and the web">
 	<Nav overlay />
-	<!-- Full-page particle field: one continuous world behind every section.
-	     Fixed to the viewport, sits above the body background, below all content. -->
-	<canvas id="hero-particles" aria-hidden="true"></canvas>
+	<GalleryCorridor films={films} />
 	<main class="page-shell relative z-10">
-		<!-- Hero: the "stillness" room -->
+		<!-- The mobile film strips frame the same copy as the desktop corridor. -->
 		<section
 			id="hero"
-			class="relative flex min-h-screen flex-col items-center justify-center px-6 text-center text-neutral-50"
+			class="relative flex min-h-svh flex-col items-center justify-center px-6 py-28 text-center text-neutral-50"
 		>
+			<MobileFilms films={films} edge="top" />
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark">Anyrvaan</h1>
-				<p class="hero-line hero-line--1 hero-tagline text-neutral-400">Design × Motion × Stillness</p>
+				<p class="hero-line hero-line--1 hero-tagline"><StudioTagline /></p>
+				<p class="hero-intro mt-10 max-w-lg text-balance text-body-lg text-neutral-300">
+					An independent creative studio making brand films, motion design and interactive websites.
+				</p>
+				<div class="hero-actions mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-small">
+					<a href="#work" class="py-3 transition-colors hover:text-white">
+						View work <span aria-hidden="true">&darr;</span>
+					</a>
+					<a href="#contact" class="py-3 text-neutral-300 transition-colors hover:text-white">
+						Start a project <span aria-hidden="true">&darr;</span>
+					</a>
+				</div>
 			</div>
+			<MobileFilms films={films} edge="bottom" />
 
 			<!-- Scroll cue: a thin line with a light travelling down it, inviting descent.
 			     It's a real link that scrolls to the work. -->
 			<a href="#work" class="scroll-cue" aria-label="Scroll to the work">
 				<span class="scroll-cue__line" aria-hidden="true"></span>
 			</a>
+			<button type="button" data-gallery-toggle hidden
+				class="absolute bottom-8 right-5 size-11 cursor-pointer rounded-full border border-white/15 text-neutral-400 hover:text-white sm:right-10"
+				aria-label="Pause gallery">
+				<svg aria-hidden="true" class="mx-auto" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
+					<path d="M3 1h2.5v12H3z M8.5 1H11v12H8.5z" />
+				</svg>
+			</button>
 		</section>
 
 		<!-- Selected Work: six covers, one from each side of the practice. -->
 		<section id="work" class="border-t border-white/5 px-6 py-24 sm:py-32">
 			<div class="mx-auto max-w-5xl">
-				<p class="reveal text-eyebrow uppercase text-neutral-400">Selected Work</p>
-				<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">A few finished pieces.</h2>
+				<h2 class="reveal max-w-3xl text-balance text-h2 text-neutral-100">Films &amp; motion design</h2>
 				<div class="mt-14 grid gap-x-10 gap-y-14 sm:grid-cols-2">
 					{
 						featuredWork.map((p) => (
@@ -128,144 +139,40 @@ const email = 'anyrvaan@gmail.com';
 			</div>
 		</section>
 
-		<!-- Now: what the studio is making at the moment. One small file, a real date. -->
-		<section id="now" class="border-t border-white/5 px-6 py-24 sm:py-32">
-			<div class="mx-auto max-w-5xl">
-				<div class="reveal flex flex-wrap items-baseline justify-between gap-2">
-					<p class="text-eyebrow uppercase text-neutral-400">Now</p>
-					<p class="text-small text-neutral-500">Updated {nowDate}</p>
-				</div>
-				<ul class="mt-10 flex max-w-3xl flex-col gap-6">
-					{now.items.map((item) => <li class="reveal text-body-lg text-neutral-300">{item}</li>)}
-				</ul>
-			</div>
-		</section>
-
-		{
-			moon && (
-				<section id="lab" class="border-t border-white/5 px-6 py-24 sm:py-32">
-					<div class="mx-auto max-w-5xl">
-						<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
-							<p class="text-eyebrow uppercase text-neutral-400">Interaction Lab</p>
-							{moon.data.inProgress && <WipTag />}
-						</div>
-						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{moon.data.title}</h2>
-						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{moon.data.summary}</p>
-						<p class="reveal mt-10">
-							<a
-								href={`/experiments/${moon.id}/`}
-								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-							>
-								Try it
-								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-							</a>
-						</p>
-					</div>
-				</section>
-			)
-		}
-
-		{
-			courier && (
-				<section id="tools" class="border-t border-white/5 px-6 py-24 sm:py-32">
-					<div class="mx-auto max-w-5xl">
-						<div class="reveal flex flex-wrap items-center gap-x-4 gap-y-2">
-							<p class="text-eyebrow uppercase text-neutral-400">Microtools</p>
-							{courier.data.inProgress && <WipTag />}
-						</div>
-						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{courier.data.title}</h2>
-						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{courier.data.summary}</p>
-						<p class="reveal mt-10">
-							<a
-								href={`/microtools/${courier.id}/`}
-								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-							>
-								{courier.data.download ? 'See it and download' : 'Try it'}
-								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-							</a>
-						</p>
-					</div>
-				</section>
-			)
-		}
-
-		{
-			latestPost && (
-				<section id="journal" class="border-t border-white/5 px-6 py-24 sm:py-32">
-					<div class="mx-auto max-w-5xl">
-						<p class="reveal text-eyebrow uppercase text-neutral-400">From the Journal</p>
-						<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">{latestPost.data.title}</h2>
-						<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-400">{latestPost.data.description}</p>
-						<p class="reveal mt-10">
-							<a
-								href={`/journal/${latestPost.id}/`}
-								class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-							>
-								Read it
-								<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-							</a>
-						</p>
-					</div>
-				</section>
-			)
-		}
-
-		<!-- Closing: a way to reach the studio. -->
-		<section id="contact" class="border-t border-white/5 px-6 py-24 sm:py-32">
-			<div class="mx-auto max-w-5xl">
-				<p class="reveal text-eyebrow uppercase text-neutral-400">Say hello</p>
-				<a
-					href={`mailto:${email}`}
-					class="reveal group mt-8 block w-fit text-h2 text-neutral-50 transition-colors [overflow-wrap:anywhere] hover:text-neutral-300"
-				>
-					{email}
-					<span aria-hidden="true" class="ml-2 inline-block transition-transform group-hover:translate-x-1 group-hover:-translate-y-1">&nearr;</span>
+		<section class="studio-stories" aria-label="Inside the studio">
+			{moon && (
+				<a id="lab" class="group" href={`/experiments/${moon.id}/`}>
+					<EntryCover id={moon.id} leap={latestPost?.id === 'claude-and-codex-film'} />
+					<div class="story-title"><h2>{moon.data.title}</h2><span class="story-arrow" aria-hidden="true">↗</span></div>
+					<p>{moon.data.summary}</p>
 				</a>
-				<p class="reveal mt-10">
-					<a
-						href="/about"
-						class="group inline-flex items-center gap-2 text-small text-neutral-300 transition-colors hover:text-neutral-50"
-					>
-						About
-						<span aria-hidden="true" class="transition-transform group-hover:translate-x-1">&rarr;</span>
-					</a>
-				</p>
-			</div>
+			)}
+			{latestPost && (
+				<a id="journal" href={`/journal/${latestPost.id}/`}>
+					{latestPost.id === 'claude-and-codex-film' && <JournalArtwork />}
+					<div class="story-title"><h2>{latestPost.data.title}</h2><span class="story-arrow" aria-hidden="true">↗</span></div>
+					<p>{latestPost.data.description}</p>
+				</a>
+			)}
+			{moon && latestPost?.id === 'claude-and-codex-film' && <MoonCrossing />}
 		</section>
+
+		<ProjectContact />
 	</main>
 	<Footer />
 </Layout>
 
 <style>
-	/* Decorative canvas: fills the hero, sits behind content (z-0), and is
-	   invisible to the pointer so it never blocks the nav or text selection. */
-	#hero-particles {
-		position: fixed;
-		inset: 0;
-		display: block;
-		width: 100%;
-		height: 100%;
-		z-index: 0;
-		pointer-events: none;
-	}
-
-	/* Bespoke hero wordmark — intentionally NOT part of the reusable type scale.
-	   Sized in viewport-width units so it feels monumental on every screen and
-	   fills most of the width without clipping on phones.
-	   Baseline (below) is what reduced-motion users see: a still, bright,
-	   perfectly legible wordmark. All motion + light live in the media query. */
 	.hero-wordmark {
-		/* Half the size it was. It no longer has to fill the screen to land. */
-		/* V3: smaller again, so the intro line under it carries the page. */
-		font-size: clamp(2rem, 7vw, 6rem);
+		/* Leave room for the studio introduction on shorter screens. */
+		font-size: clamp(3rem, min(14vw, 9vh), 6rem);
 		line-height: 1;
 		letter-spacing: -0.03em;
 		/* Descenders (the 'y' tail) hang below the line box; background-clip: text
 		   only paints the gradient within the box, so without this the tail gets
 		   clipped. The bottom padding extends the paint area under the descenders. */
 		padding-bottom: 0.22em;
-		font-variation-settings: "wght" 400;
-		color: #fafafa; /* neutral-50 */
+		font-variation-settings: "wght" 440;
 	}
 
 	/* Tagline sized from the wordmark. Measured in Space Grotesk: the wordmark is 4.283em wide,
@@ -276,69 +183,14 @@ const email = 'anyrvaan@gmail.com';
 	   little more, so the pair reads as one lockup at every size. Change the words and
 	   re-measure. */
 	.hero-tagline {
-		font-size: max(0.6875rem, calc(clamp(2rem, 7vw, 6rem) * 0.2768));
-		margin-top: calc(clamp(2rem, 7vw, 6rem) * 0.04);
+		font-size: max(0.6875rem, calc(clamp(3rem, min(14vw, 9vh), 6rem) * 0.2768));
+		margin-top: calc(clamp(3rem, min(14vw, 9vh), 6rem) * 0.04);
 		line-height: 1.2;
 		font-weight: 300; /* the thinnest Space Grotesk goes */
 		font-variation-settings: "wght" 300;
 		white-space: nowrap;
 	}
 
-	/* Subtle "breathing" of the variable weight axis — the surface feels alive. */
-	@keyframes wordmark-breathe {
-		0%,
-		100% {
-			font-variation-settings: "wght" 370;
-		}
-		50% {
-			font-variation-settings: "wght" 440;
-		}
-	}
-
-	/* Raking light — a single bright band travels diagonally across the glyphs,
-	   then rests off-screen. Monochrome; light revealing form, not neon.
-	   The gradient is clipped to the letter shapes via background-clip: text. */
-	@keyframes wordmark-sheen {
-		from {
-			background-position: 200% center;
-		}
-		to {
-			background-position: -200% center;
-		}
-	}
-
-	@media (prefers-reduced-motion: no-preference) {
-		.hero-wordmark {
-			/* Dim base (letters in shadow) + one bright highlight band. */
-			background: linear-gradient(
-				100deg,
-				#a3a3a3 0%,
-				#a3a3a3 38%,
-				#ffffff 50%,
-				#a3a3a3 62%,
-				#a3a3a3 100%
-			);
-			background-size: 200% auto;
-			-webkit-background-clip: text;
-			background-clip: text;
-			-webkit-text-fill-color: transparent;
-			color: transparent;
-			/* Light sweep (6s, with a rest between passes) + slow breathing (8s). */
-			animation:
-				wordmark-sheen 6s linear infinite,
-				wordmark-breathe 8s ease-in-out infinite;
-		}
-	}
-
-	/* Hero subtext — each line "arrives" by drawing its letters in from wide
-	   tracking to their natural spacing as it brightens, staggered so the
-	   second follows the first. Pure CSS, like the wordmark's own sheen: no JS,
-	   so there's no flash of visible-then-hidden. Each line settles to its OWN
-	   base tracking (0.005em), so there's no jump at the
-	   end. Baseline (below / reduced motion) is fully visible, still text — the
-	   animation only exists inside the no-preference query. As each line lands,
-	   the particle field emits one blue shockwave from its center (see
-	   initHeroPulse) — text arrives, one ripple, then back to stillness. */
 	@keyframes hero-line-settle-1 {
 		from {
 			opacity: 0;
@@ -407,575 +259,62 @@ const email = 'anyrvaan@gmail.com';
 			opacity: 0;
 		}
 	}
+
+	/* On phones the two planes frame the copy from above and below. */
+	@media (max-width: 699px), (max-width: 1000px) and (max-aspect-ratio: 3/4) {
+		:global(gallery-corridor), #hero .scroll-cue { display: none; }
+		#hero {
+			padding: 0;
+			overflow: clip;
+			background:
+				radial-gradient(ellipse 85% 50% at 50% 40%, #211c3569, transparent),
+				linear-gradient(#070709, transparent);
+		}
+		#hero > div { width: 100%; padding: clamp(.65rem, 2.3svh, 2rem) 0; }
+		#hero [data-gallery-toggle] { bottom: 1rem; right: 1rem; width: 44px; height: 44px; background-color: #07070a80; }
+		#hero .hero-wordmark {
+			font-size: clamp(3rem, min(16vw, 9svh), 5.75rem);
+			letter-spacing: -.045em;
+		}
+		#hero .hero-tagline {
+			margin-top: .15em;
+			font-size: clamp(.88rem, min(4.25vw, 2.45svh), 1.25rem);
+		}
+		#hero :global(mobile-films) { display: block; }
+		#hero .hero-intro {
+			margin-top: clamp(1rem, 2.65svh, 1.75rem);
+			width: min(88vw, 27rem);
+			font-size: clamp(1rem, 4.35vw, 1.25rem);
+			line-height: 1.5;
+			color: #e1dfe8;
+		}
+		#hero .hero-actions {
+			margin-top: clamp(1rem, 2.8svh, 2rem);
+			gap: clamp(.9rem, 5vw, 2rem);
+		}
+		#hero .hero-actions a {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: .45rem;
+			min-height: 46px;
+			font-size: clamp(.87rem, 3.7vw, 1rem);
+		}
+		#hero .hero-actions a:first-child {
+			color: #171122;
+			background: #e3d6ff;
+			padding-inline: 1.35rem;
+			border-radius: 999px;
+		}
+		#hero .hero-actions a:first-child span { color: inherit; }
+	}
+	@media (max-width: 639px) {
+		:global(header .site-nav) { padding: .85rem 1.25rem; background: linear-gradient(#040408b3,transparent); }
+		:global(header .site-nav > div) { width: 100%; justify-content: space-between; }
+	}
+	@media (max-width: 699px) and (max-height: 680px) {
+		#hero > div { padding-block: .85rem; }
+		#hero .hero-intro { margin-top: .55rem; }
+		#hero .hero-actions { margin-top: 1rem; }
+	}
 </style>
-
-<script>
-	import { onQuiet, onActivity, scaleTime, breatheEase } from '../scripts/stillness';
-
-	// Cursor-reactive particle field for the hero.
-	// Design principle: at rest, ZERO frames render (0% CPU). Motion is born
-	// only from the cursor — nearby particles are drawn toward it, then ease home.
-	// Honors prefers-reduced-motion and treats touch as a static field.
-	//
-	// It holds one secret: sit truly still for sixty seconds and the scattered
-	// stars drift into a faint mandala, hold for a few breaths, and let go.
-	// There is no way to trigger it by doing — only by stopping.
-	function initParticleField(canvas: HTMLCanvasElement) {
-		const ctx = canvas.getContext('2d', { alpha: true });
-		if (!ctx) return { destroy() {}, emitRipple() {}, formMandala() {}, releaseMandala() {} };
-		const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
-		const coarseMQ = matchMedia('(pointer: coarse)');
-		const lowTier = coarseMQ.matches || (navigator.hardwareConcurrency || 8) <= 4;
-
-		const R = 170,
-			R2 = R * R,
-			MAXPULL = 30,
-			EASE = 0.14;
-		const IDLE = 900,
-			SETTLE = 0.05,
-			TAU = Math.PI * 2;
-		// The field's one spot of color: a cool blue glow that blooms around
-		// particles as the cursor nears them, scaled by the same proximity
-		// falloff as the pull itself. Drawn as an explicit radial gradient
-		// rather than ctx.shadowBlur — shadow rendering is unreliable across
-		// browsers (notably suppressed under Safari/macOS "reduce transparency"
-		// and some low-power GPU modes), while a gradient fill always renders.
-		const GLOW_RGB = '96, 165, 250',
-			GLOW_EXTRA = 20,
-			DOT_FILL = 'rgb(235, 235, 235)';
-
-		// Shockwave ripples: a blue ring that expands from a point, brightening
-		// (and optionally pushing) the particles its leading edge sweeps over,
-		// then dying. Two callers: a hero subtext line landing (glow-only, slow),
-		// and a mobile tap (glow + a slight outward push, quicker). Both reuse
-		// the same GLOW_RGB blue as the cursor for a consistent look.
-		const RIPPLE_LIFE = 1150, // default ms a ripple stays alive
-			RIPPLE_SPEED = 0.52, // px/ms the ring expands
-			RIPPLE_BAND = 64, // px thickness of the bright leading band
-			RIPPLE_STRENGTH = 0.6, // peak glow, kept below the cursor's 0.8
-			RIPPLE_PUSH = 22; // px a tap ripple nudges particles outward
-		const ripples: { x: number; y: number; start: number; life: number; push: number }[] = [];
-
-		// Shared emit — pushes a ripple in canvas coordinates. Both the public
-		// emitRipple (client coords) and the tap handler route through this.
-		function emit(cx: number, cy: number, life: number, push: number) {
-			ripples.push({ x: cx, y: cy, start: performance.now(), life, push });
-			if (ripples.length > 6) ripples.shift(); // safety cap
-			wake();
-		}
-
-		// Preallocated state — no per-frame allocation.
-		let n = 0;
-		let px: Float32Array,
-			py: Float32Array,
-			hx: Float32Array,
-			hy: Float32Array,
-			ox: Float32Array, // original (scattered) homes — what the field returns to
-			oy: Float32Array,
-			rad: Float32Array,
-			alpha: Float32Array;
-
-		// The mandala: target positions the homes drift toward when the visitor
-		// has been perfectly still. `p` runs 0..1 (scattered..formed) at breath
-		// speed; while formed, the pattern trembles very slightly — a hand
-		// holding a bowl, not a compass. Imperfection is deliberate.
-		const MANDALA_MS = 11000; // one breath to form, one to let go
-		const mnd = {
-			on: false,
-			target: 0 as 0 | 1,
-			p: 0,
-			tPrev: 0,
-			mx: new Float32Array(0),
-			my: new Float32Array(0),
-		};
-		let vw = 0,
-			vh = 0,
-			dpr = 1,
-			rect = { left: 0, top: 0 } as DOMRect | { left: number; top: number };
-		let pointerX = 0,
-			pointerY = 0,
-			pointerActive = false,
-			lastMove = 0;
-		let rafId = 0,
-			visible = true,
-			onScreen = true,
-			resizeTimer = 0;
-
-		const canRun = () => visible && onScreen && !reduceMQ.matches;
-
-		function setup() {
-			// Robust sizing: never allow a zero-sized canvas (which renders nothing).
-			const parent = canvas.parentElement;
-			vw = canvas.clientWidth || (parent ? parent.clientWidth : 0) || window.innerWidth;
-			vh = canvas.clientHeight || (parent ? parent.clientHeight : 0) || window.innerHeight;
-			dpr = Math.min(window.devicePixelRatio || 1, lowTier ? 1 : 1.5);
-			canvas.width = Math.max(1, Math.round(vw * dpr)); // NOTE: resets ctx state
-			canvas.height = Math.max(1, Math.round(vh * dpr));
-			ctx!.setTransform(dpr, 0, 0, dpr, 0, 0); // re-apply after resize
-			ctx!.fillStyle = DOT_FILL; // re-apply after resize
-			rect = canvas.getBoundingClientRect();
-			seed();
-		}
-
-		function seed() {
-			const area = vw * vh;
-			const divisor = 16000 * (lowTier ? 1.5 : 1);
-			const target = Math.max(36, Math.min(130, Math.round(area / divisor)));
-			px = new Float32Array(target);
-			py = new Float32Array(target);
-			hx = new Float32Array(target);
-			hy = new Float32Array(target);
-			rad = new Float32Array(target);
-			alpha = new Float32Array(target);
-			const cell = Math.sqrt(area / target) || 1;
-			const cols = Math.max(1, Math.ceil(vw / cell));
-			const rows = Math.max(1, Math.ceil(vh / cell));
-			let i = 0;
-			for (let r = 0; r < rows && i < target; r++) {
-				for (let c = 0; c < cols && i < target; c++) {
-					const jx = (Math.random() - 0.5) * 0.7 * cell;
-					const jy = (Math.random() - 0.5) * 0.7 * cell;
-					const gx = Math.min(vw, Math.max(0, (c + 0.5) * cell + jx));
-					const gy = Math.min(vh, Math.max(0, (r + 0.5) * cell + jy));
-					hx[i] = px[i] = gx;
-					hy[i] = py[i] = gy;
-					const rr = Math.random() < 0.7 ? 1.2 + Math.random() * 0.8 : 2.0 + Math.random() * 0.9;
-					rad[i] = rr;
-					const inv = 1 - (rr - 1.2) / 1.7; // 1 (small) .. 0 (big)
-					alpha[i] = 0.28 + inv * 0.42 * (0.85 + Math.random() * 0.15);
-					i++;
-				}
-			}
-			n = i;
-			// Remember the scattered arrangement, and drop any mandala mid-flight —
-			// a resize reshuffles the sky, so the pattern starts from scratch.
-			ox = hx.slice();
-			oy = hy.slice();
-			mnd.on = false;
-			mnd.p = 0;
-			mnd.target = 0;
-		}
-
-		// Lay the current particle population out as concentric petal rings —
-		// a center point, then rings of 8, 14, 20… with a slight sinusoidal
-		// petal swell, alternating rotation offsets so the rings interlock.
-		function computeMandalaTargets() {
-			mnd.mx = new Float32Array(n);
-			mnd.my = new Float32Array(n);
-			const cx = vw / 2;
-			const cy = vh * 0.44; // sits where the hero holds its breath
-			const minDim = Math.min(vw, vh);
-			let i = 0;
-			let ring = 0;
-			mnd.mx[0] = cx;
-			mnd.my[0] = cy;
-			i = 1;
-			ring = 1;
-			while (i < n) {
-				const count = Math.min(n - i, 6 * ring + 2);
-				const base = ring * minDim * 0.052;
-				const rot = ring % 2 ? 0 : Math.PI / count;
-				for (let k = 0; k < count && i < n; k++, i++) {
-					const th = (k / count) * TAU + rot;
-					const rr = base * (1 + 0.07 * Math.sin(8 * th + ring * 0.9));
-					mnd.mx[i] = cx + Math.cos(th) * rr;
-					mnd.my[i] = cy + Math.sin(th) * rr;
-				}
-				ring++;
-			}
-		}
-
-		function drawStatic() {
-			ctx!.clearRect(0, 0, vw, vh);
-			for (let i = 0; i < n; i++) {
-				ctx!.globalAlpha = alpha[i];
-				ctx!.beginPath();
-				ctx!.arc((hx[i] + 0.5) | 0, (hy[i] + 0.5) | 0, rad[i], 0, TAU);
-				ctx!.fill();
-			}
-			ctx!.globalAlpha = 1;
-		}
-
-		function frame() {
-			rafId = 0;
-			const now = performance.now();
-			if (pointerActive && now - lastMove > IDLE) pointerActive = false;
-			const active = pointerActive,
-				pxr = pointerX,
-				pyr = pointerY;
-			// Advance and prune ripples once per frame, before the particle loop.
-			for (let r = ripples.length - 1; r >= 0; r--) {
-				if (now - ripples[r].start > ripples[r].life) ripples.splice(r, 1);
-			}
-			const hasRipples = ripples.length > 0;
-			// The mandala moves the homes themselves, at breath speed. While it's
-			// formed, the pattern trembles almost imperceptibly.
-			if (mnd.on) {
-				const step = (now - mnd.tPrev) / MANDALA_MS;
-				mnd.tPrev = now;
-				mnd.p += mnd.target === 1 ? step : -step;
-				if (mnd.p >= 1) mnd.p = 1;
-				if (mnd.p <= 0) {
-					mnd.p = 0;
-					if (mnd.target === 0) mnd.on = false; // fully scattered again
-				}
-				const e = breatheEase(mnd.p);
-				const formed = mnd.p >= 1;
-				for (let i = 0; i < n; i++) {
-					let tx2 = ox[i] + (mnd.mx[i] - ox[i]) * e;
-					let ty2 = oy[i] + (mnd.my[i] - oy[i]) * e;
-					if (formed) {
-						tx2 += Math.sin(now * 0.0011 + i * 2.399) * 0.7;
-						ty2 += Math.cos(now * 0.0009 + i * 1.741) * 0.7;
-					}
-					hx[i] = tx2;
-					hy[i] = ty2;
-				}
-			}
-			let moving = false;
-			ctx!.clearRect(0, 0, vw, vh);
-			for (let i = 0; i < n; i++) {
-				let tx = hx[i],
-					ty = hy[i];
-				let near = 0; // 0..1 glow strength, from cursor and/or ripples
-				if (active) {
-					const dx = px[i] - pxr,
-						dy = py[i] - pyr;
-					const d2 = dx * dx + dy * dy;
-					if (d2 < R2) {
-						const d = Math.sqrt(d2) || 1e-4; // guard divide-by-zero
-						let f = 1 - d / R;
-						f *= f; // squared falloff
-						near = f;
-						const pull = (MAXPULL * f) / d;
-						tx = hx[i] - dx * pull; // pull toward pointer
-						ty = hy[i] - dy * pull;
-					}
-				}
-				// Ripple influence — the ring's leading band brightens particles
-				// (glow) and, for tap ripples, nudges them outward. Measured from
-				// the home position; the outward push is added to the ease target
-				// so it springs back home naturally as the ripple fades.
-				if (hasRipples) {
-					for (let r = 0; r < ripples.length; r++) {
-						const rp = ripples[r];
-						const elapsed = now - rp.start;
-						const ringR = elapsed * RIPPLE_SPEED;
-						const ddx = hx[i] - rp.x,
-							ddy = hy[i] - rp.y;
-						const dd = Math.sqrt(ddx * ddx + ddy * ddy);
-						const band = 1 - Math.abs(dd - ringR) / RIPPLE_BAND;
-						if (band > 0) {
-							const fade = 1 - elapsed / rp.life;
-							const infl = band * fade * RIPPLE_STRENGTH;
-							if (infl > near) near = infl;
-							if (rp.push) {
-								const p = (band * fade * rp.push) / (dd || 1);
-								tx += ddx * p; // push the ease target outward from origin
-								ty += ddy * p;
-							}
-						}
-					}
-				}
-				const nx = px[i] + (tx - px[i]) * EASE;
-				const ny = py[i] + (ty - py[i]) * EASE;
-				px[i] = nx;
-				py[i] = ny;
-				if (Math.abs(nx - tx) > SETTLE || Math.abs(ny - ty) > SETTLE) moving = true;
-				const cx = (nx + 0.5) | 0,
-					cy = (ny + 0.5) | 0;
-				if (near > 0.04) {
-					// Full-strength glow, independent of this particle's own resting
-					// dot alpha — proximity to the cursor is what should drive it.
-					const glowR = rad[i] + GLOW_EXTRA * near;
-					const glow = ctx!.createRadialGradient(cx, cy, 0, cx, cy, glowR);
-					glow.addColorStop(0, `rgba(${GLOW_RGB}, ${(0.8 * near).toFixed(3)})`);
-					glow.addColorStop(1, `rgba(${GLOW_RGB}, 0)`);
-					ctx!.globalAlpha = 1;
-					ctx!.fillStyle = glow;
-					ctx!.beginPath();
-					ctx!.arc(cx, cy, glowR, 0, TAU);
-					ctx!.fill();
-					ctx!.fillStyle = DOT_FILL;
-				}
-				ctx!.globalAlpha = alpha[i];
-				ctx!.beginPath();
-				ctx!.arc(cx, cy, rad[i], 0, TAU);
-				ctx!.fill();
-			}
-			ctx!.globalAlpha = 1;
-			// Keep running while the cursor is active, particles are still easing,
-			// any ripple is alive, or the mandala is forming/held/releasing —
-			// otherwise STOP the loop (0 CPU at rest).
-			if (active || moving || hasRipples || mnd.on) rafId = requestAnimationFrame(frame);
-		}
-
-		function wake() {
-			if (!canRun()) return;
-			if (!rafId) rafId = requestAnimationFrame(frame); // single-loop guard
-		}
-
-		const onMove = (e: PointerEvent) => {
-			if (reduceMQ.matches || coarseMQ.matches) return; // no hover on touch
-			pointerX = e.clientX - rect.left;
-			pointerY = e.clientY - rect.top;
-			pointerActive = true;
-			lastMove = performance.now();
-			wake();
-		};
-		// Touch has no hovering cursor, so the field's gravity never fires there.
-		// Instead a tap sends a quick blue wave that pushes the nearby particles
-		// out and settles — the mobile equivalent of the cursor's pull. Taps on
-		// links/buttons are left alone so they navigate normally.
-		const onTap = (e: PointerEvent) => {
-			if (e.pointerType !== 'touch' || !canRun()) return;
-			const t = e.target as HTMLElement | null;
-			if (t && t.closest('a, button, input, textarea, select, [role="button"]')) return;
-			rect = canvas.getBoundingClientRect();
-			emit(e.clientX - rect.left, e.clientY - rect.top, 700, RIPPLE_PUSH);
-		};
-		const onScroll = () => {
-			rect = canvas.getBoundingClientRect();
-		};
-		const onResize = () => {
-			clearTimeout(resizeTimer);
-			resizeTimer = window.setTimeout(() => {
-				setup();
-				drawStatic();
-			}, 200);
-		};
-		const onVisibility = () => {
-			visible = !document.hidden;
-			if (!visible) {
-				if (rafId) {
-					cancelAnimationFrame(rafId);
-					rafId = 0;
-				}
-			} else if (canRun()) {
-				drawStatic();
-			}
-		};
-		const onReduce = () => {
-			if (reduceMQ.matches && rafId) {
-				cancelAnimationFrame(rafId);
-				rafId = 0;
-			}
-			drawStatic();
-		};
-		const io =
-			'IntersectionObserver' in window
-				? new IntersectionObserver(
-						(es) => {
-							onScreen = es[0].isIntersecting;
-							if (!onScreen && rafId) {
-								cancelAnimationFrame(rafId);
-								rafId = 0;
-							}
-						},
-						{ threshold: 0 }
-					)
-				: null;
-
-		setup();
-		drawStatic(); // always paint the rest state
-		// Re-measure once layout has definitely settled (fonts, scrollbars), in
-		// case the first measurement ran before the hero had its final size.
-		requestAnimationFrame(() => {
-			setup();
-			drawStatic();
-		});
-		window.addEventListener('load', onResize);
-		window.addEventListener('resize', onResize);
-		window.addEventListener('scroll', onScroll, { passive: true });
-		document.addEventListener('visibilitychange', onVisibility);
-		reduceMQ.addEventListener('change', onReduce);
-		// Always attach; onMove/onTap guard internally, so toggling reduce/coarse
-		// at runtime is handled correctly.
-		window.addEventListener('pointermove', onMove, { passive: true });
-		window.addEventListener('pointerdown', onTap, { passive: true });
-		if (io) io.observe(canvas);
-
-		return {
-			// Fire a glow-only shockwave from a point in client (viewport)
-			// coordinates — used by the hero subtext lines as they land. No-ops
-			// under reduced motion / off-screen. Re-measures rect in case the
-			// page has scrolled.
-			emitRipple(clientX: number, clientY: number) {
-				if (!canRun()) return;
-				rect = canvas.getBoundingClientRect();
-				emit(clientX - rect.left, clientY - rect.top, RIPPLE_LIFE, 0);
-			},
-			// The sixty-second gift. Homes drift into the mandala over one
-			// breath. No-op under reduced motion — for those visitors the sky
-			// simply stays still, which is also true to the idea.
-			formMandala() {
-				if (!canRun() || (mnd.on && mnd.target === 1)) return;
-				computeMandalaTargets();
-				mnd.on = true;
-				mnd.target = 1;
-				mnd.tPrev = performance.now();
-				wake();
-			},
-			// Let go — the pattern releases back to scattered stars over a
-			// breath, from wherever it had gotten to.
-			releaseMandala() {
-				if (!mnd.on || mnd.target === 0) return;
-				mnd.target = 0;
-				mnd.tPrev = performance.now();
-				wake();
-			},
-			destroy() {
-				if (rafId) cancelAnimationFrame(rafId);
-				clearTimeout(resizeTimer);
-				window.removeEventListener('load', onResize);
-				window.removeEventListener('resize', onResize);
-				window.removeEventListener('scroll', onScroll);
-				window.removeEventListener('pointermove', onMove);
-				window.removeEventListener('pointerdown', onTap);
-				document.removeEventListener('visibilitychange', onVisibility);
-				reduceMQ.removeEventListener('change', onReduce);
-				if (io) io.disconnect();
-			},
-		};
-	}
-
-	// Fade the scroll cue out as the visitor scrolls away from the top.
-	function initScrollCue() {
-		const cue = document.querySelector<HTMLElement>('.scroll-cue');
-		if (!cue) return;
-		const update = () => {
-			const o = Math.max(0, 1 - window.scrollY / 280);
-			cue.style.opacity = String(o);
-			cue.style.pointerEvents = o < 0.05 ? 'none' : '';
-		};
-		window.addEventListener('scroll', update, { passive: true });
-		update();
-	}
-
-	// Each hero subtext line, as its letter-spacing settle animation lands,
-	// sends one shockwave through the particle field from its own center —
-	// text arrives, one ripple, then back to stillness. animationend only
-	// fires when the animation runs (no-preference), so this is inherently
-	// gated to motion-allowed visitors; emitRipple is a no-op otherwise.
-	function initHeroPulse(f: { emitRipple(x: number, y: number): void }) {
-		document.querySelectorAll<HTMLElement>('.hero-line:not([data-pulse-init])').forEach((line) => {
-			line.dataset.pulseInit = 'true';
-			line.addEventListener(
-				'animationend',
-				() => {
-					const r = line.getBoundingClientRect();
-					f.emitRipple(r.left + r.width / 2, r.top + r.height / 2);
-				},
-				{ once: true }
-			);
-		});
-	}
-
-	// Astro lifecycle: works with and without View Transitions. boot() is
-	// idempotent (destroys any prior instance), so it's safe to call twice.
-	let field: {
-		destroy(): void;
-		emitRipple(x: number, y: number): void;
-		formMandala(): void;
-		releaseMandala(): void;
-	} | null = null;
-	let offQuiet: (() => void) | null = null;
-	let offActivity: (() => void) | null = null;
-	let mandalaHold = 0;
-
-	function boot() {
-		const el = document.getElementById('hero-particles') as HTMLCanvasElement | null;
-		if (el) {
-			if (field) field.destroy();
-			field = initParticleField(el);
-			initHeroPulse(field);
-
-			// The gift for the still: sixty true seconds of nothing — no scroll,
-			// no cursor, tab visible, still up at the hero — and the stars agree
-			// to a mandala. It holds for about three breaths, then lets go on its
-			// own. Any input releases it immediately (gently, over a breath).
-			offQuiet?.();
-			offActivity?.();
-			offQuiet = onQuiet(scaleTime(60000), () => {
-				if (!field || document.hidden) return;
-				if (window.scrollY > window.innerHeight * 0.6) return;
-				field.formMandala();
-				clearTimeout(mandalaHold);
-				// One breath to form (11s), then hold for ~three breaths before
-				// letting go on its own.
-				mandalaHold = window.setTimeout(
-					() => field?.releaseMandala(),
-					11000 + Math.max(9000, scaleTime(33000))
-				);
-			});
-			offActivity = onActivity(() => {
-				clearTimeout(mandalaHold);
-				field?.releaseMandala();
-			});
-		}
-		initScrollCue();
-	}
-	document.addEventListener('astro:before-swap', () => {
-		if (field) {
-			field.destroy();
-			field = null;
-		}
-		offQuiet?.();
-		offActivity?.();
-		offQuiet = null;
-		offActivity = null;
-		clearTimeout(mandalaHold);
-	});
-	document.addEventListener('astro:page-load', boot);
-	boot();
-</script>
-
-<script>
-	import { mountExperimentPreview } from '../scripts/experiment-previews';
-
-	// Motion above the fold: the word "move" performs one lab mechanic shortly
-	// after the hero settles — proof, in the first screen, that this is a motion
-	// portfolio — then rests. Hovering it replays a fresh sketch. No-ops under
-	// reduced motion (the word stays plain), and runs zero frames at rest.
-	const MOVE_SKETCHES = ['swarm', 'spectrum', 'flux-ink', 'split-flap', 'collapse'];
-	let moveField: { destroy(): void } | null = null;
-
-	function initMoveWord() {
-		const span = document.querySelector<HTMLElement>('.move-fx:not([data-move-init])');
-		if (!span) return;
-		span.dataset.moveInit = 'true';
-		const canvas = span.querySelector<HTMLCanvasElement>('canvas.title-fx__canvas');
-		const textEl = span.querySelector<HTMLElement>('.title-fx__text');
-		if (!canvas || !textEl) return;
-
-		const pick = () => MOVE_SKETCHES[(Math.random() * MOVE_SKETCHES.length) | 0];
-		moveField?.destroy();
-		moveField = mountExperimentPreview(canvas, pick, 'move', {
-			trigger: span,
-			textEl,
-			touchTap: 'retrigger',
-		});
-
-		// One unprompted performance once the intro has settled — then it rests
-		// until hovered. Desktop only (touch users tap to play). Skipped under
-		// reduced motion, where the mount is inert anyway.
-		if (
-			matchMedia('(prefers-reduced-motion: reduce)').matches ||
-			matchMedia('(pointer: coarse)').matches
-		)
-			return;
-		const play = () => {
-			span.dispatchEvent(new PointerEvent('pointerenter'));
-			window.setTimeout(() => span.dispatchEvent(new PointerEvent('pointerleave')), 2600);
-		};
-		if (document.fonts?.ready) document.fonts.ready.then(() => window.setTimeout(play, 2600));
-		else window.setTimeout(play, 3000);
-	}
-
-	document.addEventListener('astro:before-swap', () => {
-		moveField?.destroy();
-		moveField = null;
-	});
-	document.addEventListener('astro:page-load', initMoveWord);
-	initMoveWord();
-</script>

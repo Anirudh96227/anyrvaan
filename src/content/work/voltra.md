@@ -1,5 +1,5 @@
 ---
-title: "VOLTRA: Feel the Spark Within"
+title: "Voltra: Feel the Spark Within"
 summary: "A spec film built around midnight creative fatigue: an exhausted photographer leans against his motorcycle in the cold drizzle, cracks open a can of VOLTRA, and discovers the electric stillness waiting inside."
 year: "2026"
 group: commercial

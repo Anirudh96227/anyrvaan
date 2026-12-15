@@ -13,7 +13,7 @@ interface Props {
 	heading?: string;
 	intro?: string;
 }
-const { projectId, title, eyebrow, heading, intro } = Astro.props;
+const { projectId, title, heading, intro } = Astro.props;
 
 function getYouTubeId(url: string): string | null {
 	const match = url.match(
@@ -47,10 +47,7 @@ const isLandscapeProject = projectId === 'retro-computing' || projectId === 'ui-
 	studiesWithContent.length > 0 && (
 		<section class="border-t border-white/5 px-6 py-24 sm:py-32">
 			<div class="mx-auto max-w-5xl">
-				<p class="reveal text-eyebrow uppercase text-neutral-400">
-					{eyebrow ?? 'The Studies'}
-				</p>
-				<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">
+				<h2 class="reveal max-w-3xl text-h2 text-neutral-100">
 					{heading ?? 'Eight short studies, one rhythm.'}
 				</h2>
 				<p class="reveal mt-6 max-w-2xl text-body text-neutral-400">
@@ -147,10 +144,10 @@ const isLandscapeProject = projectId === 'retro-computing' || projectId === 'ui-
 								)}
 							</div>
 							<div class:list={['mx-auto w-full max-w-md sm:mx-0', i % 2 === 1 && (isLandscape ? 'md:order-1' : 'sm:order-1')]}>
-								<p class="text-eyebrow uppercase text-neutral-400">
+								<h3 class="mt-4 text-h3 text-neutral-50">{study.data.title}</h3>
+								<p class="mt-2 text-small text-neutral-400">
 									{study.data.creator ?? title}
 								</p>
-								<h3 class="mt-4 text-h3 text-neutral-50">{study.data.title}</h3>
 								{study.data.thread && (
 									<p class="mt-2 text-small text-neutral-400">{study.data.thread}</p>
 								)}
@@ -159,7 +156,7 @@ const isLandscapeProject = projectId === 'retro-computing' || projectId === 'ui-
 								</div>
 								{study.data.toolChain && study.data.toolChain.length > 0 && (
 									<div class="tool-chain mt-8">
-										<p class="text-eyebrow uppercase text-neutral-400">How It Was Made</p>
+										<p class="mt-2 text-small text-neutral-400">How It Was Made</p>
 										<ol class="tool-chain__list mt-4">
 											{study.data.toolChain.map((entry, stepIndex) => (
 												<li class="tool-chain__item">

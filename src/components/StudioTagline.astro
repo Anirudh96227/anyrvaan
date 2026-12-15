@@ -1,0 +1,44 @@
+<span class="studio-tagline">
+	Design <span class="cross"><span class="sr-only">×</span></span> Motion <span class="cross"><span class="sr-only">×</span></span> Stillness
+</span>
+
+<style>
+	.studio-tagline {
+		color: #fff;
+		text-shadow: 0 0 .45em rgb(255 255 255 / 18%);
+		white-space: nowrap;
+	}
+
+	/* Keep the space between words fixed. Scale the slot around its centre
+	   and rotate only the strokes inside it. */
+	.cross {
+		display: inline-block;
+		width: .66em;
+		height: .66em;
+		vertical-align: .02em;
+		transform: scale(.65);
+	}
+	.cross::before {
+		content: "";
+		display: block;
+		height: 100%;
+		--stroke: max(.095em, 1.7px);
+		background:
+			linear-gradient(currentColor 0 0) center / 100% var(--stroke) no-repeat,
+			linear-gradient(currentColor 0 0) center / var(--stroke) 100% no-repeat;
+		transform: rotate(45deg);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.cross::before { animation: turn 14s linear infinite; }
+	}
+	@keyframes turn {
+		from { transform: rotate(45deg); }
+		to { transform: rotate(405deg); }
+	}
+	@media (forced-colors: active), print {
+		.studio-tagline { color: CanvasText; text-shadow: none; }
+		.cross { transform: none; font-size: .5em; vertical-align: middle; }
+		.cross::before { display: none; }
+		.cross .sr-only { all: unset; }
+	}
+</style>

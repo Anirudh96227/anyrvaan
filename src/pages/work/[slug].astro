@@ -94,13 +94,13 @@ const members = await Promise.all(
 // last plate (the "finale" — e.g. a group shot) shown wide beneath it,
 // matching how this content is actually authored: N individual pieces, then
 // one that brings them together. A plate's caption is authored as
-// "House — Character"; split it so the house name can lead as an eyebrow.
+// "House — Character"; keep the house name beneath the character.
 const gallery = project.data.gallery ?? [];
 const galleryPlates = gallery.length > 1 ? gallery.slice(0, -1) : gallery;
 const galleryFinale = gallery.length > 1 ? gallery[gallery.length - 1] : null;
 const platesWithCaption = galleryPlates.map((img) => {
 	const [eyebrow, name] = (img.caption ?? '').split('—').map((s) => s.trim());
-	return { img, eyebrow: eyebrow || null, name: name || img.caption || '' };
+	return { img, eyebrow: name ? eyebrow : null, name: name || img.caption || '' };
 });
 
 const frames = project.data.frames ?? [];
@@ -187,18 +187,18 @@ const world = WORLDS[project.id];
 >
 	<div class:list={['page-shell relative min-h-screen text-neutral-50', !world && 'bg-neutral-950']}>
 		{world && <WorldBackground client:visible theme={world} />}
+		{!world && ogImage && <div class="project-light" aria-hidden="true" style={{ backgroundImage: `url("${ogImage}")` }}></div>}
 		<div class="relative z-10">
 			<Nav />
 			<main>
-			<header class="mx-auto max-w-4xl px-6 pt-40 pb-16">
-				<p class="reveal text-eyebrow uppercase text-neutral-400">Case Study · {project.data.year}</p>
-				<h1 class="post-title reveal mt-6 text-h1 text-neutral-50">{project.data.title}</h1>
+			<header class="case-intro mx-auto max-w-5xl px-6">
+				<h1 class="post-title reveal text-h1 text-neutral-50"><span class="title-lines">{project.data.title}</span></h1>
 				<p class="reveal mt-8 max-w-2xl text-body-lg text-neutral-300">{project.data.summary}</p>
 				{
-					project.data.tags.length > 0 && (
+					(project.data.year || project.data.tags.length > 0) && (
 						<ul class="reveal mt-8 flex flex-wrap gap-x-4 gap-y-1">
-							{project.data.tags.map((t) => (
-								<li class="text-small text-neutral-400 transition-colors hover:text-neutral-200" data-bloom>
+							{[String(project.data.year), ...project.data.tags].map((t) => (
+								<li class="text-small text-neutral-400 transition-colors hover:text-neutral-200">
 									{t}
 								</li>
 							))}
@@ -206,14 +206,6 @@ const world = WORLDS[project.id];
 					)
 				}
 			</header>
-
-			{
-				project.data.thesis && (
-					<div class="mx-auto max-w-4xl px-6 pb-20">
-						<p class="thesis-sweep reveal max-w-3xl text-h2 text-neutral-50">{project.data.thesis}</p>
-					</div>
-				)
-			}
 
 			{
 				project.data.behanceId && (
@@ -300,6 +292,14 @@ const world = WORLDS[project.id];
 				)
 			}
 
+			{
+				project.data.thesis && (
+					<div class="mx-auto max-w-4xl px-6 pb-20">
+						<p class="thesis-sweep reveal max-w-3xl text-h2 text-neutral-50">{project.data.thesis}</p>
+					</div>
+				)
+			}
+
 			<article class="mx-auto max-w-3xl border-t border-white/5 px-6 py-16">
 				<div class="prose">
 					<Content />
@@ -310,10 +310,7 @@ const world = WORLDS[project.id];
 				facade && facade.libraries.length > 0 && (
 					<section class="border-t border-white/5 px-6 py-24 sm:py-32">
 						<div class="mx-auto max-w-5xl">
-							<p class="reveal text-eyebrow uppercase text-neutral-400">
-								{facade.librariesEyebrow ?? 'The Library'}
-							</p>
-							<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">
+							<h2 class="reveal max-w-3xl text-h2 text-neutral-100">
 								{facade.librariesHeading ?? 'Same pipeline, rebuilt.'}
 							</h2>
 							{facade.librariesIntro && (
@@ -358,8 +355,8 @@ const world = WORLDS[project.id];
 										</figure>
 									</div>
 									<div class:list={['mx-auto w-full max-w-md sm:mx-0', i % 2 === 1 && 'sm:order-1']}>
-										{eyebrow && <p class="text-eyebrow uppercase text-neutral-400">{eyebrow}</p>}
 										<h2 class="mt-4 text-h3 text-neutral-50">{name}</h2>
+										{eyebrow && <p class="mt-2 text-small text-neutral-400">{eyebrow}</p>}
 										{img.note && <p class="mt-6 text-body text-neutral-400">{img.note}</p>}
 									</div>
 								</article>
@@ -392,13 +389,10 @@ const world = WORLDS[project.id];
 
 			{
 				isHub ? (
-					members.map(({ slug, entry, Content: MemberContent, reelId, chapters }, i) => (
+					members.map(({ slug, entry, Content: MemberContent, reelId, chapters }) => (
 						<section id={slug} class="scroll-mt-24 border-t border-white/5 px-6 py-20 sm:py-28">
 							<div class="mx-auto max-w-5xl">
-								<p class="reveal text-eyebrow uppercase text-neutral-400">
-									Collection {String(i + 1).padStart(2, '0')} — {entry.data.title}
-								</p>
-								<h2 class="reveal mt-4 text-h2 text-neutral-50">{entry.data.title}</h2>
+								<h2 class="reveal text-h2 text-neutral-50">{entry.data.title}</h2>
 								<p class="reveal mt-6 max-w-2xl text-body-lg text-neutral-300">{entry.data.summary}</p>
 								{entry.data.thesis && (
 									<p class="thesis-sweep reveal mt-8 max-w-3xl text-h3 text-neutral-100">{entry.data.thesis}</p>
@@ -441,8 +435,7 @@ const world = WORLDS[project.id];
 				newForests && (
 					<section class="border-t border-white/5 px-6 py-24 sm:py-32">
 						<div class="mx-auto max-w-5xl">
-							<p class="reveal text-eyebrow uppercase text-neutral-400">After the Film</p>
-							<h2 class="reveal mt-8 max-w-3xl text-h2 text-neutral-100">They drop seeds. New forests begin.</h2>
+							<h2 class="reveal max-w-3xl text-h2 text-neutral-100">They drop seeds. New forests begin.</h2>
 							<p class="reveal mt-6 max-w-2xl text-body text-neutral-400">
 								The last line of the second film, left running. Whatever grows here stays grown.
 							</p>
@@ -454,13 +447,16 @@ const world = WORLDS[project.id];
 				)
 			}
 
-			<footer class="mx-auto max-w-3xl px-6 pb-32">
+			<footer class="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-6 px-6 pb-32">
 				<a
 					href="/work"
 					class="group inline-flex items-center gap-2 text-small text-neutral-400 transition-colors hover:text-neutral-50"
 				>
 					<span aria-hidden="true" class="transition-transform group-hover:-translate-x-1">&larr;</span>
 					Back to Work
+				</a>
+				<a href="/about#contact" class="text-small text-neutral-200 transition-colors hover:text-white">
+					Start a project <span aria-hidden="true">&rarr;</span>
 				</a>
 			</footer>
 		</main>
