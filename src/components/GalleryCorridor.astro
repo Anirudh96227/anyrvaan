@@ -17,7 +17,7 @@ const walls = [0, 1].map(side => films.filter((_, i) => i % 2 === side));
 					style={`--count:${wall.length}; --duration:${wall.length * secondsPerFrame}s`}>
 					{wall.map(({data: {coverVideo}}, i) => (
 						<div class="frame" style={`--delay:${-secondsPerFrame * ((wall.length * 2 - 2 - i) % wall.length)}s`}>
-							<video muted loop playsinline preload="none" poster={`${coverVideo}.jpg`} disablepictureinpicture>
+							<video muted loop playsinline preload="none" data-poster={`${coverVideo}.jpg`} disablepictureinpicture>
 								<source src={`${coverVideo}.mp4`} type="video/mp4" />
 								<source src={`${coverVideo}.webm`} type="video/webm" />
 							</video>
@@ -233,11 +233,10 @@ const walls = [0, 1].map(side => films.filter((_, i) => i % 2 === side));
 			// preference always take precedence over viewport autoplay.
 			const hero = document.getElementById('hero');
 			if (!hero) return;
-			const mobile = hero.querySelectorAll<HTMLVideoElement>('mobile-films video');
-			const videos = [...this.querySelectorAll('video'), ...mobile];
+			const videos = this.querySelectorAll('video');
 			const visible = new Set<HTMLVideoElement>();
 			const syncPlayback = () => {
-				const enabled = motion.matches && !document.hidden && !this.matches('[data-paused], [data-away]');
+				const enabled = motion.matches && !document.hidden && this.offsetWidth > 0 && !this.matches('[data-paused], [data-away]');
 				for (const video of videos) {
 					if (!enabled || !visible.has(video)) {
 						video.pause();
@@ -253,36 +252,24 @@ const walls = [0, 1].map(side => films.filter((_, i) => i % 2 === side));
 				const observer = new IntersectionObserver(entries => {
 					for (const entry of entries) {
 						const video = entry.target as HTMLVideoElement;
-						if (entry.isIntersecting) visible.add(video);
-						else visible.delete(video);
+						if (entry.isIntersecting && this.offsetWidth) {
+							if (!video.poster) video.poster = video.dataset.poster!;
+							visible.add(video);
+						} else visible.delete(video);
 					}
 					syncPlayback();
 				}, { root: wall, rootMargin: '0px -24% 0px -10%' });
 				wall.querySelectorAll('video').forEach(video => observer.observe(video));
 				return observer;
 			});
-			// The phone strips move in screen space, unlike the desktop walls.
-			const screen = new IntersectionObserver(entries => {
-				for (const entry of entries) {
-					const video = entry.target as HTMLVideoElement;
-					if (entry.isIntersecting) {
-						if (!video.poster) video.poster = video.dataset.poster!;
-						visible.add(video);
-					} else visible.delete(video);
-				}
-				syncPlayback();
-			});
-			mobile.forEach(video => screen.observe(video));
 			const viewport = new IntersectionObserver(([entry]) => {
 				this.toggleAttribute('data-away', entry.intersectionRatio < 0.1);
-				hero.toggleAttribute('data-away', entry.intersectionRatio < 0.1);
 				syncPlayback();
 			}, { threshold: 0.1 });
-			viewport.observe(hero);
+			viewport.observe(this);
 			document.addEventListener('visibilitychange', syncPlayback, options);
 			options.signal.addEventListener('abort', () => {
 				viewport.disconnect();
-				screen.disconnect();
 				observers.forEach(observer => observer.disconnect());
 				videos.forEach(video => video.pause());
 			}, { once: true });
@@ -315,7 +302,6 @@ const walls = [0, 1].map(side => films.filter((_, i) => i % 2 === side));
 			updateControl();
 			toggle?.addEventListener('click', () => {
 				const paused = this.toggleAttribute('data-paused');
-				hero.toggleAttribute('data-paused', paused);
 				if (paused) stopReflections();
 				syncPlayback();
 				toggle.setAttribute('aria-label', paused ? 'Resume gallery' : 'Pause gallery');
