@@ -1,3 +1,4 @@
+import { cuts, isCut } from './eclipse-studies';
 import type { Reveal, Study } from './mark-reveals';
 
 // Radii and widths use pixels from the original 760px studio mark.
@@ -33,6 +34,17 @@ mat3 rotateZ(float a) {
 float localAge(float u) {
   if (reveal == 1) {
     if (!innerMoon) return formation - (1.14 + .48 * abs(u));
+    float t = formation - 2.32;
+    if (study == 4) return t - .13 - .25 * abs(u);
+    if (study == 5) return t - 1.25 - .38 * abs(u);
+    if (study == 6) return t - .94 - .36 * (1. - abs(u));
+    if (study == 7) return t - 1.47;
+    if (study == 8) return t - 1.31;
+    if (study == 9) return t - 1.08 - .48 * abs(u);
+    if (study == 10) return t - 1.12 - .51 * (1. - abs(u));
+    if (study == 11) return t - .81 - .93 * abs(u);
+    if (study == 12) return t - .68 - .545 * (1. - u);
+    if (study == 13) return t - 1.49;
     if (study == 1) return formation - (2.55 + .42 * (1. - abs(u)));
     if (study == 2) return formation - (3.29 + 1.16 * abs(u));
     return formation - (2.32 + .56 * abs(u));
@@ -112,6 +124,39 @@ void main() {
       // The bead displaces the glass, then the cross section springs back.
       float a = max(0., age);
       turned.y += 9. * sin(a * 10.) * exp(-a * 4.8);
+    }
+    float t = formation - 2.32;
+    if (study == 4) {
+      // Split the 160 instanced strips into 20 independent floating facets.
+      float shard = floor(float(gl_InstanceID) / 8.);
+      float scatter = 1. - smoothstep(.32 + .36 * abs(u), 1.36 + .45 * abs(u), t);
+      float a = shard * 2.39996;
+      turned += scatter * vec3(32. * cos(a), 36. * sin(a) + 24., 72. * sin(4. * a));
+      turned *= 1. - .19 * scatter;
+    } else if (study == 6 || study == 9) {
+      float release = study == 6 ? 1.02 : .88;
+      float landing = study == 6 ? 1.71 : 1.82;
+      float lock = smoothstep(release, landing, t);
+      float y = study == 6 ? 25. : 11. + 12. * sin(u * 56. + 7. * t);
+      turned.y = mix(y + turned.y * .06, turned.y, lock);
+      if (study == 6) turned.y -= 10. * sin(12. * max(0., t - landing)) * exp(-5. * max(0., t - landing));
+    } else if (study == 7) {
+      // Start at the closing lid, bending down before the tips lift away.
+      float fold = smoothstep(1.48, 2.04, t);
+      turned.x = mix(-72. * u, turned.x, fold);
+      turned.y = mix(-20. + .06 * turned.y, turned.y, fold);
+    } else if (study == 13) {
+      // The two ends are the two sides of the crossing in the light trace.
+      float a = -3.14159265 * u;
+      float z = 1. + .2 * cos(a + 3. * t);
+      vec2 loopXY = vec2(67. * sin(a), -31. * sin(2. * a + .41 * sin(4. * t))) * z;
+      turned.xy = mix(loopXY + vec2(0., 6.), turned.xy, smoothstep(.82, 2.04, t));
+    } else if (study == 8) {
+      float fall = 1. - smoothstep(1.31, 2.12, t);
+      turned *= 1. - fall;
+      turned.z -= 140. * fall;
+    } else if (study == 11) {
+      turned.x += 9. * sin(7. * t + 9. * u) * (1. - smoothstep(.91, 2.1, t));
     }
     turned *= 1. - .46 * separation;
   }
@@ -332,7 +377,7 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
       gl.uniform1f(hero, spin ? 1 : 0);
       gl.uniform1f(formation, spin?.formation ?? 5);
       gl.uniform1i(reveal, spin?.reveal === 'eclipse' ? 1 : spin?.reveal === 'silk' ? 2 : 0);
-      const innerStudy = spin?.reveal !== 'eclipse' ? 0 : spin.study === 'prism' ? 1 : spin.study === 'mercury' ? 2 : 3;
+      const innerStudy = spin?.reveal !== 'eclipse' ? 0 : isCut(spin.study) ? cuts[spin.study] : spin.study === 'prism' ? 1 : spin.study === 'mercury' ? 2 : 3;
       gl.uniform1i(study, innerStudy);
       gl.uniform1f(twin, 1);
       gl.uniform1f(energy, spin?.energy ?? 0);

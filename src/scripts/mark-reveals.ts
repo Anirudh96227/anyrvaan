@@ -1,7 +1,9 @@
+import { cuts, drawCut, isCut, type Cut } from './eclipse-studies';
+
 // The temporary overlay and WebGL mesh share a 260-unit coordinate space.
 type Point = [number, number];
 type Glow = (point: Point, radius: number, strength: number) => void;
-export type Study = 'prism' | 'mercury' | 'echo';
+export type Study = Cut | 'prism' | 'mercury' | 'echo';
 export type Reveal = 'tempest' | 'eclipse' | 'silk';
 
 const tau = Math.PI * 2;
@@ -67,6 +69,7 @@ export function eclipse(ctx: CanvasRenderingContext2D, glow: Glow, t: number, st
   }
   if (t < 2.32) return;
   const age = t - 2.32;
+  if (isCut(study)) return drawCut(ctx, glow, study, age);
   if (study === 'prism') {
     // The seam comes down from the crown. Its caustics fan out as the
     // edge-on glass turns towards the viewer.
@@ -166,6 +169,13 @@ export function eclipse(ctx: CanvasRenderingContext2D, glow: Glow, t: number, st
 export function openingYaw(study: Study, t: number) {
   const age = t - 2.32;
   if (age < 0) return 0;
+  if (isCut(study)) {
+    const start = study === 'comet' ? 1.74 : study === 'totality' ? 1.85
+      : study === 'blink' || study === 'infinity' ? 2.04 : 1.38;
+    const k = smooth((age - start) / (3.17 - start));
+    return (.26 + .07 * (cuts[study] % 5)) * Math.sin(k * Math.PI * (study === 'magnet' ? 2 : 1))
+      * (cuts[study] % 2 ? -1 : 1);
+  }
   if (study === 'prism') {
     return 1.04 * (1 - smooth((age - .6) / 1.13))
       - .37 * Math.sin(Math.PI * smooth((age - 1.29) / 1.69));
@@ -178,6 +188,10 @@ export function openingYaw(study: Study, t: number) {
 }
 
 export function idleYaw(study: Study, t: number) {
+  if (isCut(study)) {
+    const phase = t * (.46 + .055 * (cuts[study] % 6));
+    return (.35 + .06 * (cuts[study] % 4)) * Math.sin(phase) * (.85 + .15 * Math.cos(phase * 3));
+  }
   if (study === 'prism') return .76 * Math.sin(.7 * t) ** 3;
   if (study === 'mercury') return -.36 * Math.sin(.59 * t) * (.73 + .27 * Math.cos(1.18 * t));
   return .49 * Math.sin(.8 * t) - .16 * Math.sin(2.4 * t);

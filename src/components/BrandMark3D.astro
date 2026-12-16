@@ -30,7 +30,8 @@
 </style>
 
 <script>
-  import { idleYaw, openingYaw } from '../scripts/mark-reveals';
+  import { isCut } from '../scripts/eclipse-studies';
+  import { idleYaw, openingYaw, type Study } from '../scripts/mark-reveals';
   import { createStrike } from '../scripts/mark-strike';
   import { createMoonRenderer } from '../scripts/moon-mark';
 
@@ -45,7 +46,7 @@
       const variant = params.get('reveal');
       const reveal = variant === 'silk' || variant === 'tempest' ? variant : 'eclipse';
       const inner = params.get('inner');
-      const study = inner === 'mercury' || inner === 'echo' ? inner : 'prism';
+      let study: Study = isCut(inner) || inner === 'mercury' || inner === 'echo' ? inner : 'prism' as const;
       const duration = reveal === 'eclipse' ? 5.55 : 4.6;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const events = new AbortController();
@@ -182,10 +183,13 @@
         }
         frame = requestAnimationFrame(draw);
       };
-      if (button) this.addEventListener('replay-mark', () => {
+      if (button) this.addEventListener('replay-mark', event => {
         if (!motion.matches || document.documentElement.dataset.motion === 'paused' || lost || failed) return;
         finishIntro();
-        angle = idle = speed = energy = formation = elapsed = strike = 0;
+        const detail = event instanceof CustomEvent ? event.detail : undefined;
+        if (isCut(detail?.cut)) study = detail.cut;
+        angle = idle = speed = energy = strike = 0;
+        formation = elapsed = detail?.skip ? 2.32 : 0;
         flashAge = 2.2;
         settling = false;
         drag = undefined;
