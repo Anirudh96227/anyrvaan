@@ -21,6 +21,8 @@
     connectedCallback() {
       const canvas = this.querySelector('canvas')!;
       const artwork = this.querySelector('img')!;
+      const button = this.closest<HTMLButtonElement>('button[data-mark]');
+      const effect = button?.dataset.mark;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const events = new AbortController();
       const options = { signal: events.signal };
@@ -28,6 +30,40 @@
       let visible = false, lost = false, failed = false;
       let frame = 0, last = 0, elapsed = 0;
       let x = 0, y = 0, targetX = 0, targetY = 0;
+      // Give the inner crescent momentum without taking over vertical scrolling.
+      let offset = 0, speed = 0, progress = 1;
+      let drag: { id: number; start: number; x: number; at: number } | undefined;
+      let moved = false;
+      if (button) {
+        button.addEventListener('click', event => {
+          if (moved && event.detail) return;
+          if (effect === 'spin') speed = 12;
+          else if (progress === 1) progress = 0;
+        }, options);
+        if (effect === 'spin') {
+          button.addEventListener('pointerdown', event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            moved = false;
+            speed = 0;
+            drag = { id: event.pointerId, start: event.clientX, x: event.clientX, at: event.timeStamp };
+            button.setPointerCapture(event.pointerId);
+          }, options);
+          button.addEventListener('pointermove', event => {
+            if (!drag || event.pointerId !== drag.id) return;
+            if (Math.abs(event.clientX - drag.start) > 5) moved = true;
+            const delta = (event.clientX - drag.x) * Math.PI * 2 / button.offsetWidth;
+            offset += delta;
+            speed = Math.max(-14, Math.min(14, delta * 1000 / Math.max(8, event.timeStamp - drag.at)));
+            drag.x = event.clientX;
+            drag.at = event.timeStamp;
+          }, options);
+          button.addEventListener('lostpointercapture', event => {
+            if (drag?.id !== event.pointerId) return;
+            if (event.timeStamp - drag.at > 100) speed = 0;
+            drag = undefined;
+          }, options);
+        }
+      }
       const draw = (now: number) => {
         frame = requestAnimationFrame(draw);
         if (last && now - last < 32) return;
@@ -37,12 +73,23 @@
         const ease = 1 - Math.exp(-8 * dt);
         x += (targetX - x) * ease;
         y += (targetY - y) * ease;
-        renderer!.draw(elapsed, x, y);
+        if (!drag) {
+          const decay = Math.exp(-2.15 * dt);
+          offset += speed * (1 - decay) / 2.15;
+          speed *= decay;
+        }
+        progress = Math.min(1, progress + dt / (effect === 'flip' ? 1.15 : 2.2));
+        const flip = effect === 'flip' ? progress * progress * (3 - 2 * progress) * Math.PI * 2 : 0;
+        renderer!.draw(elapsed, x, y, offset, flip, effect === 'eclipse' ? progress : 1);
+        if (button?.disabled) button.disabled = false;
         if (!this.hasAttribute('data-ready')) this.setAttribute('data-ready', '');
       };
       const sync = () => {
         const allowed = motion.matches && document.documentElement.dataset.motion !== 'paused';
-        if (!allowed || lost) this.removeAttribute('data-ready');
+        if (!allowed || lost) {
+          this.removeAttribute('data-ready');
+          if (button) button.disabled = true;
+        }
         if (!visible || document.hidden || !allowed || lost || failed) {
           cancelAnimationFrame(frame);
           frame = last = 0;
@@ -81,6 +128,7 @@
         observer.disconnect();
         cancelAnimationFrame(frame);
         renderer?.dispose();
+        if (button) button.disabled = true;
         this.removeAttribute('data-ready');
       };
     }

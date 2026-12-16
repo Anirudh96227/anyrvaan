@@ -48,8 +48,10 @@ const latestPost = live.journal[0];
 			id="hero"
 			class="relative flex min-h-svh flex-col items-center justify-center px-6 py-28 text-center text-neutral-50"
 		>
-			<span class="hero-emblem" aria-hidden="true"><BrandMark3D /></span>
 			<div class="flex flex-col items-center">
+				<button class="hero-emblem" type="button" data-mark="spin" aria-label="Spin the inner crescent" disabled>
+					<BrandMark3D />
+				</button>
 				<h1 class="hero-wordmark" aria-label={studioName}>{studioName}</h1>
 				<p class="hero-line hero-line--1 hero-tagline"><StudioTagline /></p>
 				<p class="hero-intro mt-10 max-w-lg text-balance text-body-lg text-neutral-300">
@@ -64,8 +66,6 @@ const latestPost = live.journal[0];
 					</a>
 				</div>
 			</div>
-
-			<span class="night-sea" aria-hidden="true"><tide-light></tide-light></span>
 
 			<!-- Scroll cue: a thin line with a light travelling down it, inviting descent.
 			     It's a real link that scrolls to the work. -->
@@ -162,44 +162,6 @@ const latestPost = live.journal[0];
 	</main>
 	<Footer />
 </Layout>
-
-<script>
-	class TideLight extends HTMLElement {
-		private resize = new ResizeObserver(() => this.update());
-		private effect?: import('../scripts/mobile-tide').Tide;
-		private loading = false;
-
-		connectedCallback() {
-			this.resize.observe(this);
-		}
-
-		disconnectedCallback() {
-			this.resize.disconnect();
-			this.effect?.dispose();
-			this.effect = undefined;
-		}
-
-		private async update() {
-			// Let the same CSS rules handle desktop, short landscape and reduced motion.
-			if (!this.offsetWidth) {
-				this.effect?.dispose();
-				this.effect = undefined;
-				return;
-			}
-			if (this.loading || this.effect) return;
-			this.loading = true;
-			try {
-				const { createTide } = await import('../scripts/mobile-tide');
-				if (this.isConnected && this.offsetWidth) this.effect = createTide(this);
-			} catch {
-				// The still artwork is complete without WebGL.
-			} finally {
-				this.loading = false;
-			}
-		}
-	}
-	customElements.define('tide-light', TideLight);
-</script>
 
 <style>
 	.hero-wordmark {
@@ -321,7 +283,7 @@ const latestPost = live.journal[0];
 		}
 	}
 
-	.hero-emblem, .night-sea, tide-light { display: none; }
+	.hero-emblem { display: none; }
 	@media (max-width: 699px), (max-width: 1000px) and (max-aspect-ratio: 3/4), (max-width: 1000px) and (pointer: coarse) {
 		:global(gallery-corridor), #hero [data-gallery-toggle], #hero .scroll-cue { display: none; }
 		#hero {
@@ -365,74 +327,54 @@ const latestPost = live.journal[0];
 		}
 		#hero .hero-actions a:first-child span { color: inherit; }
 
-		@media (prefers-reduced-motion: no-preference) {
-			tide-light {
-				display: block;
-				position: absolute;
-				inset: 0;
-				pointer-events: none;
-			}
-			tide-light :global(canvas) { display: block; width: 100%; height: 100%; }
-		}
-		/* The artwork uses only the space above and below the copy. */
-		.hero-emblem, .night-sea {
+		.hero-emblem {
 			display: block;
 			position: relative;
-			flex: 1 0 0;
-			min-height: 7rem;
-			width: 100%;
+			flex: none;
+			width: min(58vw, 28svh, 17rem);
+			margin-bottom: clamp(.85rem, 2.5svh, 2rem);
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: radial-gradient(circle, #51267835, transparent 71%);
+			-webkit-tap-highlight-color: transparent;
+			user-select: none;
+		}
+		.hero-emblem:enabled { cursor: pointer; touch-action: pan-y pinch-zoom; }
+		.hero-emblem:disabled { pointer-events: none; }
+		.hero-emblem:focus-visible { outline: 2px solid #d7bdff; outline-offset: 5px; }
+		.hero-emblem :global(moon-mark) { width: 100%; pointer-events: none; }
+		.hero-emblem[data-mark="eclipse"] {
+			width: min(80vw, 39svh, 23rem);
+			margin-bottom: max(-2.3svh, -5vw);
+		}
+		.hero-emblem[data-mark="eclipse"] + h1 {
 			pointer-events: none;
-			overflow: hidden;
+			text-shadow: 0 0 12px black, 0 0 24px black;
 		}
-		.hero-emblem {
-			display: grid;
-			place-items: center;
-			container-type: size;
-			background: radial-gradient(ellipse closest-side at 50% 59%, #5e31922e, transparent);
+		.hero-emblem[data-mark="flip"] {
+			order: 1;
+			width: min(39vw, 19svh, 12rem);
+			margin: clamp(1.25rem, 4svh, 3rem) 0 .5rem;
 		}
-		.hero-emblem :global(moon-mark) {
-			width: min(48vw, 22svh, 13rem);
-			max-width: 80cqh;
-			margin-top: min(5svh, 18cqh, 2.5rem);
-		}
-		.night-sea::before {
-			content: '';
-			position: absolute;
-			inset: 0;
-			opacity: .52;
-			background:
-				radial-gradient(ellipse 19% 48% at 73% 64%, #d6d3ff2e, transparent),
-				url('/lab/steal-the-moon/v2/paint-sea.webp') 4% center / cover no-repeat;
-			background-blend-mode: color-dodge;
-			mask-image: linear-gradient(transparent 5%, black 43%, black 70%, transparent);
-		}
+		.hero-emblem[data-mark="flip"] ~ :is(.hero-intro, .hero-actions) { order: 2; }
 		:global(body[data-section="home"] .site-nav) {
 			background: linear-gradient(#000d, #0007 65%, transparent);
 		}
-		/* Short landscape screens leave room at the sides of the introduction. */
 		@media (orientation: landscape) and (max-height: 560px) {
-			tide-light { display: none; }
-			#hero { padding: 4rem 0 1rem; }
-			#hero .hero-emblem, #hero .night-sea { position: absolute; }
+			#hero { padding-top: 3rem; }
+			#hero > div {
+				display: grid;
+				grid-template-columns: auto auto;
+				justify-items: center;
+				justify-content: center;
+				column-gap: 5vw;
+			}
 			#hero .hero-emblem {
-				top: 0;
-				left: 0;
-				height: 100%;
-				width: 27%;
-			}
-			#hero .hero-emblem :global(moon-mark) { width: min(21vw, 36svh); }
-			#hero .night-sea {
-				transform: scaleX(-1);
-				bottom: 0;
-				right: 0;
-				width: min(30%, 57svh);
-				height: 72%;
-			}
-			#hero .night-sea::before {
-				background-image: linear-gradient(#000, transparent 26%, transparent 79%, #000), url('/lab/steal-the-moon/v2/paint-sea.webp');
-				background-position: center, 27% center;
-				background-blend-mode: normal;
-				mask-image: linear-gradient(to right, black 20%, transparent 84%);
+				width: min(24vw, 41svh);
+				grid-area: 1 / 1 / 5 / 2;
+				margin: 0;
+				order: 0;
 			}
 			#hero .hero-intro {
 				width: min(52vw, 24rem);

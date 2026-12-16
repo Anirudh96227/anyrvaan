@@ -69,6 +69,7 @@ void main() {
 const fragment = `#version 300 es
 precision highp float;
 uniform float seconds;
+uniform float eclipse;
 in vec3 position;
 in vec3 normal;
 in vec2 finishUV;
@@ -118,7 +119,15 @@ void main() {
   bevel += vec3(1.08,.92,1.25)*glint;
   vec3 body = finish * (.83+.28*gleam);
   vec3 reflection = light * (.21+.41*finish+.38*fresnel+.28*side) + bevel;
-  colour = vec4(body + reflection, 1);
+  vec3 result = body + reflection;
+  if (eclipse < 1.) {
+    float shade = sin(eclipse * 3.14159265);
+    float angle = atan(position.x, position.y) - 6.2831853 * eclipse;
+    float sweep = pow(max(0., cos(angle)), 13.);
+    result *= 1. - .92 * shade;
+    result += shade * (sweep * (.54 + fresnel) + .38 * fresnel) * vec3(.77, .52, 1.);
+  }
+  colour = vec4(result, 1);
 }`;
 
 export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImageElement) {
@@ -154,19 +163,21 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
   // Keep the narrow bands distinct on the foreshortened side of the moon.
   gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 2.5);
   gl.uniform1i(gl.getUniformLocation(program, 'finishMap'), 0);
+  const eclipse = gl.getUniformLocation(program, 'eclipse');
   const time = gl.getUniformLocation(program, 'seconds');
   const phase = gl.getUniformLocation(program, 'phase');
   const tilt = gl.getUniformLocation(program, 'tilt');
   const inner = gl.getUniformLocation(program, 'innerMoon');
 
   return {
-    draw(seconds: number, x: number, y: number) {
+    draw(seconds: number, x: number, y: number, offset = 0, flip = 0, sweep = 1) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(time, seconds);
+      gl.uniform1f(eclipse, sweep);
       const turn = seconds * Math.PI / 8;
-      gl.uniform1f(phase, turn - .58 * Math.sin(turn));
-      gl.uniform2f(tilt, x * .24, y * .19);
+      gl.uniform1f(phase, turn - .58 * Math.sin(turn) + offset);
+      gl.uniform2f(tilt, x * .24 + flip, y * .19);
       for (const moon of [0, 1]) {
         gl.uniform1i(inner, moon);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (sides + 1) * 2, segments);
