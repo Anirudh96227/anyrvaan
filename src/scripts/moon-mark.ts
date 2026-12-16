@@ -1,3 +1,5 @@
+import type { Reveal } from './mark-reveals';
+
 // Radii and widths use pixels from the original 760px studio mark.
 // A smooth section closes to a point at each end of the two crescents.
 const segments = 160;
@@ -5,6 +7,7 @@ const sides = 48;
 const vertex = `#version 300 es
 uniform float phase;
 uniform float formation;
+uniform highp int reveal;
 out float age;
 uniform vec2 tilt;
 uniform float hero;
@@ -26,6 +29,8 @@ mat3 rotateZ(float a) {
 
 // Measure time from the moment the electrical front reaches this section.
 float localAge(float u) {
+  if (reveal == 1) return formation - (innerMoon ? 2.32 + abs(u) * 1.42 : 1.14 + .48 * abs(u));
+  if (reveal == 2) return formation - (1.05 + (innerMoon ? .76 : 0.) + .88 * (1. + (innerMoon ? -u : u)));
   return formation - (innerMoon ? 2.10 + (1. - abs(u)) * 1.42 : .64 + abs(u) * 1.96);
 }
 
@@ -44,8 +49,15 @@ vec3 surface(float u, float v) {
   // Grow the cross-section from a narrow hot thread into the full glass band.
   float solid = smoothstep(.0, .46, localAge(u));
   float thickness = .09 + .91 * solid;
+  if (reveal == 1 && !innerMoon) {
+    float opening = smoothstep(1.28, 2.78, formation);
+    float arc = u * mix(3.14159265, radians(155.8), opening);
+    dir = vec2(sin(arc), cos(arc));
+    thickness *= opening;
+    radius = mix(295.3 + halfWidth, radius, opening);
+  }
   float r = radius - halfWidth * (1. - thickness * cos(v))
-            + (1. - solid) * (1.53 * sin(u * 119.) + .9 * sin(u * 231.));
+            + (reveal == 0 ? 1. - solid : 0.) * (1.53 * sin(u * 119.) + .9 * sin(u * 231.));
   // Roll the crown of the polished section from one edge to the other.
   float ridge = sin(a*2.45 + (innerMoon ? .95 : -.3));
   float depth = thickness * halfWidth * (.73 + .12*sin(a*2.0)) * sin(v)
@@ -93,6 +105,7 @@ uniform float hero;
 uniform float energy;
 uniform bool innerMoon;
 uniform vec3 storm;
+uniform highp int reveal;
 in vec3 glass;
 in float age;
 in vec3 position;
@@ -191,10 +204,23 @@ void main() {
   if (hero > .5) {
     // Keep the blacks deep and roll off the hottest moving highlights.
     vec3 softbox = vec3(.55,.35,.92) * pow(incidence, 4.) * (.08 + .28 * energy);
-    result = .86 * body + .70 * reflection + softbox * (.32 + fresnel) + discharge(n);
+    result = .86 * body + .70 * reflection + softbox * (.32 + fresnel);
+    // The original lightning remains touch-responsive in each study.
+    if (reveal == 0 || storm.y > 0.) result += discharge(n);
+    if (reveal == 1) {
+      float sun = seconds * .72 - 2.96;
+      float rimLight = pow(max(0., cos(orbit + seconds * .68 - sun)), 17.);
+      result += vec3(.96,.76,1.) * rimLight * (.13 + .67 * fresnel);
+    } else if (reveal == 2) {
+      float fibre = sin(8. * glass.x + seconds * 1.45 + 3. * glass.y);
+      float sheen = pow(.5 + .5 * fibre, 8.);
+      result += vec3(.55,.35,1.) * sheen * (.10 + energy * .27);
+    }
     if (age < 1.05) {
       float trail = 1. - smoothstep(.03, 1.05, age);
-      float vein = abs(glass.y - fracture(glass.x + (innerMoon ? 2.7 : .7)));
+      float core = reveal == 0 ? fracture(glass.x + (innerMoon ? 2.7 : .7))
+        : reveal == 1 ? .9 : .36 * sin(8. * glass.x + seconds * 1.45);
+      float vein = abs(glass.y - core);
       float white = exp(-age * 8.) + exp(-vein * 8.) * trail;
       vec3 violet = vec3(.60, .24, 1.) * (.31 + .77 * fresnel) * trail;
       result = result * smoothstep(.0, .53, age) + violet + vec3(1.4,1.15,1.7) * white;
@@ -206,6 +232,7 @@ void main() {
 }`;
 
 type Spin = {
+  reveal: Reveal;
   formation: number;
   angle: number;
   energy: number;
@@ -251,6 +278,7 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
   const energy = gl.getUniformLocation(program, 'energy');
   const storm = gl.getUniformLocation(program, 'storm');
   const time = gl.getUniformLocation(program, 'seconds');
+  const reveal = gl.getUniformLocation(program, 'reveal');
   const formation = gl.getUniformLocation(program, 'formation');
   const phase = gl.getUniformLocation(program, 'phase');
   const tilt = gl.getUniformLocation(program, 'tilt');
@@ -263,6 +291,7 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
       gl.uniform1f(time, seconds);
       gl.uniform1f(hero, spin ? 1 : 0);
       gl.uniform1f(formation, spin?.formation ?? 5);
+      gl.uniform1i(reveal, spin?.reveal === 'eclipse' ? 1 : spin?.reveal === 'silk' ? 2 : 0);
       gl.uniform1f(energy, spin?.energy ?? 0);
       if (spin) gl.uniform3f(storm, spin.flashAge, spin.strike, spin.direction);
       const turn = seconds * Math.PI / 8;

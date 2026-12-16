@@ -14,9 +14,12 @@
     position: absolute;
     pointer-events: none;
     width: calc(40000% / 260);
-    height: calc(56000% / 260);
+    height: calc(60600% / 260);
     left: calc(-7000% / 260);
     top: calc(-30000% / 260);
+    mask-image: linear-gradient(transparent, black 6%, black 90%, transparent 97%),
+      linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+    mask-composite: intersect;
   }
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
     :global([data-mark]) moon-mark:not([data-ready], [data-static]) img {
@@ -37,6 +40,8 @@
       const canvas = this.querySelector('canvas')!;
       const artwork = this.querySelector('img')!;
       const button = this.closest<HTMLButtonElement>('button[data-mark]');
+      const variant = button && new URLSearchParams(location.search).get('reveal');
+      const reveal = variant === 'silk' || variant === 'eclipse' ? variant : 'tempest';
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const events = new AbortController();
       const options = { signal: events.signal };
@@ -101,7 +106,7 @@
       }
       function advance(dt: number) {
         flashAge += dt;
-        if (flashAge > 6.4 + (strike % 3) * .73) strikeGlass(-direction);
+        if (reveal === 'tempest' && flashAge > 6.4 + (strike % 3) * .73) strikeGlass(-direction);
         // Small integration steps keep the spring stable on slow phones.
         for (let remaining = dt; remaining > 0; remaining -= 1 / 120) {
           const step = Math.min(1 / 120, remaining);
@@ -137,7 +142,7 @@
           if (formation >= 4.6) finishIntro();
           else lightning?.draw(formation);
         } else if (button) advance(dt);
-        renderer!.draw(elapsed, x, y, button ? { formation, angle, energy, flashAge, strike, direction } : undefined);
+        renderer!.draw(elapsed, x, y, button ? { reveal, formation, angle, energy, flashAge, strike, direction } : undefined);
         if (button?.disabled) button.disabled = false;
         if (!this.hasAttribute('data-ready')) this.setAttribute('data-ready', '');
       };
@@ -163,11 +168,22 @@
           return;
         }
         if (formation < 5 && !lightning) {
-          lightning = createStrike(this, Math.min(420, canvas.width));
+          lightning = createStrike(this, Math.min(420, canvas.width), reveal);
           if (!lightning) finishIntro();
         }
         frame = requestAnimationFrame(draw);
       };
+      if (button) this.addEventListener('replay-mark', () => {
+        if (!motion.matches || document.documentElement.dataset.motion === 'paused' || lost || failed) return;
+        finishIntro();
+        angle = idle = speed = energy = formation = elapsed = strike = 0;
+        flashAge = 2.2;
+        settling = false;
+        drag = undefined;
+        cancelAnimationFrame(frame);
+        frame = last = 0;
+        sync();
+      }, options);
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         sync();

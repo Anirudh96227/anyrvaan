@@ -1,17 +1,19 @@
+import { eclipse, silk, shock, type Reveal } from './mark-reveals';
+
 // Overlay coordinates are in the same 260-unit square as the WebGL mark.
 // Build the branching paths once, then advance their tips with the glass.
 type Point = [number, number];
 
-export function createStrike(host: HTMLElement, resolution: number) {
+export function createStrike(host: HTMLElement, resolution: number, reveal: Reveal) {
   const canvas = document.createElement('canvas');
   canvas.className = 'strike';
   canvas.width = Math.round(resolution * 400 / 260);
-  canvas.height = Math.round(resolution * 560 / 260);
+  canvas.height = Math.round(resolution * 606 / 260);
   const context = canvas.getContext('2d');
   if (!context) return;
   const ctx = context;
   host.append(canvas);
-  ctx.setTransform(canvas.width / 400, 0, 0, canvas.height / 560, canvas.width * .175, canvas.height * 300 / 560);
+  ctx.setTransform(canvas.width / 400, 0, 0, canvas.height / 606, canvas.width * .175, canvas.height * 300 / 606);
 
   // Recursive midpoint displacement gives each fork detail at several scales.
   function path(a: Point, b: Point, levels: number): Point[] {
@@ -20,6 +22,17 @@ export function createStrike(host: HTMLElement, resolution: number) {
     const mid: Point = [(a[0] + b[0]) / 2 + (a[1] - b[1]) * bend,
       (a[1] + b[1]) / 2 + (b[0] - a[0]) * bend];
     return [...path(a, mid, levels - 1).slice(0, -1), ...path(mid, b, levels - 1)];
+  }
+  if (reveal !== 'tempest') {
+    const render = reveal === 'silk' ? silk : eclipse;
+    return {
+      draw(t: number) {
+        ctx.clearRect(-70, -300, 400, 606);
+        ctx.globalCompositeOperation = 'lighter';
+        render(ctx, glow, t);
+      },
+      dispose() { canvas.remove(); },
+    };
   }
   const leader = [...path([78, -300], [100, -92], 6), ...path([100, -92], [130, 28], 5)];
   const forks = [27, 43, 55, 65, 72, 79, 87].map((index, i) => {
@@ -67,11 +80,12 @@ export function createStrike(host: HTMLElement, resolution: number) {
   }
   return {
     draw(t: number) {
-      ctx.clearRect(-70, -300, 400, 560);
+      ctx.clearRect(-70, -300, 400, 606);
       ctx.globalCompositeOperation = 'lighter';
+      shock(ctx, glow, t);
       const progress = .41 + .59 * Math.pow(Math.min(1, t / .64), .8);
       const impact = Math.exp(-Math.abs(t - .64) * 6);
-      const charge = (.54 + .66 * impact) * Math.max(0, 1 - Math.max(0, t - .72) / .58);
+      const charge = (.60 + .77 * impact + .51 * Math.exp(-Math.abs(t - .89) * 16)) * Math.max(0, 1 - Math.max(0, t - .72) / .58);
       if (charge > 0) {
         for (const { start, branch, twig } of forks) {
           const reach = (progress - start) * 5;
