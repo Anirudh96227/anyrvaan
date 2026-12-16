@@ -22,7 +22,6 @@
       const canvas = this.querySelector('canvas')!;
       const artwork = this.querySelector('img')!;
       const button = this.closest<HTMLButtonElement>('button[data-mark]');
-      const effect = button?.dataset.mark;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const events = new AbortController();
       const options = { signal: events.signal };
@@ -30,57 +29,100 @@
       let visible = false, lost = false, failed = false;
       let frame = 0, last = 0, elapsed = 0;
       let x = 0, y = 0, targetX = 0, targetY = 0;
-      // Give the inner crescent momentum without taking over vertical scrolling.
-      let offset = 0, speed = 0, progress = 1;
+      // Horizontal drags turn the inner moon directly. A release leaves momentum,
+      // then a damped spring catches it on the nearest complete revolution.
+      const tau = 2 * Math.PI;
+      let angle = 0, speed = 0, idle = 0, settling = false;
+      let catching = false, flashAge = -.7, strike = 0, direction = 1;
+      function strikeGlass(sign: number) {
+        flashAge = 0;
+        strike += 1;
+        direction = sign;
+      }
+      let rock = 0, rockSpeed = 0, energy = 0;
       let drag: { id: number; start: number; x: number; at: number } | undefined;
       let moved = false;
       if (button) {
         button.addEventListener('click', event => {
           if (moved && event.detail) return;
-          if (effect === 'spin') speed = 12;
-          else if (progress === 1) progress = 0;
+          const box = button.getBoundingClientRect();
+          strikeGlass(event.detail && event.clientX < box.left + box.width / 2 ? -1 : 1);
+          catching = false;
+          speed = direction * 10.7;
+          rockSpeed = -direction * 3.2;
+          settling = true;
         }, options);
-        if (effect === 'spin') {
-          button.addEventListener('pointerdown', event => {
-            if (!event.isPrimary || event.button !== 0) return;
-            moved = false;
-            speed = 0;
-            drag = { id: event.pointerId, start: event.clientX, x: event.clientX, at: event.timeStamp };
-            button.setPointerCapture(event.pointerId);
-          }, options);
-          button.addEventListener('pointermove', event => {
-            if (!drag || event.pointerId !== drag.id) return;
-            if (Math.abs(event.clientX - drag.start) > 5) moved = true;
-            const delta = (event.clientX - drag.x) * Math.PI * 2 / button.offsetWidth;
-            offset += delta;
-            speed = Math.max(-14, Math.min(14, delta * 1000 / Math.max(8, event.timeStamp - drag.at)));
-            drag.x = event.clientX;
-            drag.at = event.timeStamp;
-          }, options);
-          button.addEventListener('lostpointercapture', event => {
-            if (drag?.id !== event.pointerId) return;
-            if (event.timeStamp - drag.at > 100) speed = 0;
-            drag = undefined;
-          }, options);
+        button.addEventListener('pointerdown', event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          const box = button.getBoundingClientRect();
+          targetX = (event.clientX - box.left) / box.width * 2 - 1;
+          targetY = (event.clientY - box.top) / box.height * 2 - 1;
+          moved = false;
+          speed = 0;
+          drag = { id: event.pointerId, start: event.clientX, x: event.clientX, at: event.timeStamp };
+          button.setPointerCapture(event.pointerId);
+        }, options);
+        button.addEventListener('pointermove', event => {
+          if (!drag || event.pointerId !== drag.id) return;
+          if (!moved && Math.abs(event.clientX - drag.start) > 5) {
+            moved = true;
+            strikeGlass(Math.sign(event.clientX - drag.start));
+          }
+          const delta = (event.clientX - drag.x) * tau / button.offsetWidth;
+          angle += delta;
+          const velocity = delta * 1000 / Math.max(8, event.timeStamp - drag.at);
+          speed = Math.max(-17, Math.min(17, speed * .35 + velocity * .65));
+          drag.x = event.clientX;
+          drag.at = event.timeStamp;
+        }, options);
+        button.addEventListener('lostpointercapture', event => {
+          if (drag?.id !== event.pointerId) return;
+          if (event.timeStamp - drag.at > 100) speed = 0;
+          rockSpeed = -speed * .24;
+          drag = undefined;
+          catching = false;
+          settling = true;
+          targetX = targetY = 0;
+        }, options);
+      }
+      function advance(dt: number) {
+        flashAge += dt;
+        if (flashAge > 6.4 + (strike % 3) * .73) strikeGlass(-direction);
+        // Small integration steps keep the spring stable on slow phones.
+        for (let remaining = dt; remaining > 0; remaining -= 1 / 120) {
+          const step = Math.min(1 / 120, remaining);
+          if (!drag && settling) {
+            const error = Math.round(angle / tau) * tau - angle;
+            if (Math.abs(speed) <= 1.4) catching = true;
+            if (!catching) speed *= Math.exp(-1.62 * step);
+            else speed += (23 * error - 7.2 * speed) * step;
+            angle += speed * step;
+            if (Math.abs(error) < .002 && Math.abs(speed) < .01) {
+              angle = speed = idle = 0;
+              settling = false;
+            }
+          } else if (!drag) {
+            idle += step * tau / 16;
+            angle = idle - .78 * Math.sin(idle);
+          }
+          const kick = Math.max(-1, Math.min(1, speed / 10));
+          rockSpeed += (-57 * rock - 6.3 * rockSpeed - 9 * kick) * step;
+          rock += rockSpeed * step;
+          energy += (Math.abs(kick) - energy) * (1 - Math.exp(-7 * step));
         }
       }
       const draw = (now: number) => {
         frame = requestAnimationFrame(draw);
-        if (last && now - last < 32) return;
+        const active = button && (drag || energy > .035 || (flashAge >= 0 && flashAge < 2.2));
+        if (last && now - last < (active ? 15 : 32)) return;
         const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
         last = now;
         elapsed += dt;
         const ease = 1 - Math.exp(-8 * dt);
         x += (targetX - x) * ease;
         y += (targetY - y) * ease;
-        if (!drag) {
-          const decay = Math.exp(-2.15 * dt);
-          offset += speed * (1 - decay) / 2.15;
-          speed *= decay;
-        }
-        progress = Math.min(1, progress + dt / (effect === 'flip' ? 1.15 : 2.2));
-        const flip = effect === 'flip' ? progress * progress * (3 - 2 * progress) * Math.PI * 2 : 0;
-        renderer!.draw(elapsed, x, y, offset, flip, effect === 'eclipse' ? progress : 1);
+        if (button) advance(dt);
+        renderer!.draw(elapsed, x, y, button ? { angle, rock, energy, flashAge, strike, direction } : undefined);
         if (button?.disabled) button.disabled = false;
         if (!this.hasAttribute('data-ready')) this.setAttribute('data-ready', '');
       };
@@ -96,6 +138,7 @@
           return;
         }
         if (frame || !artwork.complete || !artwork.naturalWidth) return;
+        if (button && !renderer) canvas.width = canvas.height = Math.min(640, Math.max(320, Math.round(button.offsetWidth * devicePixelRatio)));
         renderer ??= createMoonRenderer(canvas, artwork);
         if (!renderer) { failed = true; return; }
         frame = requestAnimationFrame(draw);
@@ -106,13 +149,14 @@
       });
       observer.observe(this);
       artwork.addEventListener('load', sync, options);
-      this.addEventListener('pointermove', event => {
-        if (event.pointerType === 'touch') return;
+      const hitArea: HTMLElement = button ?? this;
+      hitArea.addEventListener('pointermove', event => {
+        if (event.pointerType === 'touch' && !drag) return;
         const rect = this.getBoundingClientRect();
         targetX = 2 * (event.clientX - rect.left) / rect.width - 1;
         targetY = 2 * (event.clientY - rect.top) / rect.height - 1;
       }, options);
-      this.addEventListener('pointerleave', () => { targetX = targetY = 0; }, options);
+      hitArea.addEventListener('pointerleave', () => { targetX = targetY = 0; }, options);
       canvas.addEventListener('webglcontextlost', event => {
         event.preventDefault();
         lost = true;

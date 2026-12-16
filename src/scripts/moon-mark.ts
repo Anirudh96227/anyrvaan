@@ -5,6 +5,9 @@ const sides = 48;
 const vertex = `#version 300 es
 uniform float phase;
 uniform vec2 tilt;
+uniform float hero;
+uniform float energy;
+out vec3 glass;
 uniform bool innerMoon;
 out vec3 position;
 out vec3 normal;
@@ -53,7 +56,12 @@ void main() {
   vec3 centre = (innerMoon ? vec3(1,-68,0) : vec3(0,3,0)) * (260./760.);
   // The inner moon turns around its own centre. At each quarter-turn
   // it leans into depth, keeping the open crescent readable in projection.
-  mat3 spin = innerMoon ? rotateY(0.99*sin(phase)) * rotateZ(3.14159265-phase) : mat3(1);
+  float yaw = (.99 + .18 * energy) * sin(phase);
+  float pitch = (.13 * hero + .35 * energy) * (1. - cos(phase));
+  float cp = cos(pitch), sp = sin(pitch);
+  mat3 tumble = mat3(1,0,0, 0,cp,sp, 0,-sp,cp) * rotateY(yaw);
+  mat3 spin = innerMoon ? tumble * rotateZ(3.14159265-phase) : mat3(1);
+  glass = vec3(u, cos(v), sin(v));
   vec3 local = surface(u,v);
   // Project the two halves of the original artwork onto the resting
   // crescents. The finish stays attached to each mesh as it turns.
@@ -62,14 +70,18 @@ void main() {
   finishUV = .5 + rest*vec2(1,-1)/260.;
   position = pose * (centre + spin*local);
   normal = pose * spin * normalize(cross(across,tangent));
-  // Orthographic projection keeps the logo true to the source head-on.
-  gl_Position = vec4(position.xy/130.0, -position.z/200.0, 1.0);
+  // A small amount of perspective brings the turning edge towards the viewer.
+  gl_Position = vec4(position.xy/130.0, -position.z/200.0, 1. - hero * position.z/550.);
 }`;
 
 const fragment = `#version 300 es
 precision highp float;
 uniform float seconds;
-uniform float eclipse;
+uniform float hero;
+uniform float energy;
+uniform bool innerMoon;
+uniform vec3 storm;
+in vec3 glass;
 in vec3 position;
 in vec3 normal;
 in vec2 finishUV;
@@ -91,8 +103,48 @@ float panel(vec3 ray, vec3 centre, vec2 size, float roll, float blur) {
   return 1.0-smoothstep(-blur,blur,max(d.x,d.y));
 }
 
+// A filament branches through the glass in the crescent's own coordinates.
+// Its bright front travels faster than the diffuse afterglow fades.
+float noise1(float x) {
+  float i = floor(x);
+  vec2 p = fract(vec2(i, i + 1.) * .1031);
+  p *= p + 33.33;
+  p = fract(p * (p + p));
+  return mix(p.x, p.y, fract(x)) * 2. - 1.;
+}
+float fracture(float x) {
+  return .37 * noise1(13. * x) + .20 * noise1(36. * x) +
+         .095 * noise1(81. * x) + .054 * noise1(176. * x);
+}
+vec3 discharge(vec3 n) {
+  float age = storm.x - (innerMoon ? .31 : 0.);
+  if (age < 0. || age > 1.94) return vec3(0.);
+  float u = storm.z * (innerMoon ? -1. : 1.) * glass.x * .5 + .5;
+  float head = age * 1.05 - .08;
+  float distance = head - u;
+  if (distance < -.19 || distance > .90) return vec3(0.);
+  float seed = mod(storm.y, 29.) * 2.34 + (innerMoon ? 2.2 : 0.);
+  float x = u + seed;
+  // Refract the channels slightly behind the polished face as it turns.
+  float y = glass.y + .16 * (n.x - n.y);
+  float centre = fracture(x) + .048 * noise1(x * 47. + age * 4.);
+  float d = abs(y - centre);
+  float width = clamp(fwidth(y), .026, .18);
+  float core = 1. - smoothstep(.012, width + .036, d);
+  float haze = exp(-d * 4.6);
+  float cell = fract(x * 6.);
+  float split = abs(y - centre - cell * (.64 + .38 * noise1(x * 54.)));
+  float branch = (1. - smoothstep(.015, width * .8 + .032, split)) * (1. - cell);
+  float pulse = smoothstep(-.18, .015, distance) * (1. - smoothstep(.0, .65, distance));
+  float front = exp(-abs(distance) * 9.);
+  float edge = smoothstep(.0, .38, abs(glass.z)) * smoothstep(.0, .11, 1. - abs(glass.x));
+  vec3 glow = vec3(.46, .12, 1.) * (haze * .74 + front * .22);
+  vec3 bolt = vec3(.93, .78, 1.) * (core + .63 * branch);
+  return edge * pulse * (.55 + .66 * energy) * (glow + bolt);
+}
+
 void main() {
-  vec3 view = vec3(0,0,1);
+  vec3 view = normalize(vec3(0,0,550) - hero * position);
   vec3 n = normalize(normal);
   vec3 ray = reflect(-view,n);
   // Preserve the ink-black faces and silver facets of the studio mark.
@@ -109,6 +161,8 @@ void main() {
   float fresnel = pow(1.0-clamp(dot(n,view),0.,1.),3.);
   vec3 key = vec3(-280.+250.*a,320.+60.*b,260.);
   vec3 rim = vec3(370.,40.+230.*b,40.+180.*a);
+  float orbit = atan(position.y, position.x) - seconds * .68;
+  float incidence = max(0., cos(orbit + 1.3 * sin(seconds)));
   vec3 light = vec3(.77,.57,1.) * panel(ray,key,vec2(145,27),-.57,58.);
   light += vec3(.63,.36,1.) * panel(ray,rim,vec2(30,184),.35,47.);
   light += vec3(.95,.88,1.) * panel(ray,vec3(175.*b,-340.,180.),vec2(127,23),.32,46.);
@@ -120,15 +174,24 @@ void main() {
   vec3 body = finish * (.83+.28*gleam);
   vec3 reflection = light * (.21+.41*finish+.38*fresnel+.28*side) + bevel;
   vec3 result = body + reflection;
-  if (eclipse < 1.) {
-    float shade = sin(eclipse * 3.14159265);
-    float angle = atan(position.x, position.y) - 6.2831853 * eclipse;
-    float sweep = pow(max(0., cos(angle)), 13.);
-    result *= 1. - .92 * shade;
-    result += shade * (sweep * (.54 + fresnel) + .38 * fresnel) * vec3(.77, .52, 1.);
+  if (hero > .5) {
+    // Keep the blacks deep and roll off the hottest moving highlights.
+    vec3 softbox = vec3(.55,.35,.92) * pow(incidence, 4.) * (.08 + .28 * energy);
+    result = .86 * body + .70 * reflection + softbox * (.32 + fresnel) + discharge(n);
+    vec3 high = max(result - .65, 0.);
+    result = min(result, .65) + high / (1. + high * 2.6);
   }
   colour = vec4(result, 1);
 }`;
+
+type Spin = {
+  angle: number;
+  rock: number;
+  energy: number;
+  flashAge: number;
+  strike: number;
+  direction: number;
+};
 
 export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImageElement) {
   const gl = canvas.getContext('webgl2', {
@@ -163,21 +226,27 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
   // Keep the narrow bands distinct on the foreshortened side of the moon.
   gl.texParameterf(gl.TEXTURE_2D, gl.TEXTURE_MAX_LOD, 2.5);
   gl.uniform1i(gl.getUniformLocation(program, 'finishMap'), 0);
-  const eclipse = gl.getUniformLocation(program, 'eclipse');
+  const hero = gl.getUniformLocation(program, 'hero');
+  const energy = gl.getUniformLocation(program, 'energy');
+  const storm = gl.getUniformLocation(program, 'storm');
   const time = gl.getUniformLocation(program, 'seconds');
   const phase = gl.getUniformLocation(program, 'phase');
   const tilt = gl.getUniformLocation(program, 'tilt');
   const inner = gl.getUniformLocation(program, 'innerMoon');
 
   return {
-    draw(seconds: number, x: number, y: number, offset = 0, flip = 0, sweep = 1) {
+    draw(seconds: number, x: number, y: number, spin?: Spin) {
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(time, seconds);
-      gl.uniform1f(eclipse, sweep);
+      gl.uniform1f(hero, spin ? 1 : 0);
+      gl.uniform1f(energy, spin?.energy ?? 0);
+      if (spin) gl.uniform3f(storm, spin.flashAge, spin.strike, spin.direction);
       const turn = seconds * Math.PI / 8;
-      gl.uniform1f(phase, turn - .58 * Math.sin(turn) + offset);
-      gl.uniform2f(tilt, x * .24 + flip, y * .19);
+      gl.uniform1f(phase, spin?.angle ?? (turn - .58 * Math.sin(turn)));
+      const yaw = spin ? .15 * Math.sin(seconds * .67) + spin.rock : 0;
+      const pitch = spin ? .09 * Math.sin(seconds * .91) + spin.rock * .52 : 0;
+      gl.uniform2f(tilt, x * .24 + yaw, y * .19 + pitch);
       for (const moon of [0, 1]) {
         gl.uniform1i(inner, moon);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (sides + 1) * 2, segments);

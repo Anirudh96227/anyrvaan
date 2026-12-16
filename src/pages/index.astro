@@ -336,28 +336,22 @@ const latestPost = live.journal[0];
 			padding: 0;
 			border: 0;
 			border-radius: 50%;
-			background: radial-gradient(circle, #51267835, transparent 71%);
+			background: radial-gradient(circle, #4b20723d, transparent 71%);
 			-webkit-tap-highlight-color: transparent;
 			user-select: none;
 		}
-		.hero-emblem:enabled { cursor: pointer; touch-action: pan-y pinch-zoom; }
+		.hero-emblem::before {
+			content: '';
+			position: absolute;
+			inset: -27%;
+			pointer-events: none;
+			background: radial-gradient(ellipse 50% 46%, #6b2ca611 20%, #8e4bcc19 54%, transparent 100%);
+		}
+		.hero-emblem:enabled { cursor: grab; touch-action: pan-y pinch-zoom; }
+		.hero-emblem:active { cursor: grabbing; }
 		.hero-emblem:disabled { pointer-events: none; }
 		.hero-emblem:focus-visible { outline: 2px solid #d7bdff; outline-offset: 5px; }
 		.hero-emblem :global(moon-mark) { width: 100%; pointer-events: none; }
-		.hero-emblem[data-mark="eclipse"] {
-			width: min(80vw, 39svh, 23rem);
-			margin-bottom: max(-2.3svh, -5vw);
-		}
-		.hero-emblem[data-mark="eclipse"] + h1 {
-			pointer-events: none;
-			text-shadow: 0 0 12px black, 0 0 24px black;
-		}
-		.hero-emblem[data-mark="flip"] {
-			order: 1;
-			width: min(39vw, 19svh, 12rem);
-			margin: clamp(1.25rem, 4svh, 3rem) 0 .5rem;
-		}
-		.hero-emblem[data-mark="flip"] ~ :is(.hero-intro, .hero-actions) { order: 2; }
 		:global(body[data-section="home"] .site-nav) {
 			background: linear-gradient(#000d, #0007 65%, transparent);
 		}
@@ -374,7 +368,6 @@ const latestPost = live.journal[0];
 				width: min(24vw, 41svh);
 				grid-area: 1 / 1 / 5 / 2;
 				margin: 0;
-				order: 0;
 			}
 			#hero .hero-intro {
 				width: min(52vw, 24rem);
