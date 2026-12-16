@@ -1,6 +1,7 @@
 // The temporary overlay and WebGL mesh share a 260-unit coordinate space.
 type Point = [number, number];
 type Glow = (point: Point, radius: number, strength: number) => void;
+export type Study = 'prism' | 'mercury' | 'echo';
 export type Reveal = 'tempest' | 'eclipse' | 'silk';
 
 const tau = Math.PI * 2;
@@ -20,7 +21,7 @@ function flare(ctx: CanvasRenderingContext2D, glow: Glow, p: Point, intensity: n
 
 // A grazing light crosses the far side of a dark disc. Its corona resolves
 // into the outside edge of the glass as the inner moon rises.
-export function eclipse(ctx: CanvasRenderingContext2D, glow: Glow, t: number) {
+export function eclipse(ctx: CanvasRenderingContext2D, glow: Glow, t: number, study: Study) {
   const light = smooth(t / .62) * (1 - smooth((t - 1.85) / 1.36));
   const radius = 44 + 57 * (1 - Math.pow(1 - Math.min(t / 1.26, 1), 3));
   const sun = -2.96 + 4.42 * smooth(t / 2.55);
@@ -64,13 +65,122 @@ export function eclipse(ctx: CanvasRenderingContext2D, glow: Glow, t: number) {
     }
     flare(ctx, glow, point(sun), light * (1.08 + .67 * Math.sin(t * 2.4) ** 4));
   }
-  // The last two glints pass each other below the lip, like a double sunrise.
-  const lift = smooth((t - 2.32) / 1.42);
-  for (const sign of [-1, 1]) {
-    const a = sign * 2.15 * lift;
+  if (t < 2.32) return;
+  const age = t - 2.32;
+  if (study === 'prism') {
+    // The seam comes down from the crown. Its caustics fan out as the
+    // edge-on glass turns towards the viewer.
+    const power = smooth(age / .31) * (1 - smooth((age - .56) / .91));
+    const tip = 49 + 164 * smooth(age / .67);
+    const spread = 43 * smooth((age - .45) / .93);
+    const beam = ctx.createLinearGradient(130, 44, 130, tip + 1);
+    beam.addColorStop(0, '#ad62ff00');
+    beam.addColorStop(.68, '#9664ff');
+    beam.addColorStop(1, '#fffaff');
+    ctx.strokeStyle = beam;
+    for (let i = -9; i <= 9; i++) {
+      const k = i / 9;
+      ctx.globalAlpha = power * (i === 0 ? 1 : .34 * (1 - Math.abs(k)));
+      ctx.lineWidth = i === 0 ? 1.8 : .8;
+      ctx.beginPath();
+      ctx.moveTo(130, 44);
+      ctx.quadraticCurveTo(130 + k * spread * 2, tip - 32, 130, tip);
+      ctx.stroke();
+    }
+    flare(ctx, glow, [130, tip], power);
+    glow([130, 156], 98, power * .43);
+  } else if (study === 'mercury') {
+    // Surface tension holds the bead at the crown before it falls and
+    // displaces two concentric ripples at the base of the inner moon.
+    const fall = Math.min(1, Math.max(0, (age - .28) / .69));
+    const y = 47 + 165 * fall * fall;
+    const size = 8.5 * smooth(age / .28) * (1 - smooth((age - .95) / .13));
+    if (size > 0) {
+      // A thin neck breaks away from the rim, trailing light behind the bead.
+      const stretch = smooth((age - .35) / .24);
+      const top = 43 + (y - 43) * stretch * .64;
+      const wake = ctx.createLinearGradient(130, top, 130, y);
+      wake.addColorStop(0, '#8849fd00');
+      wake.addColorStop(.8, '#c09bff66');
+      wake.addColorStop(1, '#f6eaff');
+      ctx.globalAlpha = smooth(age / .23) * (1 - smooth((age - .92) / .16));
+      ctx.fillStyle = wake;
+      ctx.beginPath();
+      ctx.moveTo(130, top);
+      ctx.quadraticCurveTo(130, y - size, 130 + size * .7, y);
+      ctx.lineTo(130 - size * .7, y);
+      ctx.quadraticCurveTo(130, y - size, 130, top);
+      ctx.fill();
+      glow([130, y], 38, .85 * Math.min(1, size / 7));
+      ctx.save();
+      ctx.translate(130, y);
+      ctx.scale(1 - .24 * fall, 1 + .85 * fall);
+      const bead = ctx.createRadialGradient(-size * .36, -size * .47, 0, 0, 0, size);
+      bead.addColorStop(0, '#ffffff');
+      bead.addColorStop(.21, '#cba8ff');
+      bead.addColorStop(.59, '#36175a');
+      bead.addColorStop(.85, '#170a36');
+      bead.addColorStop(1, '#e9c9ff');
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = bead;
+      ctx.beginPath();
+      ctx.arc(0, 0, size, 0, tau);
+      ctx.fill();
+      ctx.restore();
+    }
+    const impact = age - .97;
+    if (impact < 0) return;
+    flare(ctx, glow, [130, 212], 1.18 * Math.exp(-impact * 5));
+    for (let ring = 0; ring < 3; ring++) {
+      const f = impact - ring * .12;
+      if (f <= 0 || f >= .94) continue;
+      const r = 80 * (1 - Math.exp(-f * 3.4));
+      ctx.globalAlpha = .82 * (1 - f / .94) ** 2;
+      ctx.lineWidth = .97;
+      ctx.strokeStyle = '#d2aeff';
+      ctx.beginPath();
+      ctx.ellipse(130, 212, r, r * .15, 0, 0, tau);
+      ctx.stroke();
+    }
+    const lift = Math.min(1, impact / 1.16);
     const r = 59 + 16 * lift * lift;
-    glow([130 + r * Math.sin(a), 153 + r * Math.cos(a)], 41, Math.sin(lift * Math.PI) * .95);
+    for (const side of [-1, 1]) {
+      const a = side * 2.15 * lift;
+      glow([130 + r * Math.sin(a), 153 + r * Math.cos(a)], 37, Math.sin(lift * Math.PI));
+    }
+  } else {
+    const merge = smooth((age - .62) / 1.04);
+    const gap = 39 * (1 - merge);
+    for (const side of [-1, 1]) {
+      const x = 130 + gap * side;
+      const y = 171 + 41 * merge;
+      glow([x, y], 45, .62 * smooth(age / .3) * (1 - merge));
+    }
+    const pulse = Math.exp(-Math.abs(age - 1.66) * 6);
+    flare(ctx, glow, [130, 212], pulse);
   }
+}
+
+// Each reveal stays on the vertical hinge. The idle turns begin and end
+// face-on so dragging can always hand control back without a jump.
+export function openingYaw(study: Study, t: number) {
+  const age = t - 2.32;
+  if (age < 0) return 0;
+  if (study === 'prism') {
+    return 1.04 * (1 - smooth((age - .6) / 1.13))
+      - .37 * Math.sin(Math.PI * smooth((age - 1.29) / 1.69));
+  }
+  if (study === 'mercury') {
+    return .39 * Math.sin(Math.PI * smooth((age - 1.67) / 1.45));
+  }
+  return .95 * (1 - smooth((age - .4) / 1.26))
+    + .26 * Math.sin((age - 1.66) * 6) * smooth((age - 1.66) / .14) * (1 - smooth((age - 1.66) / 1.43));
+}
+
+export function idleYaw(study: Study, t: number) {
+  if (study === 'prism') return .76 * Math.sin(.7 * t) ** 3;
+  if (study === 'mercury') return -.36 * Math.sin(.59 * t) * (.73 + .27 * Math.cos(1.18 * t));
+  return .49 * Math.sin(.8 * t) - .16 * Math.sin(2.4 * t);
 }
 
 // Project two bundles of threads. Each winds through depth before it

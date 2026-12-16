@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anyrvaan · Logo studies</title>
+<title>Anyrvaan · Eclipse studies</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0c0b10;color:#f4efff;font:15px/1.45 "Segoe UI",sans-serif;text-align:center}
 button{font:inherit;font-size:15px;border:1px solid #635579;border-radius:20px;background:#211c32;color:#ecdcff;padding:6px 14px;cursor:pointer;margin-left:14px}button:hover{background:#3d315a}.again{margin:0;padding:1px 7px;vertical-align:2px}header{padding:10px 10px;color:#c9b7ed;letter-spacing:.03em}
@@ -12,16 +12,16 @@ section{display:flex;flex-direction:column;align-items:center}
 iframe{width:390px;height:844px;transform-origin:0 0;border:none;display:block}
 @media(max-width:959px){nav{display:flex;justify-content:center;gap:6px;margin-bottom:12px}h2{display:none}section:not(.chosen){display:none}}
 </style></head><body>
-<header><strong>Anyrvaan</strong> &nbsp; / &nbsp; Logo studies <button id="play">↻ &nbsp; Replay all</button></header>
-<nav><a href="#tempest">Tempest</a><a href="#eclipse">Eclipse</a><a href="#silk">Silk</a></nav>
+<header><strong>Anyrvaan</strong> &nbsp; / &nbsp; Eclipse studies <button id="play">↻ &nbsp; Replay all</button></header>
+<nav><a href="#prism">Prism</a><a href="#mercury">Mercury</a><a href="#echo">Echo</a></nav>
 <main>
-<section id="tempest"><h2>Tempest <button class="again" aria-label="Replay this animation">↻</button></h2><p>Lightning travels through the glass.</p><div class="phone"></div></section>
-<section id="eclipse"><h2>Eclipse <button class="again" aria-label="Replay this animation">↻</button></h2><p>A ring of light opens into two moons.</p><div class="phone"></div></section>
-<section id="silk"><h2>Silk <button class="again" aria-label="Replay this animation">↻</button></h2><p>Fine threads weave the mark.</p><div class="phone"></div></section>
+<section id="prism"><h2>Prism <button class="again" aria-label="Replay this animation">↻</button></h2><p>A seam of light turns into glass.</p><div class="phone"></div></section>
+<section id="mercury"><h2>Mercury <button class="again" aria-label="Replay this animation">↻</button></h2><p>One drop sends ripples up the crescent.</p><div class="phone"></div></section>
+<section id="echo"><h2>Echo <button class="again" aria-label="Replay this animation">↻</button></h2><p>Twin crescents turn and merge.</p><div class="phone"></div></section>
 </main>
 <script>
 function layout(){
-const wide=innerWidth>=960, choice=document.getElementById(location.hash.slice(1))?.id||'tempest';
+const wide=innerWidth>=960, choice=document.getElementById(location.hash.slice(1))?.id||'prism';
 document.getElementById('play').textContent=wide?'↻  Replay all':'↻  Replay';
 for(const a of document.links)a.toggleAttribute('aria-current',a.hash==='#'+choice);
 for(const s of document.querySelectorAll('section')){
@@ -30,7 +30,7 @@ const box=s.querySelector('.phone');
 if(!wide&&!active){box.replaceChildren();continue}
 const scale=Math.min(1,(innerHeight-(wide?138:165))/844,(wide?innerWidth*.295:innerWidth-26)/390);
 box.style.width=390*scale+'px';box.style.height=844*scale+'px';
-if(!box.children.length){const frame=document.createElement('iframe');frame.title=s.id;frame.src='/?reveal='+s.id;box.append(frame)}
+if(!box.children.length){const frame=document.createElement('iframe');frame.title=s.id;frame.src='/?reveal=eclipse&inner='+s.id;box.append(frame)}
 box.firstChild.style.transform='scale('+scale+')';
 }}
 function replay(box){

@@ -1,4 +1,4 @@
-import type { Reveal } from './mark-reveals';
+import type { Reveal, Study } from './mark-reveals';
 
 // Radii and widths use pixels from the original 760px studio mark.
 // A smooth section closes to a point at each end of the two crescents.
@@ -6,8 +6,10 @@ const segments = 160;
 const sides = 48;
 const vertex = `#version 300 es
 uniform float phase;
+uniform float twin;
 uniform float formation;
 uniform highp int reveal;
+uniform highp int study;
 out float age;
 uniform vec2 tilt;
 uniform float hero;
@@ -29,7 +31,12 @@ mat3 rotateZ(float a) {
 
 // Measure time from the moment the electrical front reaches this section.
 float localAge(float u) {
-  if (reveal == 1) return formation - (innerMoon ? 2.32 + abs(u) * 1.42 : 1.14 + .48 * abs(u));
+  if (reveal == 1) {
+    if (!innerMoon) return formation - (1.14 + .48 * abs(u));
+    if (study == 1) return formation - (2.55 + .42 * (1. - abs(u)));
+    if (study == 2) return formation - (3.29 + 1.16 * abs(u));
+    return formation - (2.32 + .56 * abs(u));
+  }
   if (reveal == 2) return formation - (1.05 + (innerMoon ? .76 : 0.) + .88 * (1. + (innerMoon ? -u : u)));
   return formation - (innerMoon ? 2.10 + (1. - abs(u)) * 1.42 : .64 + abs(u) * 1.96);
 }
@@ -76,12 +83,15 @@ void main() {
   float c = cos(tilt.y), s = sin(tilt.y);
   pose = mat3(1,0,0, 0,c,s, 0,-s,c) * pose;
   vec3 centre = (innerMoon ? vec3(1,-68,0) : vec3(0,3,0)) * (260./760.);
+  // The two reflections meet on the same centreline as the finished mark.
+  float separation = study == 3 ? 1. - smoothstep(2.94, 3.98, formation) : 0.;
+  if (innerMoon) centre += vec3(twin * 39., 14., -21.) * separation;
   // The hero turns only around the inner crescent's vertical centreline.
   // The constant half-turn orients the mesh with its tips pointing up.
   mat3 spin = mat3(1);
   if (innerMoon) {
     spin = hero > .5
-      ? rotateY(phase) * rotateZ(3.14159265)
+      ? rotateY(phase * twin) * rotateZ(3.14159265)
       : rotateY(.99 * sin(phase)) * rotateZ(3.14159265 - phase);
   }
   age = localAge(u);
@@ -89,10 +99,23 @@ void main() {
   vec3 local = surface(u,v);
   // Project the two halves of the original artwork onto the resting
   // crescents. The finish stays attached to each mesh as it turns.
-  vec2 rest = centre.xy + (innerMoon ? -local.xy : local.xy);
+  vec2 rest = innerMoon ? vec2(1., -68.) * (260./760.) - local.xy : centre.xy + local.xy;
   face = sin(v);
   finishUV = .5 + rest*vec2(1,-1)/260.;
-  position = pose * (centre + spin*local);
+  vec3 turned = spin * local;
+  if (innerMoon) {
+    if (study == 1) {
+      // Widen the hairline reflection into the real cross-section.
+      float spread = mix(.025, 1., smoothstep(2.77, 3.76, formation));
+      turned.x *= spread;
+    } else if (study == 2) {
+      // The bead displaces the glass, then the cross section springs back.
+      float a = max(0., age);
+      turned.y += 9. * sin(a * 10.) * exp(-a * 4.8);
+    }
+    turned *= 1. - .46 * separation;
+  }
+  position = pose * (centre + turned);
   normal = pose * spin * normalize(cross(across,tangent));
   // A small amount of perspective brings the turning edge towards the viewer.
   gl_Position = vec4(position.xy/130.0, -position.z/200.0, 1. - hero * position.z/550.);
@@ -106,6 +129,7 @@ uniform float energy;
 uniform bool innerMoon;
 uniform vec3 storm;
 uniform highp int reveal;
+uniform highp int study;
 in vec3 glass;
 in float age;
 in vec3 position;
@@ -211,6 +235,19 @@ void main() {
       float sun = seconds * .72 - 2.96;
       float rimLight = pow(max(0., cos(orbit + seconds * .68 - sun)), 17.);
       result += vec3(.96,.76,1.) * rimLight * (.13 + .67 * fresnel);
+      if (innerMoon) {
+        float sweep = glass.x - .92 * sin(seconds * .71);
+        if (study == 1) {
+          result += vec3(.55,.40,.79) * exp(-24. * sweep * sweep) * (.17 + .55 * fresnel);
+        } else if (study == 2) {
+          float ripples = pow(.5 + .5 * cos(22. * abs(glass.x) - 3.2 * seconds), 5.);
+          result += vec3(.46,.4,.81) * ripples * (.06 + .62 * exp(-max(age, 0.) * 1.9));
+        } else {
+          float wave = abs(glass.x) - abs(sin(.87 * seconds));
+          float echoes = exp(-45. * wave * wave);
+          result += vec3(.6,.37,.85) * echoes * (.13 + .54 * fresnel);
+        }
+      }
     } else if (reveal == 2) {
       float fibre = sin(8. * glass.x + seconds * 1.45 + 3. * glass.y);
       float sheen = pow(.5 + .5 * fibre, 8.);
@@ -233,6 +270,7 @@ void main() {
 
 type Spin = {
   reveal: Reveal;
+  study: Study;
   formation: number;
   angle: number;
   energy: number;
@@ -278,6 +316,8 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
   const energy = gl.getUniformLocation(program, 'energy');
   const storm = gl.getUniformLocation(program, 'storm');
   const time = gl.getUniformLocation(program, 'seconds');
+  const twin = gl.getUniformLocation(program, 'twin');
+  const study = gl.getUniformLocation(program, 'study');
   const reveal = gl.getUniformLocation(program, 'reveal');
   const formation = gl.getUniformLocation(program, 'formation');
   const phase = gl.getUniformLocation(program, 'phase');
@@ -292,13 +332,18 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
       gl.uniform1f(hero, spin ? 1 : 0);
       gl.uniform1f(formation, spin?.formation ?? 5);
       gl.uniform1i(reveal, spin?.reveal === 'eclipse' ? 1 : spin?.reveal === 'silk' ? 2 : 0);
+      const innerStudy = spin?.reveal !== 'eclipse' ? 0 : spin.study === 'prism' ? 1 : spin.study === 'mercury' ? 2 : 3;
+      gl.uniform1i(study, innerStudy);
+      gl.uniform1f(twin, 1);
       gl.uniform1f(energy, spin?.energy ?? 0);
       if (spin) gl.uniform3f(storm, spin.flashAge, spin.strike, spin.direction);
       const turn = seconds * Math.PI / 8;
       gl.uniform1f(phase, spin?.angle ?? (turn - .58 * Math.sin(turn)));
       gl.uniform2f(tilt, spin ? 0 : x * .24, spin ? 0 : y * .19);
-      for (const moon of [0, 1]) {
-        gl.uniform1i(inner, moon);
+      const pair = spin && innerStudy === 3 && spin.formation > 2.32 && spin.formation < 3.97;
+      for (let moon = 0; moon < (pair ? 3 : 2); moon++) {
+        gl.uniform1i(inner, moon === 0 ? 0 : 1);
+        if (moon === 2) gl.uniform1f(twin, -1);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (sides + 1) * 2, segments);
       }
     },

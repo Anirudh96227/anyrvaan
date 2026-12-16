@@ -1,10 +1,10 @@
-import { eclipse, silk, shock, type Reveal } from './mark-reveals';
+import { eclipse, silk, shock, type Reveal, type Study } from './mark-reveals';
 
 // Overlay coordinates are in the same 260-unit square as the WebGL mark.
 // Build the branching paths once, then advance their tips with the glass.
 type Point = [number, number];
 
-export function createStrike(host: HTMLElement, resolution: number, reveal: Reveal) {
+export function createStrike(host: HTMLElement, resolution: number, reveal: Reveal, study: Study) {
   const canvas = document.createElement('canvas');
   canvas.className = 'strike';
   canvas.width = Math.round(resolution * 400 / 260);
@@ -24,12 +24,12 @@ export function createStrike(host: HTMLElement, resolution: number, reveal: Reve
     return [...path(a, mid, levels - 1).slice(0, -1), ...path(mid, b, levels - 1)];
   }
   if (reveal !== 'tempest') {
-    const render = reveal === 'silk' ? silk : eclipse;
     return {
       draw(t: number) {
         ctx.clearRect(-70, -300, 400, 606);
         ctx.globalCompositeOperation = 'lighter';
-        render(ctx, glow, t);
+        if (reveal === 'silk') silk(ctx, glow, t);
+        else eclipse(ctx, glow, t, study);
       },
       dispose() { canvas.remove(); },
     };

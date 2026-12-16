@@ -30,6 +30,7 @@
 </style>
 
 <script>
+  import { idleYaw, openingYaw } from '../scripts/mark-reveals';
   import { createStrike } from '../scripts/mark-strike';
   import { createMoonRenderer } from '../scripts/moon-mark';
 
@@ -40,18 +41,23 @@
       const canvas = this.querySelector('canvas')!;
       const artwork = this.querySelector('img')!;
       const button = this.closest<HTMLButtonElement>('button[data-mark]');
-      const variant = button && new URLSearchParams(location.search).get('reveal');
-      const reveal = variant === 'silk' || variant === 'eclipse' ? variant : 'tempest';
+      const params = new URLSearchParams(location.search);
+      const variant = params.get('reveal');
+      const reveal = variant === 'silk' || variant === 'tempest' ? variant : 'eclipse';
+      const inner = params.get('inner');
+      const study = inner === 'mercury' || inner === 'echo' ? inner : 'prism';
+      const duration = reveal === 'eclipse' ? 5.55 : 4.6;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const events = new AbortController();
       const options = { signal: events.signal };
       let renderer: ReturnType<typeof createMoonRenderer>;
-      let formation = button && motion.matches ? 0 : 5;
-      let lightning: ReturnType<typeof createStrike>;
+      let formation = button && motion.matches ? 0 : duration;
+      let overlay: ReturnType<typeof createStrike>;
       function finishIntro() {
-        formation = 5;
-        lightning?.dispose();
-        lightning = undefined;
+        if (formation < duration) angle = 0;
+        formation = duration;
+        overlay?.dispose();
+        overlay = undefined;
       }
       let visible = false, lost = false, failed = false;
       let frame = 0, last = 0, elapsed = 0;
@@ -121,7 +127,8 @@
             }
           } else if (!drag) {
             idle += step;
-            angle = .46 * Math.sin(idle * .63) * Math.min(1, idle);
+            angle = reveal === 'eclipse' ? idleYaw(study, idle)
+              : .46 * Math.sin(idle * .63) * Math.min(1, idle);
           }
           const kick = Math.min(1, Math.abs(speed) / 4);
           energy += (kick - energy) * (1 - Math.exp(-7 * step));
@@ -129,20 +136,22 @@
       }
       const draw = (now: number) => {
         frame = requestAnimationFrame(draw);
-        const active = button && (formation < 5 || drag || energy > .035 || (flashAge >= 0 && flashAge < 2.2));
+        const active = button && (formation < duration || drag || energy > .035 || (flashAge >= 0 && flashAge < 2.2));
         if (last && now - last < (active ? 15 : 32)) return;
-        const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
+        // Keep the reveal on its timeline even if a comparison frame renders late.
+        const dt = last ? Math.min(formation < duration ? .35 : .1, (now - last) / 1000) : 0;
         last = now;
         elapsed += dt;
         const ease = 1 - Math.exp(-8 * dt);
         x += (targetX - x) * ease;
         y += (targetY - y) * ease;
-        if (formation < 5) {
+        if (formation < duration) {
           formation += dt;
-          if (formation >= 4.6) finishIntro();
-          else lightning?.draw(formation);
+          if (formation >= duration) finishIntro();
+          else overlay?.draw(formation);
+          if (reveal === 'eclipse') angle = openingYaw(study, formation);
         } else if (button) advance(dt);
-        renderer!.draw(elapsed, x, y, button ? { reveal, formation, angle, energy, flashAge, strike, direction } : undefined);
+        renderer!.draw(elapsed, x, y, button ? { reveal, study, formation, angle, energy, flashAge, strike, direction } : undefined);
         if (button?.disabled) button.disabled = false;
         if (!this.hasAttribute('data-ready')) this.setAttribute('data-ready', '');
       };
@@ -167,9 +176,9 @@
           this.setAttribute('data-static', '');
           return;
         }
-        if (formation < 5 && !lightning) {
-          lightning = createStrike(this, Math.min(420, canvas.width), reveal);
-          if (!lightning) finishIntro();
+        if (formation < duration && !overlay) {
+          overlay = createStrike(this, Math.min(420, canvas.width), reveal, study);
+          if (!overlay) finishIntro();
         }
         frame = requestAnimationFrame(draw);
       };
