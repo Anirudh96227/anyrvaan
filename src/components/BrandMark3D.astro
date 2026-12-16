@@ -10,9 +10,24 @@
   canvas { visibility: hidden; filter: drop-shadow(0 0 5px #ad70ff30); }
   [data-ready] canvas { visibility: visible; }
   [data-ready] img { visibility: hidden; }
+  moon-mark :global(.strike) {
+    position: absolute;
+    pointer-events: none;
+    width: calc(40000% / 260);
+    height: calc(56000% / 260);
+    left: calc(-7000% / 260);
+    top: calc(-30000% / 260);
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    :global([data-mark]) moon-mark:not([data-ready], [data-static]) img {
+      animation: wait-for-strike 1.6s steps(1);
+    }
+  }
+  @keyframes wait-for-strike { from { opacity: 0; } to { opacity: 1; } }
 </style>
 
 <script>
+  import { createStrike } from '../scripts/mark-strike';
   import { createMoonRenderer } from '../scripts/moon-mark';
 
   class MoonMark extends HTMLElement {
@@ -26,6 +41,13 @@
       const events = new AbortController();
       const options = { signal: events.signal };
       let renderer: ReturnType<typeof createMoonRenderer>;
+      let formation = button && motion.matches ? 0 : 5;
+      let lightning: ReturnType<typeof createStrike>;
+      function finishIntro() {
+        formation = 5;
+        lightning?.dispose();
+        lightning = undefined;
+      }
       let visible = false, lost = false, failed = false;
       let frame = 0, last = 0, elapsed = 0;
       let x = 0, y = 0, targetX = 0, targetY = 0;
@@ -33,8 +55,9 @@
       const limit = Math.PI / 3;
       const bound = (yaw: number) => Math.max(-limit, Math.min(limit, yaw));
       let angle = 0, speed = 0, idle = 0, settling = false;
-      let energy = 0, flashAge = -.7, strike = 0, direction = 1;
+      let energy = 0, flashAge = 2.2, strike = 0, direction = 1;
       function strikeGlass(sign: number) {
+        finishIntro();
         flashAge = 0;
         strike += 1;
         direction = sign;
@@ -101,7 +124,7 @@
       }
       const draw = (now: number) => {
         frame = requestAnimationFrame(draw);
-        const active = button && (drag || energy > .035 || (flashAge >= 0 && flashAge < 2.2));
+        const active = button && (formation < 5 || drag || energy > .035 || (flashAge >= 0 && flashAge < 2.2));
         if (last && now - last < (active ? 15 : 32)) return;
         const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
         last = now;
@@ -109,14 +132,20 @@
         const ease = 1 - Math.exp(-8 * dt);
         x += (targetX - x) * ease;
         y += (targetY - y) * ease;
-        if (button) advance(dt);
-        renderer!.draw(elapsed, x, y, button ? { angle, energy, flashAge, strike, direction } : undefined);
+        if (formation < 5) {
+          formation += dt;
+          if (formation >= 4.6) finishIntro();
+          else lightning?.draw(formation);
+        } else if (button) advance(dt);
+        renderer!.draw(elapsed, x, y, button ? { formation, angle, energy, flashAge, strike, direction } : undefined);
         if (button?.disabled) button.disabled = false;
         if (!this.hasAttribute('data-ready')) this.setAttribute('data-ready', '');
       };
       const sync = () => {
         const allowed = motion.matches && document.documentElement.dataset.motion !== 'paused';
         if (!allowed || lost) {
+          finishIntro();
+          this.setAttribute('data-static', '');
           this.removeAttribute('data-ready');
           if (button) button.disabled = true;
         }
@@ -128,7 +157,15 @@
         if (frame || !artwork.complete || !artwork.naturalWidth) return;
         if (button && !renderer) canvas.width = canvas.height = Math.min(640, Math.max(320, Math.round(button.offsetWidth * devicePixelRatio)));
         renderer ??= createMoonRenderer(canvas, artwork);
-        if (!renderer) { failed = true; return; }
+        if (!renderer) {
+          failed = true;
+          this.setAttribute('data-static', '');
+          return;
+        }
+        if (formation < 5 && !lightning) {
+          lightning = createStrike(this, Math.min(420, canvas.width));
+          if (!lightning) finishIntro();
+        }
         frame = requestAnimationFrame(draw);
       };
       const observer = new IntersectionObserver(([entry]) => {
@@ -158,6 +195,7 @@
         events.abort();
         observer.disconnect();
         cancelAnimationFrame(frame);
+        finishIntro();
         renderer?.dispose();
         if (button) button.disabled = true;
         this.removeAttribute('data-ready');

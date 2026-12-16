@@ -4,6 +4,8 @@ const segments = 160;
 const sides = 48;
 const vertex = `#version 300 es
 uniform float phase;
+uniform float formation;
+out float age;
 uniform vec2 tilt;
 uniform float hero;
 out vec3 glass;
@@ -22,6 +24,11 @@ mat3 rotateZ(float a) {
   return mat3(c,s,0, -s,c,0, 0,0,1);
 }
 
+// Measure time from the moment the electrical front reaches this section.
+float localAge(float u) {
+  return formation - (innerMoon ? 2.10 + (1. - abs(u)) * 1.42 : .64 + abs(u) * 1.96);
+}
+
 vec3 surface(float u, float v) {
   float radius = innerMoon ? 218.5 : 338.;
   float a = u * radians(innerMoon ? 123.35 : 155.8);
@@ -34,10 +41,14 @@ vec3 surface(float u, float v) {
     ? 91.7 + t*(13.6 + t*(-69.7 + 41.5*t))
     : 89.2 + t*(32.7 + t*(-186.9 + 154.6*t));
   float halfWidth = .5 * (1.-t) * band;
-  float r = radius - halfWidth*(1.0-cos(v));
+  // Grow the cross-section from a narrow hot thread into the full glass band.
+  float solid = smoothstep(.0, .46, localAge(u));
+  float thickness = .09 + .91 * solid;
+  float r = radius - halfWidth * (1. - thickness * cos(v))
+            + (1. - solid) * (1.53 * sin(u * 119.) + .9 * sin(u * 231.));
   // Roll the crown of the polished section from one edge to the other.
   float ridge = sin(a*2.45 + (innerMoon ? .95 : -.3));
-  float depth = halfWidth * (.73 + .12*sin(a*2.0)) * sin(v)
+  float depth = thickness * halfWidth * (.73 + .12*sin(a*2.0)) * sin(v)
               * (1.0 + .43*ridge*cos(v));
   return vec3(dir*r,depth) * (260./760.);
 }
@@ -61,6 +72,7 @@ void main() {
       ? rotateY(phase) * rotateZ(3.14159265)
       : rotateY(.99 * sin(phase)) * rotateZ(3.14159265 - phase);
   }
+  age = localAge(u);
   glass = vec3(u, cos(v), sin(v));
   vec3 local = surface(u,v);
   // Project the two halves of the original artwork onto the resting
@@ -82,6 +94,7 @@ uniform float energy;
 uniform bool innerMoon;
 uniform vec3 storm;
 in vec3 glass;
+in float age;
 in vec3 position;
 in vec3 normal;
 in vec2 finishUV;
@@ -144,6 +157,7 @@ vec3 discharge(vec3 n) {
 }
 
 void main() {
+  if (age < 0.) discard;
   vec3 view = normalize(vec3(0,0,550) - hero * position);
   vec3 n = normalize(normal);
   vec3 ray = reflect(-view,n);
@@ -178,6 +192,13 @@ void main() {
     // Keep the blacks deep and roll off the hottest moving highlights.
     vec3 softbox = vec3(.55,.35,.92) * pow(incidence, 4.) * (.08 + .28 * energy);
     result = .86 * body + .70 * reflection + softbox * (.32 + fresnel) + discharge(n);
+    if (age < 1.05) {
+      float trail = 1. - smoothstep(.03, 1.05, age);
+      float vein = abs(glass.y - fracture(glass.x + (innerMoon ? 2.7 : .7)));
+      float white = exp(-age * 8.) + exp(-vein * 8.) * trail;
+      vec3 violet = vec3(.60, .24, 1.) * (.31 + .77 * fresnel) * trail;
+      result = result * smoothstep(.0, .53, age) + violet + vec3(1.4,1.15,1.7) * white;
+    }
     vec3 high = max(result - .65, 0.);
     result = min(result, .65) + high / (1. + high * 2.6);
   }
@@ -185,6 +206,7 @@ void main() {
 }`;
 
 type Spin = {
+  formation: number;
   angle: number;
   energy: number;
   flashAge: number;
@@ -229,6 +251,7 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
   const energy = gl.getUniformLocation(program, 'energy');
   const storm = gl.getUniformLocation(program, 'storm');
   const time = gl.getUniformLocation(program, 'seconds');
+  const formation = gl.getUniformLocation(program, 'formation');
   const phase = gl.getUniformLocation(program, 'phase');
   const tilt = gl.getUniformLocation(program, 'tilt');
   const inner = gl.getUniformLocation(program, 'innerMoon');
@@ -239,6 +262,7 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform1f(time, seconds);
       gl.uniform1f(hero, spin ? 1 : 0);
+      gl.uniform1f(formation, spin?.formation ?? 5);
       gl.uniform1f(energy, spin?.energy ?? 0);
       if (spin) gl.uniform3f(storm, spin.flashAge, spin.strike, spin.direction);
       const turn = seconds * Math.PI / 8;
