@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anyrvaan · Ten Eclipse studies</title>
+<title>Anyrvaan · Ten Bloom studies</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;background:#0c0b10;color:#f5edff;font:14px/1.4 'Segoe UI',sans-serif;--lilac:#dec7ff}
@@ -17,12 +17,12 @@ button{border:1px solid #383244;border-radius:24px;background:#17151c;color:#ece
 button:hover{border-color:#af8be7;color:white}
 button:focus-visible,input:focus-visible{outline:2px solid #e2cbff;outline-offset:2px}
 label{cursor:pointer;gap:6px;color:#c6bece;margin-right:7px}
-input{accent-color:var(--lilac);width:16px;height:16px}
+input{margin:0;accent-color:var(--lilac);width:16px;height:16px}
 #play{background:var(--lilac);color:#21172c;border-color:transparent}
 nav{max-width:1420px;margin:auto;gap:6px;justify-content:center;flex-wrap:wrap;border-block:1px solid #2b2633;padding:12px 0}
-nav button{font-size:13px;padding:7px 12px;border-color:transparent}
+nav button{font-size:13px;padding:7px 10px;border-color:transparent}
 nav small{opacity:.65;font-variant-numeric:tabular-nums}
-nav [aria-pressed=true]{color:#ecdfff;background:#352451;border-color:#8262a8}
+[aria-pressed=true]{color:#ecdfff;background:#352451;border-color:#8262a8}
 main{justify-content:center;gap:clamp(24px,4vw,72px);padding-top:16px}
 article{text-align:center;display:grid;justify-items:center;gap:5px;width:min(29vw,400px)}
 h2{font-size:20px;font-weight:500;letter-spacing:-.5px;margin:0}
@@ -34,7 +34,7 @@ iframe{display:block;border:none;transform-origin:0 0;width:390px;height:844px}
 body{padding:0 10px 12px}
 h1 span{display:none}
 header{flex-direction:column;gap:9px;padding:10px 0}
-header button,label{font-size:13px;padding:6px 9px;margin:0}
+header button,label{font-size:12px;padding:6px 7px;margin:0}
 .controls{gap:5px}
 nav{gap:3px;padding:6px 0}
 nav button{font-size:12px;padding:5px 8px}
@@ -47,9 +47,10 @@ h2{font-size:16px}h2 button{display:none}p{margin-bottom:8px;font-size:12px}
 </head>
 <body>
 <header>
-<h1>Eclipse <span>Anyrvaan &nbsp; / &nbsp; Ten inner moon studies</span></h1>
+<h1>Bloom <span>Anyrvaan &nbsp; / &nbsp; Ten variations</span></h1>
 <div class="controls">
 <label><input type="checkbox" id="skip">Skip opening</label>
+<button id="original">Original</button>
 <button id="play">↻ Replay</button>
 <button id="next">Next three →</button>
 </div>
@@ -58,16 +59,16 @@ h2{font-size:16px}h2 button{display:none}p{margin-bottom:8px;font-size:12px}
 <main></main>
 <script>
 const cuts = [
- ['shatter','Rewind','Obsidian shards fly back into place.'],
- ['totality','Totality','A second shadow carves a moon out of light.'],
- ['magnet','Polarity','An invisible field bends, then snaps into glass.'],
- ['blink','Blink','An eye opens. Its lower lid becomes the moon.'],
- ['gravity','Gravity','A vortex collapses into a single point of light.'],
- ['voice','Voiceprint','A vibrating chord settles into a curve.'],
- ['iris','Aperture','A shutter opens onto the inner moon.'],
- ['bloom','Bloom','Luminous tendrils grow from a common root.'],
- ['comet','Slingshot','A comet leaves a trail of glass behind it.'],
- ['infinity','Infinity','A loop of light unties itself.']
+  ["lily","Night Lily","Three layers of petals unfold into glass."],
+  ["fern","Fern","Two curled shoots unfurl from the base."],
+  ["anemone","Anemone","A pulse runs through luminous tentacles."],
+  ["wisteria","Wisteria","Hanging flowers fall into the curve."],
+  ["coral","Coral","A single branch divides into a reef."],
+  ["seed","Dandelion","A breath scatters the seeds into an arc."],
+  ["vines","Twin Vines","Two climbing stems wind around each other."],
+  ["moth","Luna Moth","Petals become wings, then fold into glass."],
+  ["medusa","Medusa","A jellyfish drifts up on a pulse of light."],
+  ["phyllotaxis","Sunflower","A spiral of florets opens from the centre."]
 ];
 const main=document.querySelector('main'), nav=document.querySelector('nav');
 const skip=document.querySelector('#skip'), next=document.querySelector('#next');
@@ -93,14 +94,17 @@ function fit(){
     box.firstChild.style.transform='scale('+scale+')';
   }
 }
-function select(start){
+function select(start,original=false){
   index=wrap(start);
+  document.getElementById('original').setAttribute('aria-pressed',String(original));
   history.replaceState(null,'','#'+cuts[index][0]);
-  choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(wrap(i-index)<count())));
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(wrap(i-index)<count()-Number(original))));
   next.textContent=count()===1?'Next →':'Next three →';
   while(main.children.length>count())main.lastChild.remove();
   for(let i=0;i<count();i++){
-    const [slug,title,copy]=cuts[wrap(index+i)];
+    const [slug,title,copy]=original && i===0
+      ? ['bloom','Original Bloom','Luminous tendrils grow from one root.']
+      : cuts[wrap(index+i-Number(original))];
     let card=main.children[i];
     if(!card){
       card=document.createElement('article');
@@ -119,10 +123,12 @@ function select(start){
   }
   fit();
 }
+const comparing=()=>document.querySelector('#original').getAttribute('aria-pressed')==='true';
+document.querySelector('#original').onclick=()=>select(index,!comparing());
 document.querySelector('#play').onclick=()=>Array.from(main.children).forEach(replay);
 next.onclick=()=>select(index+count());
-skip.onchange=()=>select(index);
-window.onresize=()=>main.children.length===count()?fit():select(index);
+skip.onchange=()=>select(index,comparing());
+window.onresize=()=>main.children.length===count()?fit():select(index,comparing());
 window.onhashchange=()=>select(Math.max(0,cuts.findIndex(row=>row[0]===location.hash.slice(1))));
 select(index);
 </script>

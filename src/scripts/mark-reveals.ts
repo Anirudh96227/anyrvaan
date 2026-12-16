@@ -170,6 +170,10 @@ export function openingYaw(study: Study, t: number) {
   const age = t - 2.32;
   if (age < 0) return 0;
   if (isCut(study)) {
+    if (cuts[study] >= 14) {
+      const pulse = smooth((age - 1.87) / 1.3);
+      return .29 * Math.sin(pulse * Math.PI) * (cuts[study] % 2 ? -1 : 1);
+    }
     const start = study === 'comet' ? 1.74 : study === 'totality' ? 1.85
       : study === 'blink' || study === 'infinity' ? 2.04 : 1.38;
     const k = smooth((age - start) / (3.17 - start));

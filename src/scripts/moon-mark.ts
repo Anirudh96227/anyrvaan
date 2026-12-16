@@ -35,6 +35,13 @@ float localAge(float u) {
   if (reveal == 1) {
     if (!innerMoon) return formation - (1.14 + .48 * abs(u));
     float t = formation - 2.32;
+    if (study >= 14) {
+      // Meet each plant at its roots, at the tips or along the whole rim.
+      if (study == 17 || study == 19) return t - 1.22 - .63 * (1. - abs(u));
+      if (study == 16 || study == 23) return t - 1.37 + .26 * u;
+      if (study == 21 || study == 22) return t - 1.32 - .57 * abs(u);
+      return t - .97 - .93 * abs(u);
+    }
     if (study == 4) return t - .13 - .25 * abs(u);
     if (study == 5) return t - 1.25 - .38 * abs(u);
     if (study == 6) return t - .94 - .36 * (1. - abs(u));
@@ -155,6 +162,11 @@ void main() {
       float fall = 1. - smoothstep(1.31, 2.12, t);
       turned *= 1. - fall;
       turned.z -= 140. * fall;
+    } else if (study >= 14) {
+      float sway = 1. - smoothstep(1.23, 2.34, t);
+      float rhythm = float(study - 14) * .37;
+      turned.x += 5. * sway * sin(5. * t + 6. * u + rhythm);
+      turned.y += 3. * sway * sin(6. * t + u * 3.);
     } else if (study == 11) {
       turned.x += 9. * sin(7. * t + 9. * u) * (1. - smoothstep(.91, 2.1, t));
     }

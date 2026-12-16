@@ -1,6 +1,9 @@
+import { blooms, isBloom, drawBloom } from './bloom-studies';
+
 // Each cut shares the corona and replaces only the second beat. The numeric
 // values are also used by the mesh shader to time the solid glass behind it.
 export const cuts = {
+  ...blooms,
   shatter: 4, totality: 5, magnet: 6, blink: 7, gravity: 8,
   voice: 9, iris: 10, bloom: 11, comet: 12, infinity: 13,
 } as const;
@@ -23,6 +26,7 @@ function rim(u: number): Point {
 
 export function drawCut(ctx: CanvasRenderingContext2D,
   glow: (p: Point, size: number, a: number) => void, cut: Cut, t: number) {
+  if (isBloom(cut)) return drawBloom(ctx, glow, cut, t);
   const fade = ease(t / .28) * (1 - ease((t - 1.86) / .85));
   if (!fade) return;
   const alpha = (a: number) => { ctx.globalAlpha = min(1, max(0, a * fade)); };
