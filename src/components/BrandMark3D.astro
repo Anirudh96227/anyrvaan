@@ -6,12 +6,34 @@
 <style>
   moon-mark { display: block; position: relative; aspect-ratio: 1; }
   img, canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
-  canvas { visibility: hidden; filter: drop-shadow(0 0 5px #327dff1c); }
+  img { filter: hue-rotate(53deg); }
+  canvas { visibility: hidden; filter: drop-shadow(0 0 5px #ad70ff30); }
   [data-ready] canvas { visibility: visible; }
   [data-ready] img { visibility: hidden; }
+  moon-mark :global(.strike) {
+    position: absolute;
+    pointer-events: none;
+    width: calc(40000% / 260);
+    height: calc(60600% / 260);
+    left: calc(-7000% / 260);
+    top: calc(-30000% / 260);
+    mask-image: linear-gradient(transparent, black 6%, black 90%, transparent 97%),
+      linear-gradient(90deg, transparent, black 9%, black 91%, transparent);
+    mask-composite: intersect;
+  }
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    :global([data-mark]) moon-mark:not([data-ready], [data-static]) img {
+      animation: wait-for-strike 1.6s steps(1);
+    }
+  }
+  @keyframes wait-for-strike { from { opacity: 0; } to { opacity: 1; } }
 </style>
 
 <script>
+  import { isBloom } from '../scripts/bloom-studies';
+  import { isCut } from '../scripts/eclipse-studies';
+  import { idleYaw, openingYaw, type Study } from '../scripts/mark-reveals';
+  import { createStrike } from '../scripts/mark-strike';
   import { createMoonRenderer } from '../scripts/moon-mark';
 
   class MoonMark extends HTMLElement {
@@ -20,38 +42,167 @@
     connectedCallback() {
       const canvas = this.querySelector('canvas')!;
       const artwork = this.querySelector('img')!;
+      const button = this.closest<HTMLButtonElement>('button[data-mark]');
+      const params = new URLSearchParams(location.search);
+      const variant = params.get('reveal');
+      const reveal = variant === 'silk' || variant === 'tempest' ? variant : 'eclipse';
+      const inner = params.get('inner');
+      let study: Study = isCut(inner) || inner === 'mercury' || inner === 'echo' || inner === 'prism' ? inner : 'hybrid';
+      const introDuration = () => reveal !== 'eclipse' ? 4.6 : study === 'hybrid' ? 7.32 : 5.55;
+      let duration = introDuration();
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const events = new AbortController();
       const options = { signal: events.signal };
       let renderer: ReturnType<typeof createMoonRenderer>;
+      let formation = button && motion.matches ? 0 : duration;
+      let overlay: ReturnType<typeof createStrike>;
+      function finishIntro() {
+        if (formation < duration) angle = 0;
+        formation = duration;
+        overlay?.dispose();
+        overlay = undefined;
+      }
       let visible = false, lost = false, failed = false;
       let frame = 0, last = 0, elapsed = 0;
       let x = 0, y = 0, targetX = 0, targetY = 0;
+      // Keep the inner crescent upright and stop short of turning it edge-on.
+      const limit = Math.PI / 3;
+      const bound = (yaw: number) => Math.max(-limit, Math.min(limit, yaw));
+      let angle = 0, speed = 0, idle = 0, settling = false;
+      let energy = 0, flashAge = 2.2, strike = 0, direction = 1;
+      function strikeGlass(sign: number) {
+        finishIntro();
+        flashAge = 0;
+        strike += 1;
+        direction = sign;
+      }
+      let drag: { id: number; start: number; x: number; at: number } | undefined;
+      let moved = false;
+      if (button) {
+        button.addEventListener('click', event => {
+          if (moved && event.detail) return;
+          const box = button.getBoundingClientRect();
+          strikeGlass(event.detail && event.clientX < box.left + box.width / 2 ? -1 : 1);
+          speed = direction * 9;
+          settling = true;
+        }, options);
+        button.addEventListener('pointerdown', event => {
+          if (!event.isPrimary || event.button !== 0) return;
+          moved = false;
+          speed = 0;
+          drag = { id: event.pointerId, start: event.clientX, x: event.clientX, at: event.timeStamp };
+          button.setPointerCapture(event.pointerId);
+        }, options);
+        button.addEventListener('pointermove', event => {
+          if (!drag || event.pointerId !== drag.id) return;
+          if (!moved && Math.abs(event.clientX - drag.start) > 5) {
+            moved = true;
+            strikeGlass(Math.sign(event.clientX - drag.start));
+          }
+          const delta = (event.clientX - drag.x) * 2.8 / button.offsetWidth;
+          angle = bound(angle + delta);
+          const velocity = delta * 1000 / Math.max(8, event.timeStamp - drag.at);
+          speed = Math.max(-7, Math.min(7, speed * .35 + velocity * .65));
+          drag.x = event.clientX;
+          drag.at = event.timeStamp;
+        }, options);
+        button.addEventListener('lostpointercapture', event => {
+          if (drag?.id !== event.pointerId) return;
+          if (event.timeStamp - drag.at > 100) speed = 0;
+          drag = undefined;
+          settling = true;
+        }, options);
+      }
+      function advance(dt: number) {
+        flashAge += dt;
+        if (reveal === 'tempest' && flashAge > 6.4 + (strike % 3) * .73) strikeGlass(-direction);
+        // Small integration steps keep the spring stable on slow phones.
+        for (let remaining = dt; remaining > 0; remaining -= 1 / 120) {
+          const step = Math.min(1 / 120, remaining);
+          if (!drag && settling) {
+            speed -= (29 * angle + 8 * speed) * step;
+            const next = angle + speed * step;
+            angle = bound(next);
+            if (next !== angle) speed = 0;
+            if (Math.abs(angle) < .002 && Math.abs(speed) < .01) {
+              angle = speed = idle = 0;
+              settling = false;
+            }
+          } else if (!drag) {
+            idle += step;
+            angle = reveal === 'eclipse' ? idleYaw(study, idle)
+              : .46 * Math.sin(idle * .63) * Math.min(1, idle);
+          }
+          const kick = Math.min(1, Math.abs(speed) / 4);
+          energy += (kick - energy) * (1 - Math.exp(-7 * step));
+        }
+      }
       const draw = (now: number) => {
         frame = requestAnimationFrame(draw);
-        if (last && now - last < 32) return;
-        const dt = last ? Math.min(.1, (now - last) / 1000) : 0;
+        const active = button && (formation < duration || drag || energy > .035 || (flashAge >= 0 && flashAge < 2.2));
+        if (last && now - last < (active ? 15 : 32)) return;
+        // Keep the reveal on its timeline even if a comparison frame renders late.
+        const dt = last ? Math.min(formation < duration ? .35 : .1, (now - last) / 1000) : 0;
         last = now;
         elapsed += dt;
         const ease = 1 - Math.exp(-8 * dt);
         x += (targetX - x) * ease;
         y += (targetY - y) * ease;
-        renderer!.draw(elapsed, x, y);
+        if (formation < duration) {
+          // Linger briefly at full bloom, keeping the filaments and glass in sync.
+          const peak = (formation - 3.44) / .39;
+          const pace = isBloom(study) && study !== 'hybrid' && formation > 2.32 ? 1 - .57 * Math.exp(-peak * peak) : 1;
+          formation += dt * pace;
+          if (formation >= duration) finishIntro();
+          else overlay?.draw(formation);
+          if (reveal === 'eclipse') angle = openingYaw(study, formation);
+        } else if (button) advance(dt);
+        renderer!.draw(elapsed, x, y, button ? { reveal, study, formation, angle, energy, flashAge, strike, direction } : undefined);
+        if (button?.disabled) button.disabled = false;
         if (!this.hasAttribute('data-ready')) this.setAttribute('data-ready', '');
       };
       const sync = () => {
         const allowed = motion.matches && document.documentElement.dataset.motion !== 'paused';
-        if (!allowed || lost) this.removeAttribute('data-ready');
+        if (!allowed || lost) {
+          finishIntro();
+          this.setAttribute('data-static', '');
+          this.removeAttribute('data-ready');
+          if (button) button.disabled = true;
+        }
         if (!visible || document.hidden || !allowed || lost || failed) {
           cancelAnimationFrame(frame);
           frame = last = 0;
           return;
         }
         if (frame || !artwork.complete || !artwork.naturalWidth) return;
+        if (button && !renderer) canvas.width = canvas.height = Math.min(640, Math.max(320, Math.round(button.offsetWidth * devicePixelRatio)));
         renderer ??= createMoonRenderer(canvas, artwork);
-        if (!renderer) { failed = true; return; }
+        if (!renderer) {
+          failed = true;
+          this.setAttribute('data-static', '');
+          return;
+        }
+        if (formation < duration && !overlay) {
+          overlay = createStrike(this, Math.min(420, canvas.width), reveal, study);
+          if (!overlay) finishIntro();
+        }
         frame = requestAnimationFrame(draw);
       };
+      if (button) this.addEventListener('replay-mark', event => {
+        if (!motion.matches || document.documentElement.dataset.motion === 'paused' || lost || failed) return;
+        finishIntro();
+        const detail = event instanceof CustomEvent ? event.detail : undefined;
+        if (isCut(detail?.cut)) study = detail.cut;
+        duration = introDuration();
+        angle = idle = speed = energy = strike = 0;
+        formation = elapsed = detail?.skip ? 2.32 : 0;
+        flashAge = 2.2;
+        settling = false;
+        drag = undefined;
+        cancelAnimationFrame(frame);
+        frame = last = 0;
+        sync();
+      }, options);
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         sync();
@@ -59,7 +210,7 @@
       observer.observe(this);
       artwork.addEventListener('load', sync, options);
       this.addEventListener('pointermove', event => {
-        if (event.pointerType === 'touch') return;
+        if (button || event.pointerType === 'touch') return;
         const rect = this.getBoundingClientRect();
         targetX = 2 * (event.clientX - rect.left) / rect.width - 1;
         targetY = 2 * (event.clientY - rect.top) / rect.height - 1;
@@ -79,7 +230,9 @@
         events.abort();
         observer.disconnect();
         cancelAnimationFrame(frame);
+        finishIntro();
         renderer?.dispose();
+        if (button) button.disabled = true;
         this.removeAttribute('data-ready');
       };
     }

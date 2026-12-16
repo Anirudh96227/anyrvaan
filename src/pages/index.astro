@@ -1,4 +1,5 @@
 ---
+import BrandMark3D from '../components/BrandMark3D.astro';
 import StudioTagline from '../components/StudioTagline.astro';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -48,6 +49,9 @@ const latestPost = live.journal[0];
 			class="relative flex min-h-svh flex-col items-center justify-center px-6 py-28 text-center text-neutral-50"
 		>
 			<div class="flex flex-col items-center">
+				<button class="hero-emblem" type="button" data-mark="spin" aria-label="Turn the inner crescent" disabled>
+					<BrandMark3D />
+				</button>
 				<h1 class="hero-wordmark" aria-label={studioName}>{studioName}</h1>
 				<p class="hero-line hero-line--1 hero-tagline"><StudioTagline /></p>
 				<p class="hero-intro mt-10 max-w-lg text-balance text-body-lg text-neutral-300">
@@ -279,7 +283,7 @@ const latestPost = live.journal[0];
 		}
 	}
 
-	/* Keep the phone hero clear of the desktop gallery, including in landscape. */
+	.hero-emblem { display: none; }
 	@media (max-width: 699px), (max-width: 1000px) and (max-aspect-ratio: 3/4), (max-width: 1000px) and (pointer: coarse) {
 		:global(gallery-corridor), #hero [data-gallery-toggle], #hero .scroll-cue { display: none; }
 		#hero {
@@ -322,10 +326,65 @@ const latestPost = live.journal[0];
 			border-radius: 999px;
 		}
 		#hero .hero-actions a:first-child span { color: inherit; }
-	}
-	@media (max-width: 639px) {
-		:global(header .site-nav) { padding: .85rem 1.25rem; }
-		:global(header .site-nav > div) { width: 100%; justify-content: space-between; }
+
+		.hero-emblem {
+			display: block;
+			position: relative;
+			flex: none;
+			width: min(58vw, 28svh, 17rem);
+			margin-bottom: clamp(.85rem, 2.5svh, 2rem);
+			padding: 0;
+			border: 0;
+			border-radius: 50%;
+			background: radial-gradient(circle, #4b20723d, transparent 71%);
+			-webkit-tap-highlight-color: transparent;
+			user-select: none;
+		}
+		.hero-emblem::before {
+			content: '';
+			position: absolute;
+			inset: -27%;
+			pointer-events: none;
+			background: radial-gradient(ellipse 50% 46%, #6b2ca611 20%, #8e4bcc19 54%, transparent 100%);
+		}
+		.hero-emblem:enabled { cursor: grab; touch-action: pan-y pinch-zoom; }
+		.hero-emblem:active { cursor: grabbing; }
+		.hero-emblem:disabled { pointer-events: none; }
+		.hero-emblem:focus-visible { outline: 2px solid #d7bdff; outline-offset: 5px; }
+		.hero-emblem :global(moon-mark) { width: 100%; pointer-events: none; }
+		:global(body[data-section="home"] .site-nav) {
+			background: linear-gradient(#000d, #0007 65%, transparent);
+		}
+		@media (orientation: landscape) and (max-height: 560px) {
+			#hero { padding-top: 3rem; }
+			#hero > div {
+				display: grid;
+				grid-template-columns: auto auto;
+				justify-items: center;
+				justify-content: center;
+				column-gap: 5vw;
+			}
+			#hero .hero-emblem {
+				width: min(24vw, 41svh);
+				grid-area: 1 / 1 / 5 / 2;
+				margin: 0;
+			}
+			#hero .hero-intro {
+				width: min(52vw, 24rem);
+				margin-top: 1rem;
+				font-size: 1rem;
+			}
+			#hero .hero-actions { margin-top: .85rem; gap: 1rem; }
+			#hero .hero-actions a { font-size: .875rem; }
+		}
+
+		@media (max-width: 639px) {
+			:global(body[data-section="home"] .site-nav) {
+				padding: .85rem 1.25rem;
+				background: linear-gradient(#000b, transparent);
+			}
+			:global(body[data-section="home"] .site-nav .enso) { display: none; }
+		}
 	}
 	@media (max-width: 699px) and (max-height: 680px) {
 		#hero > div { padding-block: .85rem; }

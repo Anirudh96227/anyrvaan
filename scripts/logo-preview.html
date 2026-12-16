@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anyrvaan · Anemone × Sunflower</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;background:#0c0b10;color:#f5edff;font:14px/1.4 'Segoe UI',sans-serif;--lilac:#dec7ff}
+body{margin:0;padding:0 24px 16px}
+header,.controls,button,label,main,nav{display:flex;align-items:center}
+header{max-width:1420px;margin:auto;justify-content:space-between;padding:18px 0}
+h1{font-size:19px;letter-spacing:-.6px;font-weight:500;margin:0}
+h1 span{font-size:13px;letter-spacing:0;color:#aea2bb;margin-left:14px}
+.controls{gap:10px}
+button{border:1px solid #383244;border-radius:24px;background:#17151c;color:#ece5f6;font:inherit;cursor:pointer;justify-content:center;padding:8px 15px;gap:6px}
+button:hover{border-color:#af8be7;color:white}
+button:focus-visible,input:focus-visible{outline:2px solid #e2cbff;outline-offset:2px}
+label{cursor:pointer;gap:6px;color:#c6bece;margin-right:7px}
+input{margin:0;accent-color:var(--lilac);width:16px;height:16px}
+#play{background:var(--lilac);color:#21172c;border-color:transparent}
+nav{max-width:1420px;margin:auto;gap:6px;justify-content:center;flex-wrap:wrap;border-block:1px solid #2b2633;padding:12px 0}
+nav button{font-size:13px;padding:7px 10px;border-color:transparent}
+nav small{opacity:.65;font-variant-numeric:tabular-nums}
+[aria-pressed=true]{color:#ecdfff;background:#352451;border-color:#8262a8}
+main{justify-content:center;gap:clamp(24px,4vw,72px);padding-top:16px}
+article{text-align:center;display:grid;justify-items:center;gap:5px;width:min(29vw,400px)}
+h2{font-size:20px;font-weight:500;letter-spacing:-.5px;margin:0}
+h2 button{display:inline-flex;width:29px;height:29px;margin-left:6px;font-size:16px;vertical-align:1px}
+p{color:#bfb5ce;margin:0 0 14px;font-size:13px}
+.device{overflow:hidden;background:black;box-shadow:0 0 0 1px #504660,0 0 0 5px #1a1720;border-radius:25px}
+iframe{display:block;border:none;transform-origin:0 0;width:390px;height:844px}
+@media(max-width:959px){
+body{padding:0 10px 12px}
+h1 span{display:none}
+header{flex-direction:column;gap:9px;padding:10px 0}
+header button,label{font-size:12px;padding:6px 7px;margin:0}
+.controls{gap:5px}
+nav{gap:3px;padding:6px 0}
+nav button{font-size:12px;padding:5px 8px}
+nav small{display:none}
+main{padding-top:8px}
+article{width:100%}
+h2{font-size:16px}h2 button{display:none}p{margin-bottom:8px;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>Bloom <span>Anyrvaan &nbsp; / &nbsp; Anemone × Sunflower</span></h1>
+<div class="controls">
+<label><input type="checkbox" id="skip">Skip opening</label>
+<button id="original">Original</button>
+<button id="play">↻ Replay</button>
+<button id="next">Next three →</button>
+</div>
+</header>
+<nav aria-label="Choose the first animation"></nav>
+<main></main>
+<script>
+const cuts = [
+  ["hybrid","Anemone × Sunflower","Glowing tips spiral into the inner moon."],
+  ["anemone","Anemone","A pulse runs through luminous tentacles."],
+  ["phyllotaxis","Sunflower","A spiral of florets opens from the centre."],
+  ["lily","Night Lily","Three layers of petals unfold into glass."],
+  ["fern","Fern","Two curled shoots unfurl from the base."],
+  ["wisteria","Wisteria","Hanging flowers fall into the curve."],
+  ["coral","Coral","A single branch divides into a reef."],
+  ["seed","Dandelion","A breath scatters the seeds into an arc."],
+  ["vines","Twin Vines","Two climbing stems wind around each other."],
+  ["moth","Luna Moth","Petals become wings, then fold into glass."],
+  ["medusa","Medusa","A jellyfish drifts up on a pulse of light."]
+];
+const main=document.querySelector('main'), nav=document.querySelector('nav');
+const skip=document.querySelector('#skip'), next=document.querySelector('#next');
+const count=()=>innerWidth>=960?3:1;
+const wrap=i=>(i+cuts.length)%cuts.length;
+let index=Math.max(0,cuts.findIndex(row=>row[0]===location.hash.slice(1)));
+const choices=cuts.map(([slug,title],i)=>{
+  const b=document.createElement('button');
+  b.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small> '+title;
+  b.onclick=()=>select(i);
+  nav.append(b);
+  return b;
+});
+function replay(card){
+  const mark=card.querySelector('iframe').contentDocument?.querySelector('#hero moon-mark');
+  mark?.dispatchEvent(new mark.ownerDocument.defaultView.CustomEvent('replay-mark',{detail:{cut:card.dataset.cut,skip:skip.checked}}));
+}
+function fit(){
+  const top=main.querySelector('.device')?.getBoundingClientRect().top || 200;
+  const scale=Math.max(.32,Math.min(1,(innerHeight-top-20)/844,(count()===1?innerWidth-36:innerWidth*.28)/390));
+  for(const box of main.querySelectorAll('.device')){
+    box.style.width=390*scale+'px'; box.style.height=844*scale+'px';
+    box.firstChild.style.transform='scale('+scale+')';
+  }
+}
+function select(start,original=false){
+  index=wrap(start);
+  document.getElementById('original').setAttribute('aria-pressed',String(original));
+  history.replaceState(null,'','#'+cuts[index][0]);
+  choices.forEach((b,i)=>b.setAttribute('aria-pressed',String(wrap(i-index)<count()-Number(original))));
+  next.textContent=count()===1?'Next →':'Next three →';
+  while(main.children.length>count())main.lastChild.remove();
+  for(let i=0;i<count();i++){
+    const [slug,title,copy]=original && i===0
+      ? ['bloom','Original Bloom','Luminous tendrils grow from one root.']
+      : cuts[wrap(index+i-Number(original))];
+    let card=main.children[i];
+    if(!card){
+      card=document.createElement('article');
+      card.innerHTML='<h2><span></span><button>↻</button></h2><p></p><div class="device"><iframe></iframe></div>';
+      main.append(card);
+      card.querySelector('button').onclick=()=>replay(card);
+    }
+    card.dataset.cut=slug;
+    card.querySelector('span').textContent=title;
+    card.querySelector('button').setAttribute('aria-label','Replay '+title);
+    card.querySelector('p').textContent=copy;
+    const frame=card.querySelector('iframe');
+    frame.title=title;
+    if(frame.hasAttribute('src'))replay(card);
+    else frame.src='/?reveal=eclipse&inner='+slug;
+  }
+  fit();
+}
+const comparing=()=>document.querySelector('#original').getAttribute('aria-pressed')==='true';
+document.querySelector('#original').onclick=()=>select(index,!comparing());
+document.querySelector('#play').onclick=()=>Array.from(main.children).forEach(replay);
+next.onclick=()=>select(index+count());
+skip.onchange=()=>select(index,comparing());
+window.onresize=()=>main.children.length===count()?fit():select(index,comparing());
+window.onhashchange=()=>select(Math.max(0,cuts.findIndex(row=>row[0]===location.hash.slice(1))));
+select(index);
+</script>
+</body>
+</html>
