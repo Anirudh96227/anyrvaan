@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anyrvaan · Ten Bloom studies</title>
+<title>Anyrvaan · Anemone × Sunflower</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;background:#0c0b10;color:#f5edff;font:14px/1.4 'Segoe UI',sans-serif;--lilac:#dec7ff}
@@ -47,7 +47,7 @@ h2{font-size:16px}h2 button{display:none}p{margin-bottom:8px;font-size:12px}
 </head>
 <body>
 <header>
-<h1>Bloom <span>Anyrvaan &nbsp; / &nbsp; Ten variations</span></h1>
+<h1>Bloom <span>Anyrvaan &nbsp; / &nbsp; Anemone × Sunflower</span></h1>
 <div class="controls">
 <label><input type="checkbox" id="skip">Skip opening</label>
 <button id="original">Original</button>
@@ -59,16 +59,17 @@ h2{font-size:16px}h2 button{display:none}p{margin-bottom:8px;font-size:12px}
 <main></main>
 <script>
 const cuts = [
+  ["hybrid","Anemone × Sunflower","Glowing tips spiral into the inner moon."],
+  ["anemone","Anemone","A pulse runs through luminous tentacles."],
+  ["phyllotaxis","Sunflower","A spiral of florets opens from the centre."],
   ["lily","Night Lily","Three layers of petals unfold into glass."],
   ["fern","Fern","Two curled shoots unfurl from the base."],
-  ["anemone","Anemone","A pulse runs through luminous tentacles."],
   ["wisteria","Wisteria","Hanging flowers fall into the curve."],
   ["coral","Coral","A single branch divides into a reef."],
   ["seed","Dandelion","A breath scatters the seeds into an arc."],
   ["vines","Twin Vines","Two climbing stems wind around each other."],
   ["moth","Luna Moth","Petals become wings, then fold into glass."],
-  ["medusa","Medusa","A jellyfish drifts up on a pulse of light."],
-  ["phyllotaxis","Sunflower","A spiral of florets opens from the centre."]
+  ["medusa","Medusa","A jellyfish drifts up on a pulse of light."]
 ];
 const main=document.querySelector('main'), nav=document.querySelector('nav');
 const skip=document.querySelector('#skip'), next=document.querySelector('#next');

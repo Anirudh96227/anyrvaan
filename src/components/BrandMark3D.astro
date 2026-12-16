@@ -47,8 +47,9 @@
       const variant = params.get('reveal');
       const reveal = variant === 'silk' || variant === 'tempest' ? variant : 'eclipse';
       const inner = params.get('inner');
-      let study: Study = isCut(inner) || inner === 'mercury' || inner === 'echo' ? inner : 'prism' as const;
-      const duration = reveal === 'eclipse' ? 5.55 : 4.6;
+      let study: Study = isCut(inner) || inner === 'mercury' || inner === 'echo' || inner === 'prism' ? inner : 'hybrid';
+      const introDuration = () => reveal !== 'eclipse' ? 4.6 : study === 'hybrid' ? 7.32 : 5.55;
+      let duration = introDuration();
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       const events = new AbortController();
       const options = { signal: events.signal };
@@ -150,7 +151,7 @@
         if (formation < duration) {
           // Linger briefly at full bloom, keeping the filaments and glass in sync.
           const peak = (formation - 3.44) / .39;
-          const pace = isBloom(study) && formation > 2.32 ? 1 - .57 * Math.exp(-peak * peak) : 1;
+          const pace = isBloom(study) && study !== 'hybrid' && formation > 2.32 ? 1 - .57 * Math.exp(-peak * peak) : 1;
           formation += dt * pace;
           if (formation >= duration) finishIntro();
           else overlay?.draw(formation);
@@ -192,6 +193,7 @@
         finishIntro();
         const detail = event instanceof CustomEvent ? event.detail : undefined;
         if (isCut(detail?.cut)) study = detail.cut;
+        duration = introDuration();
         angle = idle = speed = energy = strike = 0;
         formation = elapsed = detail?.skip ? 2.32 : 0;
         flashAge = 2.2;

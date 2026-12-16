@@ -37,6 +37,7 @@ float localAge(float u) {
     float t = formation - 2.32;
     if (study >= 14) {
       // Meet each plant at its roots, at the tips or along the whole rim.
+      if (study == 24) return t - 3.38 - .51 * abs(u);
       if (study == 17 || study == 19) return t - 1.22 - .63 * (1. - abs(u));
       if (study == 16 || study == 23) return t - 1.37 + .26 * u;
       if (study == 21 || study == 22) return t - 1.32 - .57 * abs(u);

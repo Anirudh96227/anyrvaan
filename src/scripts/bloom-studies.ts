@@ -1,7 +1,7 @@
 // Living filaments in the same 260-unit space as the projected glass.
 export const blooms = {
   lily: 14, fern: 15, anemone: 16, wisteria: 17, coral: 18,
-  seed: 19, vines: 20, moth: 21, medusa: 22, phyllotaxis: 23,
+  seed: 19, vines: 20, moth: 21, medusa: 22, phyllotaxis: 23, hybrid: 24,
 } as const;
 export type Bloom = keyof typeof blooms;
 export function isBloom(value: string): value is Bloom {
@@ -26,8 +26,20 @@ function blend(p: Point, q: Point, f: number): Point {
   return [mix(p[0], q[0], f), mix(p[1], q[1], f)];
 }
 
+// Group nearby florets by their horizontal position as the spiral opens.
+// Each filament keeps its original light and releases one or two more.
+const florets = Array.from({ length: 152 }, (_, i) => {
+  const f = i / 152, radius = 60 * sqrt(f), angle = i * 2.399963;
+  const landing = angle + .68 * 3.48 + .16;
+  const u = Math.atan2(cos(landing), sin(landing)) / PI;
+  return { f, radius, angle, u, target: arc(u), x: radius * cos(angle + .68 * 2.16 + .16) };
+}).sort((a, b) => a.x - b.x);
+const stems = Array.from({ length: 57 }, (_, i) =>
+  florets.slice(Math.round(i * 152 / 57), Math.round((i + 1) * 152 / 57)));
+
 export function drawBloom(ctx: CanvasRenderingContext2D, glow: Glow, study: Bloom, t: number) {
-  const fade = ease(t / .21) * (1 - ease((t - 1.87) / .75));
+  const dissolve = study === 'hybrid' ? (t - 3.7) / .62 : (t - 1.87) / .75;
+  const fade = ease(t / .21) * (1 - ease(dissolve));
   if (fade <= 0) return;
   const close = ease((t - 1.24) / 1.06);
   const sides = [-1, 1];
@@ -117,20 +129,53 @@ export function drawBloom(ctx: CanvasRenderingContext2D, glow: Glow, study: Bloo
       }
       break;
     }
+    case 'hybrid':
     case 'anemone': {
+      const hybrid = study === 'hybrid';
       // The pulse reaches neighbouring feelers in succession.
       for (let i = 0; i < 57; i++) {
         const f = i / 28 - 1, wave = t * 4.3 - 3.4 * f;
         const grow = ease((t - .23 * (1 + f)) / .68);
+        if (!grow) continue;
         const foot = arc(f * .66);
         const height = (87 + 14 * sin(i * 17.1) + 13 * cos(wave)) * (1 - .39 * abs(f));
-        const tip = thread(u => {
+        const feeler = (u: number): Point => {
           const sway = sin(wave - 4 * u) * 14 + 6 * sin(i * 2.1 + 3 * u);
-          const p: Point = [foot[0] + (sway + f * 6) * u, foot[1] - u * height];
-          return blend(p, arc(f), close);
-        }, grow, .52, .71, i % 3 ? violet : pale);
-        bud(tip, .75 + .46 * sin(wave), grow * (1 - close));
+          return [foot[0] + (sway + f * 6) * u, foot[1] - u * height];
+        };
+        const size = .75 + .46 * sin(wave), color = i % 3 ? violet : pale;
+        if (!hybrid) {
+          const tip = thread(u => blend(feeler(u), arc(f), close), grow, .52, .71, color);
+          bud(tip, size, grow * (1 - close));
+          continue;
+        }
+
+        // Draw the roots up into the moving tips, then let each tip divide.
+        const coil = ease((t - 1.06 - .24 * abs(f)) / .99);
+        const origin = feeler(grow);
+        if (coil < 1) {
+          thread(u => feeler(grow * mix(coil, 1, u)), 1, .52 * (1 - coil), .71, color);
+        }
+        for (const seed of stems[i]) {
+          const parent = seed === stems[i][0];
+          if (!parent && !coil) continue;
+          const a = seed.angle + .68 * t;
+          const settle = ease((t - 2.68 - .51 * abs(seed.u)) / .82);
+          // A short curved trail follows each seed. At the end it contracts
+          // onto the same point where the glass starts to thicken.
+          const path = (v: number): Point => {
+            const d = seed.radius - 8 * (1 - v);
+            const theta = a + .16 * v;
+            const p: Point = [130 + d * cos(theta), 138 + d * sin(theta)];
+            const lift = mix(origin[1], p[1], coil) - 13 * sin(PI * coil);
+            return blend([mix(origin[0], p[0], coil), lift], seed.target, settle);
+          };
+          const tip = thread(path, 1, .45 * coil * (1 - settle), 1, parent ? lilac : violet, 4);
+          const light = mix(parent ? grow : 0, .77 + .2 * sin(a + t * 3), coil);
+          bud(tip, mix(size, .72 + seed.f * .55, coil), light * (1 - .93 * settle));
+        }
       }
+      if (hybrid) glow([130, 211], 43, .62 * fade * exp(-(((t - 3.42) / .23) ** 2)));
       break;
     }
     case 'wisteria': {

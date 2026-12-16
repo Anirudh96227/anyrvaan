@@ -169,6 +169,7 @@ export function eclipse(ctx: CanvasRenderingContext2D, glow: Glow, t: number, st
 export function openingYaw(study: Study, t: number) {
   const age = t - 2.32;
   if (age < 0) return 0;
+  if (study === 'hybrid') return .24 * Math.sin(Math.PI * smooth((age - 3.87) / 1.09));
   if (isCut(study)) {
     if (cuts[study] >= 14) {
       const pulse = smooth((age - 1.87) / 1.3);
