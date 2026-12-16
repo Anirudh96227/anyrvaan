@@ -1,4 +1,5 @@
 ---
+import BrandMark3D from '../components/BrandMark3D.astro';
 import StudioTagline from '../components/StudioTagline.astro';
 import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
@@ -47,7 +48,7 @@ const latestPost = live.journal[0];
 			id="hero"
 			class="relative flex min-h-svh flex-col items-center justify-center px-6 py-28 text-center text-neutral-50"
 		>
-			<span class="moon-horizon" aria-hidden="true"></span>
+			<span class="hero-emblem" aria-hidden="true"><BrandMark3D /></span>
 			<div class="flex flex-col items-center">
 				<h1 class="hero-wordmark" aria-label={studioName}>{studioName}</h1>
 				<p class="hero-line hero-line--1 hero-tagline"><StudioTagline /></p>
@@ -64,8 +65,7 @@ const latestPost = live.journal[0];
 				</div>
 			</div>
 
-			<span class="night-sea" aria-hidden="true"></span>
-			<tide-light aria-hidden="true"></tide-light>
+			<span class="night-sea" aria-hidden="true"><tide-light></tide-light></span>
 
 			<!-- Scroll cue: a thin line with a light travelling down it, inviting descent.
 			     It's a real link that scrolls to the work. -->
@@ -321,7 +321,7 @@ const latestPost = live.journal[0];
 		}
 	}
 
-	.moon-horizon, .night-sea, tide-light { display: none; }
+	.hero-emblem, .night-sea, tide-light { display: none; }
 	@media (max-width: 699px), (max-width: 1000px) and (max-aspect-ratio: 3/4), (max-width: 1000px) and (pointer: coarse) {
 		:global(gallery-corridor), #hero [data-gallery-toggle], #hero .scroll-cue { display: none; }
 		#hero {
@@ -375,7 +375,7 @@ const latestPost = live.journal[0];
 			tide-light :global(canvas) { display: block; width: 100%; height: 100%; }
 		}
 		/* The artwork uses only the space above and below the copy. */
-		.moon-horizon, .night-sea {
+		.hero-emblem, .night-sea {
 			display: block;
 			position: relative;
 			flex: 1 0 0;
@@ -384,29 +384,21 @@ const latestPost = live.journal[0];
 			pointer-events: none;
 			overflow: hidden;
 		}
-		.moon-horizon {
-			opacity: .54;
-			background: radial-gradient(ellipse 42% 33% at 65% 62%, #7361b73b, transparent 90%);
+		.hero-emblem {
+			display: grid;
+			place-items: center;
+			container-type: size;
+			background: radial-gradient(ellipse closest-side at 50% 59%, #5e31922e, transparent);
 		}
-		.moon-horizon::before {
+		.hero-emblem :global(moon-mark) {
+			width: min(48vw, 22svh, 13rem);
+			max-width: 80cqh;
+			margin-top: min(5svh, 18cqh, 2.5rem);
+		}
+		.night-sea::before {
 			content: '';
 			position: absolute;
-			left: 50%;
-			bottom: 30%;
-			width: min(124vw, 68svh);
-			aspect-ratio: 1;
-			transform: translateX(-50%);
-			border-radius: 50%;
-			background:
-				radial-gradient(circle at 42% 38%, #000 45%, #040510e8 55%, #0709199c 60%, transparent 68%),
-				radial-gradient(circle closest-side, transparent 94%, #b4c3ff38 99%, #eeeeffc9),
-				linear-gradient(115deg, #080715 25%, #68599b 55%, #afbaff 78%, #86b3ef),
-				url('/lab/steal-the-moon/moon-lroc-1k.jpg') 9% 26% / 161% 129%;
-			background-blend-mode: normal, screen, multiply, normal;
-			filter: contrast(1.29);
-			box-shadow: inset 0 -1px 1px #e8e1ffc9, 0 0 14px #978bff47, 0 0 36px #7360ce38;
-		}
-		.night-sea {
+			inset: 0;
 			opacity: .52;
 			background:
 				radial-gradient(ellipse 19% 48% at 73% 64%, #d6d3ff2e, transparent),
@@ -421,24 +413,22 @@ const latestPost = live.journal[0];
 		@media (orientation: landscape) and (max-height: 560px) {
 			tide-light { display: none; }
 			#hero { padding: 4rem 0 1rem; }
-			#hero .moon-horizon, #hero .night-sea { position: absolute; }
-			#hero .moon-horizon {
+			#hero .hero-emblem, #hero .night-sea { position: absolute; }
+			#hero .hero-emblem {
 				top: 0;
 				left: 0;
-				height: 75%;
-				width: 31%;
-				background: radial-gradient(ellipse 40% 32% at 34% 74%, #8170dc45, transparent);
+				height: 100%;
+				width: 27%;
 			}
-			#hero .moon-horizon::before {
-				left: -7%;
-				width: min(53vw, 108svh);
-			}
+			#hero .hero-emblem :global(moon-mark) { width: min(21vw, 36svh); }
 			#hero .night-sea {
 				transform: scaleX(-1);
 				bottom: 0;
 				right: 0;
 				width: min(30%, 57svh);
 				height: 72%;
+			}
+			#hero .night-sea::before {
 				background-image: linear-gradient(#000, transparent 26%, transparent 79%, #000), url('/lab/steal-the-moon/v2/paint-sea.webp');
 				background-position: center, 27% center;
 				background-blend-mode: normal;
@@ -457,12 +447,6 @@ const latestPost = live.journal[0];
 			:global(body[data-section="home"] .site-nav) {
 				padding: .85rem 1.25rem;
 				background: linear-gradient(#000b, transparent);
-			}
-			:global(body[data-section="home"] .site-nav > span[aria-hidden]) {
-				width: 35px;
-				aspect-ratio: 1;
-				background: url('/brand/anyrvaan-mark-192.webp') center / contain no-repeat;
-				border-radius: 50%;
 			}
 			:global(body[data-section="home"] .site-nav .enso) { display: none; }
 		}

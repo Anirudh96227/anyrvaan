@@ -97,6 +97,10 @@ void main() {
   // Preserve the ink-black faces and silver facets of the studio mark.
   // The polished surface picks up narrow moving strips of reflected light.
   vec3 finish = texture(finishMap,finishUV).rgb;
+  // Violet replaces the blue in the original texture, leaving neutral facets intact.
+  float blue = max(0., finish.b - finish.r);
+  finish.r += .56 * blue;
+  finish.g = max(0., finish.g - .18 * blue);
   float side = 1.-smoothstep(-.03,.42,face);
   finish *= 1.-.75*side;
   float a = sin(seconds*.65);
@@ -104,14 +108,14 @@ void main() {
   float fresnel = pow(1.0-clamp(dot(n,view),0.,1.),3.);
   vec3 key = vec3(-280.+250.*a,320.+60.*b,260.);
   vec3 rim = vec3(370.,40.+230.*b,40.+180.*a);
-  vec3 light = vec3(.43,.67,1.) * panel(ray,key,vec2(145,27),-.57,58.);
-  light += vec3(.22,.57,1.) * panel(ray,rim,vec2(30,184),.35,47.);
-  light += vec3(.86,.89,1.) * panel(ray,vec3(175.*b,-340.,180.),vec2(127,23),.32,46.);
-  light += vec3(.36,.67,1.) * fresnel;
+  vec3 light = vec3(.77,.57,1.) * panel(ray,key,vec2(145,27),-.57,58.);
+  light += vec3(.63,.36,1.) * panel(ray,rim,vec2(30,184),.35,47.);
+  light += vec3(.95,.88,1.) * panel(ray,vec3(175.*b,-340.,180.),vec2(127,23),.32,46.);
+  light += vec3(.73,.49,1.) * fresnel;
   float gleam = .5 + .5*cos(atan(position.y,position.x)*3. - seconds*1.3);
-  vec3 bevel = vec3(.19,.47,1.) * (.13 + .68*gleam) * side;
+  vec3 bevel = vec3(.61,.32,1.) * (.13 + .68*gleam) * side;
   float glint = pow(gleam,5.) * pow(1.-clamp(dot(n,view),0.,1.),1.6);
-  bevel += vec3(.86,1.,1.25)*glint;
+  bevel += vec3(1.08,.92,1.25)*glint;
   vec3 body = finish * (.83+.28*gleam);
   vec3 reflection = light * (.21+.41*finish+.38*fresnel+.28*side) + bevel;
   colour = vec4(body + reflection, 1);
