@@ -65,6 +65,7 @@ const latestPost = live.journal[0];
 			</div>
 
 			<span class="night-sea" aria-hidden="true"></span>
+			<tide-light aria-hidden="true"></tide-light>
 
 			<!-- Scroll cue: a thin line with a light travelling down it, inviting descent.
 			     It's a real link that scrolls to the work. -->
@@ -161,6 +162,44 @@ const latestPost = live.journal[0];
 	</main>
 	<Footer />
 </Layout>
+
+<script>
+	class TideLight extends HTMLElement {
+		private resize = new ResizeObserver(() => this.update());
+		private effect?: import('../scripts/mobile-tide').Tide;
+		private loading = false;
+
+		connectedCallback() {
+			this.resize.observe(this);
+		}
+
+		disconnectedCallback() {
+			this.resize.disconnect();
+			this.effect?.dispose();
+			this.effect = undefined;
+		}
+
+		private async update() {
+			// Let the same CSS rules handle desktop, short landscape and reduced motion.
+			if (!this.offsetWidth) {
+				this.effect?.dispose();
+				this.effect = undefined;
+				return;
+			}
+			if (this.loading || this.effect) return;
+			this.loading = true;
+			try {
+				const { createTide } = await import('../scripts/mobile-tide');
+				if (this.isConnected && this.offsetWidth) this.effect = createTide(this);
+			} catch {
+				// The still artwork is complete without WebGL.
+			} finally {
+				this.loading = false;
+			}
+		}
+	}
+	customElements.define('tide-light', TideLight);
+</script>
 
 <style>
 	.hero-wordmark {
@@ -282,7 +321,7 @@ const latestPost = live.journal[0];
 		}
 	}
 
-	.moon-horizon, .night-sea { display: none; }
+	.moon-horizon, .night-sea, tide-light { display: none; }
 	@media (max-width: 699px), (max-width: 1000px) and (max-aspect-ratio: 3/4), (max-width: 1000px) and (pointer: coarse) {
 		:global(gallery-corridor), #hero [data-gallery-toggle], #hero .scroll-cue { display: none; }
 		#hero {
@@ -326,7 +365,16 @@ const latestPost = live.journal[0];
 		}
 		#hero .hero-actions a:first-child span { color: inherit; }
 
-		/* The two stills use only the space above and below the copy. */
+		@media (prefers-reduced-motion: no-preference) {
+			tide-light {
+				display: block;
+				position: absolute;
+				inset: 0;
+				pointer-events: none;
+			}
+			tide-light :global(canvas) { display: block; width: 100%; height: 100%; }
+		}
+		/* The artwork uses only the space above and below the copy. */
 		.moon-horizon, .night-sea {
 			display: block;
 			position: relative;
@@ -337,17 +385,16 @@ const latestPost = live.journal[0];
 			overflow: hidden;
 		}
 		.moon-horizon {
-			background: radial-gradient(ellipse 50% 38% at 65% 67%, #7361b74a, transparent 90%);
+			opacity: .54;
+			background: radial-gradient(ellipse 42% 33% at 65% 62%, #7361b73b, transparent 90%);
 		}
-		.moon-horizon::before, .moon-horizon::after {
+		.moon-horizon::before {
 			content: '';
 			position: absolute;
 			left: 50%;
-			bottom: 24%;
+			bottom: 30%;
 			width: min(124vw, 68svh);
 			aspect-ratio: 1;
-		}
-		.moon-horizon::before {
 			transform: translateX(-50%);
 			border-radius: 50%;
 			background:
@@ -359,25 +406,20 @@ const latestPost = live.journal[0];
 			filter: contrast(1.29);
 			box-shadow: inset 0 -1px 1px #e8e1ffc9, 0 0 14px #978bff47, 0 0 36px #7360ce38;
 		}
-		/* Let the light spill across the lunar rim towards its reflection. */
-		.moon-horizon::after {
-			transform: translate(-50%, 12%);
-			background:
-				radial-gradient(ellipse 17% .18% at 69% 84.25%, white, #a2d2ff66 35%, transparent),
-				radial-gradient(circle at 69% 84.25%, white .16%, #dfecffeb .48%, #a6c7ff7a 1.6%, #799cff26 4%, transparent 9%);
-		}
 		.night-sea {
+			opacity: .52;
 			background:
-				radial-gradient(ellipse 20% 50% at 73% 64%, #dedbff78, #938de82c 48%, transparent),
+				radial-gradient(ellipse 19% 48% at 73% 64%, #d6d3ff2e, transparent),
 				url('/lab/steal-the-moon/v2/paint-sea.webp') 4% center / cover no-repeat;
 			background-blend-mode: color-dodge;
-			mask-image: linear-gradient(transparent, black 32%, black 75%, transparent);
+			mask-image: linear-gradient(transparent 5%, black 43%, black 70%, transparent);
 		}
 		:global(body[data-section="home"] .site-nav) {
 			background: linear-gradient(#000d, #0007 65%, transparent);
 		}
 		/* Short landscape screens leave room at the sides of the introduction. */
 		@media (orientation: landscape) and (max-height: 560px) {
+			tide-light { display: none; }
 			#hero { padding: 4rem 0 1rem; }
 			#hero .moon-horizon, #hero .night-sea { position: absolute; }
 			#hero .moon-horizon {
@@ -387,7 +429,7 @@ const latestPost = live.journal[0];
 				width: 31%;
 				background: radial-gradient(ellipse 40% 32% at 34% 74%, #8170dc45, transparent);
 			}
-			#hero .moon-horizon::before, #hero .moon-horizon::after {
+			#hero .moon-horizon::before {
 				left: -7%;
 				width: min(53vw, 108svh);
 			}
