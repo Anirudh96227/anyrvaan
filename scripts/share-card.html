@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Anyrvaan share card</title>
+<!-- Export the main element at 1200 × 630 and device scale 1 after the font loads. -->
+<style>
+  @font-face {
+    font-family: "Space Grotesk";
+    src: url("../public/fonts/space-grotesk-variable.woff2") format("woff2");
+    font-weight: 300 700;
+  }
+  body { margin: 0; background: black; }
+  main {
+    width: 1200px;
+    height: 630px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(ellipse 390px 305px at 50% 30%, #26103f 0%, #10071c 45%, transparent 100%), #000;
+    font-family: "Space Grotesk", sans-serif;
+  }
+  img {
+    width: 310px;
+    height: 310px;
+    filter: hue-rotate(53deg) drop-shadow(0 0 12px #ad70ff4d);
+  }
+  h1 {
+    margin: 0;
+    font-size: 135px;
+    font-weight: 440;
+    line-height: 1;
+    letter-spacing: -.045em;
+    color: #d6bfff;
+    text-shadow: 0 0 .36em #b78aff38;
+  }
+  p {
+    margin: 28px 0 14px;
+    color: white;
+    font-size: 40px;
+    font-weight: 390;
+    line-height: 1.2;
+    text-shadow: 0 0 .45em #ffffff33;
+  }
+  span { display: inline-block; font-size: .75em; vertical-align: .08em; }
+</style>
+</head>
+<body>
+<main>
+  <img src="../public/brand/anyrvaan-mark-transparent-760.webp" alt="">
+  <h1>Anyrvaan</h1>
+  <p>Design <span>×</span> Motion <span>×</span> Stillness</p>
+</main>
+</body>
+</html>

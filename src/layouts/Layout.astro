@@ -15,11 +15,14 @@ interface Props {
 	image?: string;
 }
 
+const defaultShareImage = '/images/anyrvaan-obsidian.png';
+const defaultShareAlt = 'Anyrvaan’s violet crescent logo above “Anyrvaan” and “Design × Motion × Stillness”.';
+
 const {
 	title,
 	description = 'Anyrvaan is an independent creative studio making brand films, motion design and interactive websites.',
 	type = 'website',
-	image = '/images/og-default.png',
+	image = defaultShareImage,
 } = Astro.props;
 
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
@@ -74,6 +77,15 @@ const ogImageURL = new URL(image, Astro.site);
 		<meta property="og:description" content={description} />
 		<meta property="og:url" content={canonicalURL} />
 		<meta property="og:image" content={ogImageURL} />
+		{image === defaultShareImage && (
+			<>
+				<meta property="og:image:type" content="image/png" />
+				<meta property="og:image:width" content="1200" />
+				<meta property="og:image:height" content="630" />
+				<meta property="og:image:alt" content={defaultShareAlt} />
+				<meta name="twitter:image:alt" content={defaultShareAlt} />
+			</>
+		)}
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content={description} />
