@@ -6,7 +6,6 @@ const vertex = `#version 300 es
 uniform float phase;
 uniform vec2 tilt;
 uniform float hero;
-uniform float energy;
 out vec3 glass;
 uniform bool innerMoon;
 out vec3 position;
@@ -54,13 +53,14 @@ void main() {
   float c = cos(tilt.y), s = sin(tilt.y);
   pose = mat3(1,0,0, 0,c,s, 0,-s,c) * pose;
   vec3 centre = (innerMoon ? vec3(1,-68,0) : vec3(0,3,0)) * (260./760.);
-  // The inner moon turns around its own centre. At each quarter-turn
-  // it leans into depth, keeping the open crescent readable in projection.
-  float yaw = (.99 + .18 * energy) * sin(phase);
-  float pitch = (.13 * hero + .35 * energy) * (1. - cos(phase));
-  float cp = cos(pitch), sp = sin(pitch);
-  mat3 tumble = mat3(1,0,0, 0,cp,sp, 0,-sp,cp) * rotateY(yaw);
-  mat3 spin = innerMoon ? tumble * rotateZ(3.14159265-phase) : mat3(1);
+  // The hero turns only around the inner crescent's vertical centreline.
+  // The constant half-turn orients the mesh with its tips pointing up.
+  mat3 spin = mat3(1);
+  if (innerMoon) {
+    spin = hero > .5
+      ? rotateY(phase) * rotateZ(3.14159265)
+      : rotateY(.99 * sin(phase)) * rotateZ(3.14159265 - phase);
+  }
   glass = vec3(u, cos(v), sin(v));
   vec3 local = surface(u,v);
   // Project the two halves of the original artwork onto the resting
@@ -186,7 +186,6 @@ void main() {
 
 type Spin = {
   angle: number;
-  rock: number;
   energy: number;
   flashAge: number;
   strike: number;
@@ -244,9 +243,7 @@ export function createMoonRenderer(canvas: HTMLCanvasElement, artwork: HTMLImage
       if (spin) gl.uniform3f(storm, spin.flashAge, spin.strike, spin.direction);
       const turn = seconds * Math.PI / 8;
       gl.uniform1f(phase, spin?.angle ?? (turn - .58 * Math.sin(turn)));
-      const yaw = spin ? .15 * Math.sin(seconds * .67) + spin.rock : 0;
-      const pitch = spin ? .09 * Math.sin(seconds * .91) + spin.rock * .52 : 0;
-      gl.uniform2f(tilt, x * .24 + yaw, y * .19 + pitch);
+      gl.uniform2f(tilt, spin ? 0 : x * .24, spin ? 0 : y * .19);
       for (const moon of [0, 1]) {
         gl.uniform1i(inner, moon);
         gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (sides + 1) * 2, segments);

@@ -29,17 +29,16 @@
       let visible = false, lost = false, failed = false;
       let frame = 0, last = 0, elapsed = 0;
       let x = 0, y = 0, targetX = 0, targetY = 0;
-      // Horizontal drags turn the inner moon directly. A release leaves momentum,
-      // then a damped spring catches it on the nearest complete revolution.
-      const tau = 2 * Math.PI;
+      // Keep the inner crescent upright and stop short of turning it edge-on.
+      const limit = Math.PI / 3;
+      const bound = (yaw: number) => Math.max(-limit, Math.min(limit, yaw));
       let angle = 0, speed = 0, idle = 0, settling = false;
-      let catching = false, flashAge = -.7, strike = 0, direction = 1;
+      let energy = 0, flashAge = -.7, strike = 0, direction = 1;
       function strikeGlass(sign: number) {
         flashAge = 0;
         strike += 1;
         direction = sign;
       }
-      let rock = 0, rockSpeed = 0, energy = 0;
       let drag: { id: number; start: number; x: number; at: number } | undefined;
       let moved = false;
       if (button) {
@@ -47,16 +46,11 @@
           if (moved && event.detail) return;
           const box = button.getBoundingClientRect();
           strikeGlass(event.detail && event.clientX < box.left + box.width / 2 ? -1 : 1);
-          catching = false;
-          speed = direction * 10.7;
-          rockSpeed = -direction * 3.2;
+          speed = direction * 9;
           settling = true;
         }, options);
         button.addEventListener('pointerdown', event => {
           if (!event.isPrimary || event.button !== 0) return;
-          const box = button.getBoundingClientRect();
-          targetX = (event.clientX - box.left) / box.width * 2 - 1;
-          targetY = (event.clientY - box.top) / box.height * 2 - 1;
           moved = false;
           speed = 0;
           drag = { id: event.pointerId, start: event.clientX, x: event.clientX, at: event.timeStamp };
@@ -68,21 +62,18 @@
             moved = true;
             strikeGlass(Math.sign(event.clientX - drag.start));
           }
-          const delta = (event.clientX - drag.x) * tau / button.offsetWidth;
-          angle += delta;
+          const delta = (event.clientX - drag.x) * 2.8 / button.offsetWidth;
+          angle = bound(angle + delta);
           const velocity = delta * 1000 / Math.max(8, event.timeStamp - drag.at);
-          speed = Math.max(-17, Math.min(17, speed * .35 + velocity * .65));
+          speed = Math.max(-7, Math.min(7, speed * .35 + velocity * .65));
           drag.x = event.clientX;
           drag.at = event.timeStamp;
         }, options);
         button.addEventListener('lostpointercapture', event => {
           if (drag?.id !== event.pointerId) return;
           if (event.timeStamp - drag.at > 100) speed = 0;
-          rockSpeed = -speed * .24;
           drag = undefined;
-          catching = false;
           settling = true;
-          targetX = targetY = 0;
         }, options);
       }
       function advance(dt: number) {
@@ -92,23 +83,20 @@
         for (let remaining = dt; remaining > 0; remaining -= 1 / 120) {
           const step = Math.min(1 / 120, remaining);
           if (!drag && settling) {
-            const error = Math.round(angle / tau) * tau - angle;
-            if (Math.abs(speed) <= 1.4) catching = true;
-            if (!catching) speed *= Math.exp(-1.62 * step);
-            else speed += (23 * error - 7.2 * speed) * step;
-            angle += speed * step;
-            if (Math.abs(error) < .002 && Math.abs(speed) < .01) {
+            speed -= (29 * angle + 8 * speed) * step;
+            const next = angle + speed * step;
+            angle = bound(next);
+            if (next !== angle) speed = 0;
+            if (Math.abs(angle) < .002 && Math.abs(speed) < .01) {
               angle = speed = idle = 0;
               settling = false;
             }
           } else if (!drag) {
-            idle += step * tau / 16;
-            angle = idle - .78 * Math.sin(idle);
+            idle += step;
+            angle = .46 * Math.sin(idle * .63) * Math.min(1, idle);
           }
-          const kick = Math.max(-1, Math.min(1, speed / 10));
-          rockSpeed += (-57 * rock - 6.3 * rockSpeed - 9 * kick) * step;
-          rock += rockSpeed * step;
-          energy += (Math.abs(kick) - energy) * (1 - Math.exp(-7 * step));
+          const kick = Math.min(1, Math.abs(speed) / 4);
+          energy += (kick - energy) * (1 - Math.exp(-7 * step));
         }
       }
       const draw = (now: number) => {
@@ -122,7 +110,7 @@
         x += (targetX - x) * ease;
         y += (targetY - y) * ease;
         if (button) advance(dt);
-        renderer!.draw(elapsed, x, y, button ? { angle, rock, energy, flashAge, strike, direction } : undefined);
+        renderer!.draw(elapsed, x, y, button ? { angle, energy, flashAge, strike, direction } : undefined);
         if (button?.disabled) button.disabled = false;
         if (!this.hasAttribute('data-ready')) this.setAttribute('data-ready', '');
       };
@@ -149,14 +137,13 @@
       });
       observer.observe(this);
       artwork.addEventListener('load', sync, options);
-      const hitArea: HTMLElement = button ?? this;
-      hitArea.addEventListener('pointermove', event => {
-        if (event.pointerType === 'touch' && !drag) return;
+      this.addEventListener('pointermove', event => {
+        if (button || event.pointerType === 'touch') return;
         const rect = this.getBoundingClientRect();
         targetX = 2 * (event.clientX - rect.left) / rect.width - 1;
         targetY = 2 * (event.clientY - rect.top) / rect.height - 1;
       }, options);
-      hitArea.addEventListener('pointerleave', () => { targetX = targetY = 0; }, options);
+      this.addEventListener('pointerleave', () => { targetX = targetY = 0; }, options);
       canvas.addEventListener('webglcontextlost', event => {
         event.preventDefault();
         lost = true;
