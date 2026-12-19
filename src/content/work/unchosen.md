@@ -1,5 +1,5 @@
 ---
-title: "Unchosen"
+title: "UNCHOSEN"
 summary: "A mythic short film about a young man who enters the Cave to receive the one animal-linked Gift everyone is promised, and returns a year later with nothing the world knows how to name."
 year: "2026"
 group: films

@@ -2,8 +2,8 @@
 title: "KEYPLAY"
 summary: "A 19-second keyboard ad where the Esc key runs away. Every key, spring, light and sound in it was written in code, with no 3D software and no AI video."
 year: "2026"
-group: commercial
-order: 0.9
+group: films
+order: 0.5
 tags: ["Product Film", "Spec Ad", "WebGL", "Made with Code"]
 coverVideo: "/videos/keyplay/keyplay-hero"
 cover: "../../assets/work/keyplay.jpg"
@@ -11,39 +11,6 @@ coverAlt: "An orange Esc key popping off a blue and white mechanical keyboard on
 thesis: "What if the key you press to get out is the one that actually leaves?"
 video: "/videos/keyplay/keyplay.mp4"
 poster: "/videos/keyplay/poster.jpg"
-gallery:
-  - src: "../../assets/work/keyplay/01-esc.jpg"
-    alt: "An orange Esc key jumping off a blue and white keyboard"
-    caption: "Esc escapes"
-    note: "The whole ad hangs off one small joke. You press Esc to get out of things, so this Esc gets out. It hops off the board and straight at the lens."
-  - src: "../../assets/work/keyplay/02-launch.jpg"
-    alt: "Rows of keycaps lifting off a keyboard in a wave"
-    caption: "The rows follow"
-    note: "Once one key goes, the rest go too, row by row, as a wave. Each key has its own little delay, so it ripples instead of jumping all at once."
-  - src: "../../assets/work/keyplay/03-switch.jpg"
-    alt: "An exploded mechanical switch with a gold spring floating in a green tunnel among keycaps"
-    caption: "Inside the switch"
-    note: "This is where a product ad usually shows off the parts. We pulled a switch apart in mid-air so you can see the gold spring. It's the one shiny thing in the film."
-  - src: "../../assets/work/keyplay/04-ports.jpg"
-    alt: "Close up of the back of the keyboard showing a switch, a USB-C port and a USB port"
-    caption: "The boring bit, made nice"
-    note: "Every keyboard ad has to show the ports. We gave them the same soft light as everything else and moved on quickly."
-  - src: "../../assets/work/keyplay/05-paper.jpg"
-    alt: "A sheet of paper with a play symbol sweeping across a keyboard on a desk"
-    caption: "Paper wipe"
-    note: "The Esc key comes back down on the spacebar and a sheet of paper wipes the scene. It's a transition that's also a thing in the room."
-  - src: "../../assets/work/keyplay/06-pinball.jpg"
-    alt: "A keyboard set into a blue pinball table with star bumpers and flippers"
-    caption: "Pinball"
-    note: "The keyboard becomes a pinball table. The ball hits four bumpers, one after the other, spelling P, L, A, Y, nine frames apart."
-  - src: "../../assets/work/keyplay/07-colourways.jpg"
-    alt: "An orange, white and blue keyboard under the KeyPlay logo"
-    caption: "Four colourways"
-    note: "The pinball turns into the dot in the logo. Then the keyboard changes colour four times, each one rolling across the keys as a wave."
-  - src: "../../assets/work/keyplay/08-wordmark.jpg"
-    alt: "A blue and orange keyboard under the KeyPlay wordmark and the line Just Your Type"
-    caption: "Just Your Type"
-    note: "The last frame. The logo lettering was drawn in code too, so it could move with the rest of the film."
 draft: false
 ---
 
