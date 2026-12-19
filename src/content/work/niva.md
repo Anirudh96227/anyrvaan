@@ -1,5 +1,5 @@
 ---
-title: "Niva"
+title: "NIVA"
 summary: "A 32-second concept film for an imaginary health-data brand, told in one continuous take: your health shatters into a hundred places, and a heartbeat calls every piece home."
 year: "2026"
 group: commercial

@@ -1,5 +1,5 @@
 ---
-title: "Eterna"
+title: "ETERNA"
 summary: "A 47-second launch film for an imaginary product that gives AI agents a memory. The problem is told by repetition, the same conversation, restarted forever, and the film only breaks its own loop once there is something worth remembering."
 year: "2026"
 group: films
