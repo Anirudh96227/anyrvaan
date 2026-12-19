@@ -2,8 +2,8 @@
 title: "KEYPLAY"
 summary: "A 19-second keyboard ad where the Esc key runs away. Every key, spring, light and sound in it was written in code, with no 3D software and no AI video."
 year: "2026"
-group: films
-order: 0.5
+group: motion
+order: 0.1
 tags: ["Product Film", "Spec Ad", "WebGL", "Made with Code"]
 coverVideo: "/videos/keyplay/keyplay-hero"
 cover: "../../assets/work/keyplay.jpg"
