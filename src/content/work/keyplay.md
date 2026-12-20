@@ -9,7 +9,7 @@ coverVideo: "/videos/keyplay/keyplay-hero"
 cover: "../../assets/work/keyplay.jpg"
 coverAlt: "An orange Esc key popping off a blue and white mechanical keyboard on a mint green desk"
 thesis: "What if the key you press to get out is the one that actually leaves?"
-video: "/videos/keyplay/keyplay.mp4"
+video: "https://youtu.be/jLungX-Zzgo"
 poster: "/videos/keyplay/poster.jpg"
 draft: false
 ---
