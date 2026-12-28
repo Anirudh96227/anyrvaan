@@ -46,7 +46,7 @@ We cut it in Remotion. It now starts on the train instead of the page, and we to
 
 ### The ending is code, not AI
 
-The last few seconds are the lamp on its own, and none of that is AI. It was built in Three.js the same way we built [KEYPLAY](/work/keyplay): a brass pin with 72 ridges, brushed metal on the curve, and a warm reflector underneath. The camera pulls back, the pin turns, the sheet lifts, there's one small click, and the light comes on. The name and the line "One more page" are set in code on top.
+The last few seconds are the lamp on its own, and none of that is AI. It was built in Three.js the same way we built [KEYPLAY](/work/keyplay/): a brass pin with 72 ridges, brushed metal on the curve, and a warm reflector underneath. The camera pulls back, the pin turns, the sheet lifts, there's one small click, and the light comes on. The name and the line "One more page" are set in code on top.
 
 Doing it in code means the lamp looks exactly the way we designed it, right down to the ridges on the pin.
 
