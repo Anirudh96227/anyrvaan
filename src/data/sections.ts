@@ -20,12 +20,12 @@ export interface NavLink {
 export async function getNavLinks(): Promise<NavLink[]> {
 	const live = await getLive();
 	return [
-		{ href: '/work', label: 'Work' },
+		{ href: '/work/', label: 'Work' },
 		// The Lab always has its archive, so it always has somewhere to land.
-		{ href: '/experiments', label: 'Lab' },
-		...(live.tools.length ? [{ href: '/microtools', label: 'Tools' }] : []),
-		...(live.journal.length ? [{ href: '/journal', label: 'Journal' }] : []),
-		{ href: '/about', label: 'Studio' },
-		{ href: '/about#contact', label: 'Contact' },
+		{ href: '/experiments/', label: 'Lab' },
+		...(live.tools.length ? [{ href: '/microtools/', label: 'Tools' }] : []),
+		...(live.journal.length ? [{ href: '/journal/', label: 'Journal' }] : []),
+		{ href: '/about/', label: 'Studio' },
+		{ href: '/about/#contact', label: 'Contact' },
 	];
 }

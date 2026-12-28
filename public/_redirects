@@ -1,0 +1,7 @@
+# Only these retired landing pages have direct replacements.
+/studio    /about/          301
+/studio/   /about/          301
+/contact   /about/#contact  301
+/contact/  /about/#contact  301
+/blog      /journal/        301
+/blog/     /journal/        301
