@@ -12,7 +12,7 @@ cover: "../../assets/work/wish.jpg"
 coverAlt: "A husky puppy flying on a picnic blanket through a sky of biscuits and sweets"
 facade:
   hero:
-    youtube: "https://youtu.be/KZ6IvQZrZVQ"
+    film: "wish-vending-machine"
     poster: "/videos/wish/poster.jpg"
     posterAlt: "A glowing vending machine fires a soda can while a husky, a kitten and a corgi watch"
     caption: "The Wish Vending Machine: the complete film."

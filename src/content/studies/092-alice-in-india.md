@@ -3,7 +3,7 @@ project: "childrens-stories"
 number: 1
 title: "Alice in India"
 thread: "Before dark"
-video: "https://youtube.com/shorts/15cx3tzcZoc"
+film: "alice-in-india"
 aspect: "portrait"
 draft: false
 ---

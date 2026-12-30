@@ -7,6 +7,7 @@ import Footer from '../../components/Footer.astro';
 import StudiesSection from '../../components/StudiesSection.astro';
 import VideoSwitcher from '../../components/VideoSwitcher.astro';
 import YouTubeFacade from '../../components/YouTubeFacade.astro';
+import FilmFacade from '../../components/FilmFacade.astro';
 import WorldBackground, { type World } from '../../components/WorldBackground.tsx';
 
 import ConceptHero, { type ConceptPreset } from '../../components/ConceptHero.tsx';
@@ -244,17 +245,38 @@ const world = WORLDS[project.id];
 				) : facade ? (
 					<div class="mx-auto max-w-4xl px-6 pb-16">
 						<figure class="reveal">
-							<YouTubeFacade
-								youtube={facade.hero.youtube}
-								poster={facade.hero.poster}
-								posterAlt={facade.hero.posterAlt}
-								title={project.data.title}
-								loading="eager"
-							/>
+							{facade.hero.film ? (
+								<FilmFacade
+									film={facade.hero.film}
+									poster={facade.hero.poster}
+									posterAlt={facade.hero.posterAlt}
+									title={project.data.title}
+									loading="eager"
+								/>
+							) : facade.hero.youtube && (
+								<YouTubeFacade
+									youtube={facade.hero.youtube}
+									poster={facade.hero.poster}
+									posterAlt={facade.hero.posterAlt}
+									title={project.data.title}
+									loading="eager"
+								/>
+							)}
 							{facade.hero.caption && (
 								<figcaption class="mt-4 text-small text-neutral-400">{facade.hero.caption}</figcaption>
 							)}
 						</figure>
+					</div>
+				) : project.data.film ? (
+					<div class:list={['mx-auto px-6 pb-16', heroIsPortrait ? 'max-w-sm' : 'max-w-4xl']}>
+						<div class="reveal">
+							<FilmFacade
+								film={project.data.film}
+								poster={project.data.poster}
+								title={project.data.title}
+								loading="eager"
+							/>
+						</div>
 					</div>
 				) : (
 					project.data.video && (

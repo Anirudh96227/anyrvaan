@@ -3,7 +3,7 @@ project: "twin-run"
 number: 2
 title: "Twin Run 2"
 thread: "The same file, re-performed"
-video: "https://www.youtube.com/watch?v=NWYmm-O6SS8"
+film: "twin-run-original-2"
 aspect: "portrait"
 toolChain:
   - step: "Input"

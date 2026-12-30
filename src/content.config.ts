@@ -1,5 +1,10 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { hostedFilmIds } from './data/hostedFilms';
+
+// A film that plays from our own storage, by its id in src/data/hostedFilms.ts.
+// Set this instead of `video`. A misspelled id stops the build.
+const film = z.enum(hostedFilmIds).optional();
 
 // The Journal (/journal). Was `blog` until V3; it had no entries when it moved.
 const journal = defineCollection({
@@ -115,6 +120,7 @@ const work = defineCollection({
 				)
 				.optional(),
 			video: z.string().optional(),
+			film,
 			poster: z.string().optional(),
 			// Shape of the hero player. Defaults to 16:9; set this when the lead
 			// film is vertical, so it isn't letterboxed into a thin strip.
@@ -145,8 +151,10 @@ const work = defineCollection({
 			// build never depends on files still being supplied.
 			facade: z
 				.object({
+					// Exactly one of `youtube` / `film`.
 					hero: z.object({
-						youtube: z.string(),
+						youtube: z.string().optional(),
+						film,
 						poster: z.string(),
 						posterAlt: z.string(),
 						caption: z.string().optional(),
@@ -220,6 +228,7 @@ const studies = defineCollection({
 			// A study is either a video (local file or YouTube URL) or an embedded
 			// Behance project — exactly one of `video` / `behanceId` is set.
 			video: z.string().optional(),
+			film,
 			aspect: z.enum(['landscape', 'portrait', '16/9', '9/16']).optional(),
 			behanceId: z.string().optional(),
 			poster: z.string().optional(),

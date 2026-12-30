@@ -22,22 +22,25 @@ const links = await getNavLinks();
 // (e.g. "/blog/some-post") as part of their section for nav highlighting.
 const isActive = (href: string) =>
 	!href.includes('#') && (path === href.slice(0, -1) || path.startsWith(href));
+
+// The script below moves these two along with aria-current.
+const HERE = 'text-neutral-50';
+const ELSEWHERE = 'text-neutral-400 hover:text-neutral-200';
 ---
 
 <header class:list={['z-50 w-full', overlay ? 'absolute inset-x-0 top-0' : 'relative']}>
 	<nav class="site-nav mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-		{
-			overlay ? (
-				<span aria-hidden="true" />
-			) : (
-				<a
-					href="/"
-					class="shrink-0 text-small tracking-wide text-neutral-200 transition-colors hover:text-neutral-50"
-				>
-					Anyrvaan
-				</a>
-			)
-		}
+		<a
+			href="/"
+			class:list={[
+				'nav-brand shrink-0 text-small tracking-wide text-neutral-200 transition-colors hover:text-neutral-50',
+				overlay && 'nav-brand--mark',
+			]}
+			aria-label="Anyrvaan home"
+		>
+			<img src="/brand/anyrvaan-mark-nav-112.webp" width="26" height="26" alt="" decoding="async" />
+			{!overlay && <span>Anyrvaan</span>}
+		</a>
 		<div class="flex items-center gap-5 sm:gap-8">
 			<ul class="hidden items-center gap-6 sm:flex sm:gap-8">
 				{
@@ -46,12 +49,7 @@ const isActive = (href: string) =>
 							<a
 								href={link.href}
 								aria-current={isActive(link.href) ? 'page' : undefined}
-								class:list={[
-									'text-small tracking-wide transition-colors',
-									isActive(link.href)
-										? 'text-neutral-50'
-										: 'text-neutral-400 hover:text-neutral-200',
-								]}
+								class:list={['text-small tracking-wide transition-colors', isActive(link.href) ? HERE : ELSEWHERE]}
 							>
 								{link.label}
 							</a>
@@ -88,12 +86,7 @@ const isActive = (href: string) =>
 						<a
 							href={link.href}
 							aria-current={isActive(link.href) ? 'page' : undefined}
-							class:list={[
-								'block py-3 text-h3 tracking-wide transition-colors',
-								isActive(link.href)
-									? 'text-neutral-50'
-									: 'text-neutral-400 hover:text-neutral-200',
-							]}
+							class:list={['block py-3 text-h3 tracking-wide transition-colors', isActive(link.href) ? HERE : ELSEWHERE]}
 						>
 							{link.label}
 						</a>
@@ -105,6 +98,83 @@ const isActive = (href: string) =>
 </header>
 
 <style>
+	.nav-brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+	/* Negative margin: the logo must never make the header row taller. */
+	.nav-brand img {
+		display: block;
+		width: 26px;
+		height: 26px;
+		margin-block: -2px;
+		/* The same violet as the large logo in BrandMark3D.astro. */
+		filter: hue-rotate(53deg);
+	}
+	.nav-brand--mark::after {
+		display: none;
+	}
+	/* Same rule as the large hero logo on index.astro: where that one shows,
+	   a second small one would only repeat it. */
+	@media (max-width: 699px), (max-width: 1000px) and (max-aspect-ratio: 3/4), (max-width: 1000px) and (pointer: coarse) {
+		.nav-brand--mark {
+			visibility: hidden;
+		}
+	}
+
+	/* From tablet up the menu is one centred glass bar that stays with the
+	   visitor. The header keeps its old height, so no page moves. Inner pages
+	   get a small logo inside the bar as the way home; the homepage has none,
+	   because its big title already says the name. */
+	@media (min-width: 640px) {
+		header {
+			min-height: 76px;
+			pointer-events: none;
+		}
+		header .site-nav {
+			position: fixed;
+			inset: 14px auto auto 50%;
+			translate: -50% 0;
+			width: max-content;
+			max-width: calc(100vw - 2rem);
+			padding: 5px;
+			gap: 2px;
+			border: 1px solid rgb(255 255 255 / 0.09);
+			border-radius: 999px;
+			background: rgb(17 15 24 / 0.8);
+			backdrop-filter: blur(18px) saturate(1.4);
+			box-shadow: 0 10px 34px rgb(0 0 0 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.05);
+			pointer-events: auto;
+		}
+		.site-nav ul {
+			gap: 2px;
+		}
+		.site-nav li a {
+			display: block;
+			padding: 0.5rem 1rem;
+			border-radius: 999px;
+		}
+		.site-nav li a:hover {
+			background: rgb(255 255 255 / 0.06);
+		}
+		.site-nav li a[aria-current] {
+			background: rgb(205 180 255 / 0.13);
+		}
+		/* The soft shape behind a word replaces the underline in this bar. */
+		.site-nav a::after {
+			display: none;
+		}
+		.nav-brand {
+			padding: 0 0.35rem 0 0.6rem;
+		}
+		.nav-brand span,
+		.nav-brand--mark,
+		.site-nav .enso {
+			display: none;
+		}
+	}
+
 	.enso {
 		width: 28px;
 		height: 28px;
@@ -179,6 +249,36 @@ const isActive = (href: string) =>
 	}
 	document.addEventListener('astro:page-load', initMobileNav);
 	initMobileNav();
+
+	// Contact is a part of a page, not a page of its own. While the visitor is
+	// there, "Contact" is marked in the menu, and further up the page itself is.
+	function initContactMark() {
+		const section = document.querySelector<HTMLElement>('#contact:not([data-nav-mark])');
+		if (!section || !('IntersectionObserver' in window)) return;
+		section.dataset.navMark = 'true';
+		const links = [...document.querySelectorAll<HTMLAnchorElement>('.site-nav li a, #mobile-nav-panel a')];
+		const page = links.filter((a) => a.hasAttribute('aria-current'));
+		const contact = links.filter((a) => a.hash === '#contact');
+		if (!contact.length) return;
+		const mark = (a: HTMLAnchorElement, as: string | null) => {
+			if (as) a.setAttribute('aria-current', as);
+			else a.removeAttribute('aria-current');
+			a.classList.toggle('text-neutral-50', !!as);
+			a.classList.toggle('text-neutral-400', !as);
+			a.classList.toggle('hover:text-neutral-200', !as);
+		};
+		// "There" begins when the section reaches the middle of the screen and
+		// lasts to the end of the page.
+		new IntersectionObserver(
+			([entry]) => {
+				page.forEach((a) => mark(a, entry.isIntersecting ? null : 'page'));
+				contact.forEach((a) => mark(a, entry.isIntersecting ? 'location' : null));
+			},
+			{ rootMargin: '100000px 0px -50% 0px' }
+		).observe(section);
+	}
+	document.addEventListener('astro:page-load', initContactMark);
+	initContactMark();
 </script>
 
 <script>

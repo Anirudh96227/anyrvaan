@@ -44,7 +44,7 @@ body[data-section="home"] #contact {
 .reading-layout article {padding:0 0 6rem; margin:0; min-width:0;border:0}
 .reading-layout .prose {font-size:clamp(1.06rem,1.4vw,1.2rem);line-height:1.8;color:#cdccd1}
 .reading-layout .prose h2 {font-size:clamp(1.8rem,3vw,2.6rem);letter-spacing:-.045em;line-height:1.1}
-.reading-layout :is(h2, .jf-slot) {scroll-margin-top:2.5rem}
+.reading-layout :is(h2, .jf-slot) {scroll-margin-top:6rem}
 .reading-layout .prose pre {padding:1.25rem;background:#0c0d12!important;border-color:#ffffff20;font-size:.83rem;line-height:1.7}
 .chapters {position:sticky;top:3rem;display:grid;gap:1rem;align-self:start}
 .chapters a {font-size:.9rem;line-height:1.45;color:#a09fa9;border-left:1px solid #ffffff26;padding-left:.9rem}

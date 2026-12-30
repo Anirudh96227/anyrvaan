@@ -12,7 +12,7 @@ thesis: "The strange thing is never really the point. What keeps standing out is
 studiesEyebrow: "The Line"
 studiesHeading: "Twenty-three, one commute."
 studiesIntro: "Each one runs under a minute. The metro stays exactly as it is; one thing in the frame doesn't."
-draft: false
+draft: true
 ---
 
 The ride is a daily one, across Delhi to Noida and back, packed coach, a lot of the day going into it. Long enough to stop seeing any of it: the crush at the door, the paper opened much too wide, the same tired evening light. This is what came out of looking again.

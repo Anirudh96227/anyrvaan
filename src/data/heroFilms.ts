@@ -1,8 +1,9 @@
 import type { CollectionEntry } from 'astro:content';
+import { topFilms } from './topFilms';
 
 export const secondsPerFrame = 8 / 1.72;
 
-const opening = ['keyplay', 'fish-cursor', 'curlight', 'eterna', 'the-cook', 'ideas-into-living-systems', 'unchosen', 'twin-run'];
+const opening = topFilms;
 // Not in the hero: Safar, the Finn & Fuzz cartoons and TOSS! (user, 20 Dec 2026).
 const hidden = ['safar', 'finn-and-fuzz', 'toss'];
 const priority = (project: CollectionEntry<'work'>) => {

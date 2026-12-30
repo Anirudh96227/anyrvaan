@@ -3,7 +3,7 @@ project: "finn-and-fuzz"
 number: 1
 title: "A Spot of Shade"
 thread: "One cloud, two of them"
-video: "https://youtu.be/u-NE9zLHs48"
+film: "finn-and-fuzz-a-spot-of-shade"
 poster: "/videos/finn-and-fuzz/a-spot-of-shade-poster.jpg"
 aspect: "landscape"
 toolChain:

@@ -1,7 +1,13 @@
-# Only these retired landing pages have direct replacements.
+# Retired pages: landing pages go to their replacement, retired work goes to the Work page.
 /studio    /about/          301
 /studio/   /about/          301
 /contact   /about/#contact  301
 /contact/  /about/#contact  301
 /blog      /journal/        301
 /blog/     /journal/        301
+/work/metro   /work/  301
+/work/metro/  /work/  301
+/work/effects-library   /work/  301
+/work/effects-library/  /work/  301
+/work/sketch-to-video   /work/  301
+/work/sketch-to-video/  /work/  301

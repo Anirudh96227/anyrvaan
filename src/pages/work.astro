@@ -8,6 +8,7 @@ import Footer from '../components/Footer.astro';
 import WorkCover from '../components/WorkCover.tsx';
 import LoopVideo from '../components/LoopVideo.astro';
 import CoverFade from '../components/CoverFade.astro';
+import { topFilms } from '../data/topFilms';
 
 const projects = (await getCollection('work', ({ data }) => !data.draft)).sort(
 	(a, b) =>
@@ -29,6 +30,10 @@ const hasFace = (p: (typeof projects)[number]) =>
 const grid = projects.filter(hasFace);
 const references = projects.filter((p) => !hasFace(p));
 
+// The eight leading films open the page, in the same order as the homepage.
+const top = topFilms.map((id) => grid.find((p) => p.id === id)).filter((p) => p !== undefined);
+const rest = grid.filter((p) => !topFilms.includes(p.id));
+
 // V3: plain group headings over the picture tier (not filters). Each group keeps
 // the authored order inside it; anything without a group closes as 'More work'.
 const GROUPS = [
@@ -39,8 +44,9 @@ const GROUPS = [
 	['technology', 'Creative technology'],
 ] as const;
 const sections = [
-	...GROUPS.map(([key, label]) => ({ label, items: grid.filter((p) => p.data.group === key) })),
-	{ label: 'More work', items: grid.filter((p) => !p.data.group) },
+	{ label: 'Selected films', items: top },
+	...GROUPS.map(([key, label]) => ({ label, items: rest.filter((p) => p.data.group === key) })),
+	{ label: 'More work', items: rest.filter((p) => !p.data.group) },
 ].filter((s) => s.items.length > 0);
 ---
 

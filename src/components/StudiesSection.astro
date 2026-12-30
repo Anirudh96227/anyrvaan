@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from 'astro:content';
 import { Image } from 'astro:assets';
+import FilmFacade from './FilmFacade.astro';
+import { hostedFilm } from '../data/hostedFilms';
 
 // The multi-video "studies" grid for one project — its chapters rendered as an
 // alternating film/text sequence. Extracted from the work case-study template so
@@ -67,7 +69,9 @@ const isLandscapeProject = projectId === 'retro-computing' || projectId === 'ui-
 								: 'aspect-9/16';
 						const widthClass = isLandscape
 							? 'mx-auto w-full max-w-xl sm:mx-0'
-							: 'mx-auto w-full max-w-xs sm:mx-0';
+							: study.data.film && hostedFilm(study.data.film).shape === '1:1'
+								? 'mx-auto w-full max-w-md sm:mx-0'
+								: 'mx-auto w-full max-w-xs sm:mx-0';
 						return (
 							<article
 								class:list={[
@@ -76,6 +80,9 @@ const isLandscapeProject = projectId === 'retro-computing' || projectId === 'ui-
 								]}
 							>
 								<div class:list={[widthClass, i % 2 === 1 && 'md:order-2']}>
+									{study.data.film ? (
+										<FilmFacade film={study.data.film} poster={study.data.poster} title={study.data.title} />
+									) : (
 									<div class="glow-frame rounded-2xl">
 										<div
 											class:list={[
@@ -133,6 +140,7 @@ const isLandscapeProject = projectId === 'retro-computing' || projectId === 'ui-
 										)}
 									</div>
 								</div>
+								)}
 								{study.data.companion && (
 									<button
 										type="button"

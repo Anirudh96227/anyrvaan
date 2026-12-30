@@ -12,7 +12,7 @@ thesis: "The drawing decides what the shot is. The film only has to agree with i
 studiesEyebrow: "The Pairs"
 studiesHeading: "Five drawings, five films."
 studiesIntro: "Each card is the drawing. Press it and the film of the same scene plays."
-draft: false
+draft: true
 ---
 
 Each of these started as a pencil drawing and ended as a few seconds of video. The drawing came first on purpose. It's a slower way to work than writing a description, and it settles things a description can't: where the light is, how much of the figure you actually see, which way the head is turned, what's cropped out of frame.

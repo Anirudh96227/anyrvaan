@@ -29,7 +29,7 @@ facade:
       posterAlt: "Library 02 thumbnail: the rebuilt 300 effects"
       label: "Library 02"
       caption: "Version 2: the same pipeline, rebuilt. 300 refined effects showing how the system evolves."
-draft: false
+draft: true
 ---
 
 Three hundred devotional songs, each one wanting its own visual treatment. By hand, that's a year of work there was no time for, so the treatment was built as a system instead. Every effect is generated from code: parameters in, rendered frames out. Because the pipeline is parametric (built in Remotion), the whole library re-renders, tweaks, and expands without redoing anything by hand. That's the only reason a better three hundred was even possible: improve the code and re-run it, instead of remaking three hundred clips one at a time.
