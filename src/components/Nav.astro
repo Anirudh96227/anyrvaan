@@ -22,6 +22,10 @@ const links = await getNavLinks();
 // (e.g. "/blog/some-post") as part of their section for nav highlighting.
 const isActive = (href: string) =>
 	!href.includes('#') && (path === href.slice(0, -1) || path.startsWith(href));
+
+// The script below moves these two along with aria-current.
+const HERE = 'text-neutral-50';
+const ELSEWHERE = 'text-neutral-400 hover:text-neutral-200';
 ---
 
 <header class:list={['z-50 w-full', overlay ? 'absolute inset-x-0 top-0' : 'relative']}>
@@ -45,12 +49,7 @@ const isActive = (href: string) =>
 							<a
 								href={link.href}
 								aria-current={isActive(link.href) ? 'page' : undefined}
-								class:list={[
-									'text-small tracking-wide transition-colors',
-									isActive(link.href)
-										? 'text-neutral-50'
-										: 'text-neutral-400 hover:text-neutral-200',
-								]}
+								class:list={['text-small tracking-wide transition-colors', isActive(link.href) ? HERE : ELSEWHERE]}
 							>
 								{link.label}
 							</a>
@@ -87,12 +86,7 @@ const isActive = (href: string) =>
 						<a
 							href={link.href}
 							aria-current={isActive(link.href) ? 'page' : undefined}
-							class:list={[
-								'block py-3 text-h3 tracking-wide transition-colors',
-								isActive(link.href)
-									? 'text-neutral-50'
-									: 'text-neutral-400 hover:text-neutral-200',
-							]}
+							class:list={['block py-3 text-h3 tracking-wide transition-colors', isActive(link.href) ? HERE : ELSEWHERE]}
 						>
 							{link.label}
 						</a>
@@ -255,6 +249,36 @@ const isActive = (href: string) =>
 	}
 	document.addEventListener('astro:page-load', initMobileNav);
 	initMobileNav();
+
+	// Contact is a part of a page, not a page of its own. While the visitor is
+	// there, "Contact" is marked in the menu, and further up the page itself is.
+	function initContactMark() {
+		const section = document.querySelector<HTMLElement>('#contact:not([data-nav-mark])');
+		if (!section || !('IntersectionObserver' in window)) return;
+		section.dataset.navMark = 'true';
+		const links = [...document.querySelectorAll<HTMLAnchorElement>('.site-nav li a, #mobile-nav-panel a')];
+		const page = links.filter((a) => a.hasAttribute('aria-current'));
+		const contact = links.filter((a) => a.hash === '#contact');
+		if (!contact.length) return;
+		const mark = (a: HTMLAnchorElement, as: string | null) => {
+			if (as) a.setAttribute('aria-current', as);
+			else a.removeAttribute('aria-current');
+			a.classList.toggle('text-neutral-50', !!as);
+			a.classList.toggle('text-neutral-400', !as);
+			a.classList.toggle('hover:text-neutral-200', !as);
+		};
+		// "There" begins when the section reaches the middle of the screen and
+		// lasts to the end of the page.
+		new IntersectionObserver(
+			([entry]) => {
+				page.forEach((a) => mark(a, entry.isIntersecting ? null : 'page'));
+				contact.forEach((a) => mark(a, entry.isIntersecting ? 'location' : null));
+			},
+			{ rootMargin: '100000px 0px -50% 0px' }
+		).observe(section);
+	}
+	document.addEventListener('astro:page-load', initContactMark);
+	initContactMark();
 </script>
 
 <script>
