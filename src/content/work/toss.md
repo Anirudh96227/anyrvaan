@@ -9,7 +9,7 @@ coverVideo: "/videos/toss/toss-hero"
 cover: "../../assets/work/toss.jpg"
 coverAlt: "A fluffy corgi puppy popping through a brass mail slot, a biscuit and an envelope on the mat below"
 thesis: "Mochi wants one biscuit. The machine keeps throwing it somewhere else."
-video: "https://youtu.be/Mq1108f2GVU"
+film: "toss"
 poster: "/videos/toss/poster.jpg"
 draft: false
 ---

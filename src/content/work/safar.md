@@ -9,7 +9,7 @@ coverVideo: "/videos/safar/safar-hero"
 cover: "../../assets/work/safar.jpg"
 coverAlt: "A monkey lifting the lid of a teal suitcase and looking in, seen from inside the bag"
 thesis: "What does a suitcase see on a long trip? We put the camera inside one to find out."
-video: "https://youtu.be/vuI7BnDxVcY"
+film: "what-the-bag-saw"
 poster: "/videos/safar/poster.jpg"
 gallery:
   - src: "../../assets/work/safar/01-torch.jpg"

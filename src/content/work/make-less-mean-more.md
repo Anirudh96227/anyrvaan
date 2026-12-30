@@ -11,7 +11,7 @@ coverAlt: "Make Less. Mean More. · Anyrvaan"
 thesis: "Clarity isn't the absence of confusion. It's what remains after it."
 facade:
   hero:
-    youtube: "https://youtu.be/udHTjgMNyXo"
+    film: "make-less-mean-more"
     poster: "/videos/make-less-mean-more/poster.jpg"
     posterAlt: "Make Less. Mean More. · A short visual manifesto by Anyrvaan"
     caption: "Make Less. Mean More. · The complete visual manifesto."

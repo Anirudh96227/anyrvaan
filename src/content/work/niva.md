@@ -11,7 +11,7 @@ coverAlt: "Glowing cells trapped in glass bell jars across a dark field, under t
 thesis: "One you. Scattered across a hundred places. NIVA brings it home."
 facade:
   hero:
-    youtube: "https://youtu.be/IK5WtmpbTV8"
+    film: "niva"
     poster: "/videos/niva/poster.jpg"
     posterAlt: "NIVA: glowing cells trapped in glass bell jars across a dark field"
     caption: "NIVA: concept film, one continuous take."

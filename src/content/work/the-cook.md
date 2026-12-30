@@ -9,7 +9,7 @@ coverVideo: "/videos/the-cook/the-cook-hero"
 cover: "../../assets/work/the-cook.jpg"
 coverAlt: "A man's wide, frightened eyes reflected in the blade of a kitchen knife on a dark wet counter"
 thesis: "Go on, look at this man and think the worst of him."
-video: "https://youtu.be/rsXJtDdcAZQ"
+film: "the-cook"
 poster: "/videos/the-cook/poster.jpg"
 gallery:
   - src: "../../assets/work/the-cook/01-listening.jpg"

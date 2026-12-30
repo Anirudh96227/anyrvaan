@@ -3,7 +3,7 @@ project: "twin-run"
 number: 1
 title: "Twin Run 1"
 thread: "The original, made in Seedance"
-video: "https://www.youtube.com/watch?v=muLyy1sUmOk"
+film: "twin-run-original-1"
 aspect: "portrait"
 toolChain:
   - step: "Writing"

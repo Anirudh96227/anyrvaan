@@ -3,7 +3,7 @@ project: "childrens-stories"
 number: 2
 title: "The Sky Dancers"
 thread: "After the moon is up"
-video: "https://youtube.com/shorts/h8SX9h6s6V8"
+film: "sky-dancers"
 aspect: "portrait"
 draft: false
 ---
