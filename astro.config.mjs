@@ -17,6 +17,9 @@ export default defineConfig({
     '/studio': '/about/',
     '/contact': '/about/#contact',
     '/blog': '/journal/',
+    '/work/metro': '/work/',
+    '/work/effects-library': '/work/',
+    '/work/sketch-to-video': '/work/',
   },
   integrations: [sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/microtools') }), react()],
   vite: {
