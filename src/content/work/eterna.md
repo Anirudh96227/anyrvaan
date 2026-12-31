@@ -9,7 +9,7 @@ coverVideo: "/videos/eterna/eterna-hero"
 cover: "../../assets/work/eterna.jpg"
 coverAlt: "An iris built from concentric rings of cyan and violet cubes, floating in near-black space"
 thesis: "The best conversations don't start from zero."
-video: "https://youtu.be/Y0GwYEgZRLQ"
+video: "https://youtu.be/6OTxTR7JZzE"
 poster: "/videos/eterna/poster.jpg"
 gallery:
   - src: "../../assets/work/eterna/01-chat.jpg"
